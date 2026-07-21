@@ -1,0 +1,26 @@
+{
+  "schemaVersion":"1.0.0",
+  "dataset":{"id":"alp-media-assets","title":{"en":"ALP Media Assets","ko":"ALP 미디어 자산"},"updatedAt":"2026-07-21"},
+  "assets":[
+    {
+      "id":"figure-127-airspace-classification",
+      "type":"figure",
+      "title":{"en":"Airspace Classification","ko":"공역 등급 분류"},
+      "source":{"publisher":"Gleim Publications","edition":"ATP 2020","figure":127,"printedPage":287,"colorPage":443},
+      "status":"pending-extraction",
+      "usage":{"questionIds":["FAA-ATP-SU6-001","FAA-ATP-SU6-002","FAA-ATP-SU6-003","FAA-ATP-SU6-004","FAA-ATP-SU6-005","FAA-ATP-SU6-006"],"conceptIds":["FAA-AIRSPACE-CLASSIFICATION"]},
+      "delivery":{"path":"assets/figures/figure-127-airspace-classification.png","zoom":true,"fullscreen":true,"alt":{"en":"Diagram showing the vertical relationship of U.S. airspace classes.","ko":"미국 공역 등급의 수직적 관계를 나타낸 도표."}},
+      "review":{"required":true,"reasons":["Source image extraction pending","Copyright and permitted-use review required"]}
+    },
+    {
+      "id":"figure-126-class-c-airspace",
+      "type":"figure",
+      "title":{"en":"Class C Airspace","ko":"Class C 공역 구조"},
+      "source":{"publisher":"Gleim Publications","edition":"ATP 2020","figure":126,"printedPage":290},
+      "status":"pending-extraction",
+      "usage":{"questionIds":["FAA-ATP-SU6-019","FAA-ATP-SU6-020","FAA-ATP-SU6-021","FAA-ATP-SU6-022"],"conceptIds":["FAA-AIRSPACE-CLASS-C-DIMENSIONS"]},
+      "delivery":{"path":"assets/figures/figure-126-class-c-airspace.png","zoom":true,"fullscreen":true,"alt":{"en":"Diagram showing Class C surface, shelf, and outer areas.","ko":"Class C surface area, shelf area 및 outer area를 나타낸 도표."}},
+      "review":{"required":true,"reasons":["Source image extraction pending","Copyright and permitted-use review required"]}
+    }
+  ]
+}
