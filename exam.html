@@ -8,6 +8,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/theme.css" />
   <link rel="stylesheet" href="css/exam.css" />
   <link rel="stylesheet" href="css/media-viewer.css" />
   <link rel="stylesheet" href="css/extended-content.css" />
@@ -15,8 +16,8 @@
 </head>
 <body>
   <header class="app-header no-print">
-    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Mock Exam <span>v0.20</span></h1></div>
-    <div class="header-actions"><a class="btn btn-secondary" href="dashboard.html">대시보드</a><a class="btn btn-secondary" href="adaptive.html">맞춤 학습</a><a class="btn btn-secondary" href="index.html">학습 모드</a><a class="btn btn-secondary" href="admin.html">문제 편집기</a></div>
+    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Mock Exam <span>v0.23</span></h1></div>
+    <div class="header-actions"><a class="btn btn-secondary" href="dashboard.html">대시보드</a><a class="btn btn-secondary" href="adaptive.html">맞춤 학습</a><a class="btn btn-secondary" href="index.html">학습 모드</a><a class="btn btn-secondary" href="settings.html">설정</a><a class="btn btn-secondary" href="admin.html">문제 편집기</a></div>
   </header>
 
   <main class="exam-shell">
@@ -28,8 +29,8 @@
         <label>과목<select id="examSubject"></select></label>
         <label>챕터<select id="examChapter"></select></label>
         <label>출제 방식<select id="examMode"><option value="random">전체 범위 무작위</option><option value="weak">취약 문제 중심</option></select></label>
-        <label>문항 수<input id="examCount" type="number" min="1" value="10" /></label>
-        <label>제한 시간(분)<input id="examMinutes" type="number" min="1" value="20" /></label>
+        <label>문항 수<input id="examCount" type="number" min="1" value="20" /></label>
+        <label>제한 시간(분)<input id="examMinutes" type="number" min="1" value="30" /></label>
       </div>
       <p id="setupSummary" class="setup-summary"></p>
       <button id="startExam" class="btn btn-primary" type="button">시험 시작</button>
@@ -55,6 +56,8 @@
     </section>
   </main>
   <div id="toast" class="toast no-print" role="status"></div>
+  <script type="module" src="js/theme-bootstrap.js"></script>
+  <script type="module" src="js/platform-settings-integrations.js"></script>
   <script type="module" src="js/content-bootstrap.js"></script>
   <script type="module" src="js/exam-engine.js"></script>
   <script type="module" src="js/exam-integrations.js"></script>
