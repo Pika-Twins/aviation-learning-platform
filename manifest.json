@@ -1,7 +1,7 @@
 {
   "name": "Aviation Learning Platform",
   "short_name": "ALP CBT",
-  "description": "ATPL bilingual CBT learning platform v0.2",
+  "description": "ATPL bilingual CBT learning platform v0.3",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
