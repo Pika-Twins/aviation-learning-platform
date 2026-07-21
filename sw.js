@@ -1,18 +1,18 @@
-const CACHE_NAME = 'alp-v0.11.0';
+const CACHE_NAME = 'alp-v0.12.0';
 const APP_SHELL = [
-  './', './index.html', './admin.html', './bank.html', './exam.html', './dashboard.html', './adaptive.html',
-  './css/styles.css', './css/editor.css', './css/bank.css', './css/exam.css', './css/dashboard.css', './css/adaptive.css',
-  './js/app.js', './js/app-integrations.js', './js/editor.js', './js/editor-deeplink.js', './js/bank-cms-engine.js', './js/bank-manager.js', './js/question-engine.js',
+  './', './index.html', './admin.html', './bank.html', './import.html', './exam.html', './dashboard.html', './adaptive.html',
+  './css/styles.css', './css/editor.css', './css/bank.css', './css/import-preview.css', './css/exam.css', './css/dashboard.css', './css/adaptive.css',
+  './js/app.js', './js/app-integrations.js', './js/editor.js', './js/editor-deeplink.js', './js/bank-cms-engine.js', './js/bank-manager.js', './js/import-preview-engine.js', './js/import-preview.js', './js/question-engine.js',
   './js/exam-engine.js', './js/exam-session.js', './js/exam-integrations.js', './js/exam-selection.js',
   './js/dashboard.js', './js/dashboard-integrations.js', './js/storage-manager.js', './js/learning-engine.js',
   './js/adaptive-engine.js', './js/adaptive-study.js',
   './data/question-schema.json', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'
 ];
 const NETWORK_FIRST = [
-  './data/questions.json', './js/editor.js', './js/editor-deeplink.js', './js/bank-cms-engine.js', './js/bank-manager.js', './js/exam-engine.js', './js/exam-session.js',
+  './data/questions.json', './js/editor.js', './js/editor-deeplink.js', './js/bank-cms-engine.js', './js/bank-manager.js', './js/import-preview-engine.js', './js/import-preview.js', './js/exam-engine.js', './js/exam-session.js',
   './js/exam-integrations.js', './js/exam-selection.js', './js/dashboard.js', './js/dashboard-integrations.js', './js/app-integrations.js',
   './js/learning-engine.js', './js/adaptive-engine.js', './js/adaptive-study.js',
-  './admin.html', './bank.html', './exam.html', './dashboard.html', './adaptive.html', './index.html'
+  './admin.html', './bank.html', './import.html', './exam.html', './dashboard.html', './adaptive.html', './index.html'
 ];
 
 self.addEventListener('install', event => {
