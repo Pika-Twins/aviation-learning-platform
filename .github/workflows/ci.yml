@@ -1,0 +1,33 @@
+name: ALP CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop/alp-complete
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install project metadata
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: Run syntax, data, asset, and unit checks
+        run: npm run check
