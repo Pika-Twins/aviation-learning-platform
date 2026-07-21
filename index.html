@@ -4,21 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1f3a" />
-  <meta name="description" content="Aviation Learning Platform v0.15 - ATPL CBT 학습 플랫폼" />
+  <meta name="description" content="Aviation Learning Platform v0.17 - ATPL CBT 학습 플랫폼" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/terminology.css" />
-  <title>Aviation Learning Platform v0.15</title>
+  <title>Aviation Learning Platform v0.17</title>
 </head>
 <body>
   <header class="app-header no-print">
-    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>ATPL CBT <span>v0.15</span></h1></div>
+    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>ATPL CBT <span>v0.17</span></h1></div>
     <div class="header-actions">
       <button id="langToggle" class="btn btn-secondary" type="button" aria-label="언어 전환">EN / KO</button>
       <a class="btn btn-secondary" href="dashboard.html">대시보드</a>
       <a class="btn btn-secondary" href="adaptive.html">맞춤 학습</a>
       <a class="btn btn-secondary" href="exam.html">모의시험</a>
+      <a class="btn btn-secondary" href="airspace-preview.html">Airspace Preview</a>
       <a class="btn btn-secondary" href="glossary.html">항공 용어</a>
       <a class="btn btn-secondary" href="admin.html">문제 편집기</a>
       <button id="installBtn" class="btn btn-secondary hidden" type="button">앱 설치</button>
@@ -33,13 +34,13 @@
         <div class="filter-grid"><div><label for="difficultySelect" data-i18n="difficulty">난이도</label><select id="difficultySelect"></select></div><div><label for="tagSelect" data-i18n="tag">태그</label><select id="tagSelect"></select></div></div>
         <label for="searchInput" data-i18n="search">문제 검색</label><input id="searchInput" class="search-input" type="search" placeholder="ID, 문제, 태그" /><p id="matchCount" class="match-count"></p>
         <div class="mode-grid"><button id="allModeBtn" class="mode-btn active" type="button" data-i18n="allQuestions">전체 문제</button><button id="wrongModeBtn" class="mode-btn" type="button" data-i18n="wrongOnly">오답만</button><button id="favoriteModeBtn" class="mode-btn" type="button" data-i18n="favorites">즐겨찾기</button></div>
-        <button id="startBtn" class="btn btn-primary full" type="button" data-i18n="startStudy">학습 시작</button><a class="btn btn-secondary full" href="adaptive.html">취약 문제 맞춤 학습</a><button id="resumeBtn" class="btn btn-secondary full" type="button" data-i18n="resume">이어풀기</button>
+        <button id="startBtn" class="btn btn-primary full" type="button" data-i18n="startStudy">학습 시작</button><a class="btn btn-secondary full" href="adaptive.html">취약 문제 맞춤 학습</a><a class="btn btn-secondary full" href="airspace-preview.html">Golden Airspace 시험 학습</a><button id="resumeBtn" class="btn btn-secondary full" type="button" data-i18n="resume">이어풀기</button>
       </section>
       <section class="panel stats-panel"><h2 data-i18n="learningStats">학습 통계</h2><div class="stat-row"><span data-i18n="answered">풀이 수</span><strong id="answeredStat">0</strong></div><div class="stat-row"><span data-i18n="correct">정답 수</span><strong id="correctStat">0</strong></div><div class="stat-row"><span data-i18n="accuracy">정답률</span><strong id="accuracyStat">0%</strong></div><div class="stat-row"><span data-i18n="wrongSaved">저장된 오답</span><strong id="wrongStat">0</strong></div><div class="stat-row"><span data-i18n="favoriteCount">즐겨찾기</span><strong id="favoriteStat">0</strong></div></section>
       <section class="panel data-panel"><h2 data-i18n="dataManagement">데이터 관리</h2><button id="backupBtn" class="btn btn-secondary full" type="button" data-i18n="backup">전체 기록 백업</button><label class="btn btn-secondary full file-label" for="restoreInput" data-i18n="restore">전체 기록 복원</label><input id="restoreInput" class="visually-hidden" type="file" accept="application/json" /><button id="printBtn" class="btn btn-secondary full" type="button" data-i18n="printNotes">오답노트 인쇄 / PDF</button><button id="resetBtn" class="btn btn-danger full" type="button" data-i18n="resetData">전체 기록 초기화</button></section>
     </aside>
     <section class="content-area">
-      <section id="welcomeView" class="welcome-card no-print"><div class="welcome-icon">✈</div><h2 data-i18n="welcomeTitle">ATPL 학습을 시작하세요</h2><p data-i18n="welcomeBody">챕터와 학습 모드를 선택한 후 학습 시작을 누르세요. 학습 진행 상황은 자동으로 저장됩니다.</p><div class="feature-chips"><span>Offline PWA</span><span>EN / KO</span><span>Adaptive Study</span><span>Aviation Glossary</span><span>iPad Ready</span></div></section>
+      <section id="welcomeView" class="welcome-card no-print"><div class="welcome-icon">✈</div><h2 data-i18n="welcomeTitle">ATPL 학습을 시작하세요</h2><p data-i18n="welcomeBody">챕터와 학습 모드를 선택한 후 학습 시작을 누르세요. 학습 진행 상황은 자동으로 저장됩니다.</p><div class="feature-chips"><span>Offline PWA</span><span>EN / KO</span><span>Adaptive Study</span><span>Golden Airspace</span><span>Aviation Glossary</span><span>iPad Ready</span></div></section>
       <section id="quizView" class="quiz-card hidden no-print" aria-live="polite"><div class="quiz-topbar"><div><span id="subjectBadge" class="badge"></span><span id="chapterBadge" class="badge badge-muted"></span><span id="difficultyBadge" class="badge badge-muted"></span><span id="progressText" class="progress-text"></span></div><button id="favoriteBtn" class="favorite-btn" type="button" aria-label="즐겨찾기">☆</button></div><div class="progress-track"><div id="progressBar" class="progress-bar"></div></div><p id="questionText" class="question-text"></p><div id="choices" class="choices"></div><div class="quiz-actions"><button id="checkBtn" class="btn btn-primary" type="button" data-i18n="checkAnswer">정답 확인</button><button id="explanationBtn" class="btn btn-secondary hidden" type="button" data-i18n="showExplanation">해설 보기</button></div><div id="resultBox" class="result-box hidden"></div><div id="explanationBox" class="explanation-box hidden"></div><div class="nav-actions"><button id="prevBtn" class="btn btn-secondary" type="button" data-i18n="previous">이전</button><button id="nextBtn" class="btn btn-primary" type="button" data-i18n="next">다음</button></div></section>
       <section id="emptyView" class="welcome-card hidden no-print"><div class="welcome-icon">🗂</div><h2 data-i18n="noQuestionsTitle">해당 조건의 문제가 없습니다</h2><p data-i18n="noQuestionsBody">다른 챕터 또는 학습 모드를 선택하세요.</p></section>
       <section id="printView" class="print-view"><h1>Aviation Learning Platform — Wrong Answer Notes</h1><p id="printDate"></p><div id="printQuestions"></div></section>
