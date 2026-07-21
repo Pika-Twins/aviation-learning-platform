@@ -1,4 +1,5 @@
 import { TerminologyEngine } from './terminology-engine.js';
+import { loadTerminologyData } from './terminology-loader.js';
 
 const escapeHtml = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');
 let engine;
@@ -6,9 +7,7 @@ let terms = [];
 let annotating = false;
 
 async function init(){
-  const response = await fetch('data/terminology.json');
-  if(!response.ok) return;
-  const data = await response.json();
+  const data = await loadTerminologyData();
   engine = new TerminologyEngine(data);
   terms = data.terms || [];
   createDialog();
