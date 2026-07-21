@@ -13,8 +13,8 @@
 </head>
 <body>
   <header class="app-header no-print">
-    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Mock Exam <span>v0.8</span></h1></div>
-    <div class="header-actions"><a class="btn btn-secondary" href="dashboard.html">대시보드</a><a class="btn btn-secondary" href="index.html">학습 모드</a><a class="btn btn-secondary" href="admin.html">문제 편집기</a></div>
+    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Mock Exam <span>v0.10</span></h1></div>
+    <div class="header-actions"><a class="btn btn-secondary" href="dashboard.html">대시보드</a><a class="btn btn-secondary" href="adaptive.html">맞춤 학습</a><a class="btn btn-secondary" href="index.html">학습 모드</a><a class="btn btn-secondary" href="admin.html">문제 편집기</a></div>
   </header>
 
   <main class="exam-shell">
@@ -24,6 +24,7 @@
       <div class="setup-grid">
         <label>과목<select id="examSubject"></select></label>
         <label>챕터<select id="examChapter"></select></label>
+        <label>출제 방식<select id="examMode"><option value="random">전체 범위 무작위</option><option value="weak">취약 문제 중심</option></select></label>
         <label>문항 수<input id="examCount" type="number" min="1" value="10" /></label>
         <label>제한 시간(분)<input id="examMinutes" type="number" min="1" value="20" /></label>
       </div>
