@@ -9,18 +9,20 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/exam.css" />
+  <link rel="stylesheet" href="css/media-viewer.css" />
+  <link rel="stylesheet" href="css/extended-content.css" />
   <title>ALP Mock Exam</title>
 </head>
 <body>
   <header class="app-header no-print">
-    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Mock Exam <span>v0.19</span></h1></div>
+    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Mock Exam <span>v0.20</span></h1></div>
     <div class="header-actions"><a class="btn btn-secondary" href="dashboard.html">대시보드</a><a class="btn btn-secondary" href="adaptive.html">맞춤 학습</a><a class="btn btn-secondary" href="index.html">학습 모드</a><a class="btn btn-secondary" href="admin.html">문제 편집기</a></div>
   </header>
 
   <main class="exam-shell">
     <section id="setupView" class="exam-panel">
       <h2>시험 설정</h2>
-      <p class="muted">시험 중에는 정답과 해설이 표시되지 않습니다.</p>
+      <p class="muted">시험 중에는 정답과 해설이 표시되지 않습니다. 문제 풀이에 필요한 Figure만 표시됩니다.</p>
       <div class="setup-grid">
         <label>문제은행<select id="contentSource"><option value="base">기본 샘플</option><option value="golden-airspace">Golden Airspace 포함</option></select><small id="contentSourceStatus"></small></label>
         <label>과목<select id="examSubject"></select></label>
@@ -56,5 +58,6 @@
   <script type="module" src="js/content-bootstrap.js"></script>
   <script type="module" src="js/exam-engine.js"></script>
   <script type="module" src="js/exam-integrations.js"></script>
+  <script type="module" src="js/extended-content-renderer.js"></script>
 </body>
 </html>
