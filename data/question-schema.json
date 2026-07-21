@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alp.local/schemas/question-bank-1.0.0.json",
+  "title": "ALP Question Bank",
+  "type": "object",
+  "required": ["schemaVersion", "dataset", "subjects", "chapters", "questions"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "dataset": { "type": "object", "required": ["id", "title", "updatedAt"] },
+    "subjects": { "type": "array" },
+    "chapters": { "type": "array" },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "bank", "subjectId", "chapterId", "difficulty", "type", "status", "content", "answer", "tags"],
+        "properties": {
+          "id": { "type": "string", "minLength": 3 },
+          "difficulty": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "type": { "const": "single-choice" },
+          "status": { "enum": ["active", "draft", "retired"] },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "answer": {
+            "type": "object",
+            "required": ["correctChoice"],
+            "properties": { "correctChoice": { "type": "integer", "minimum": 0 } }
+          }
+        }
+      }
+    }
+  }
+}
