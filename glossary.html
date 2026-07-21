@@ -6,29 +6,18 @@
   <meta name="theme-color" content="#0b1f3a" />
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/theme.css" />
   <link rel="stylesheet" href="css/glossary.css" />
   <title>ALP Aviation Glossary</title>
 </head>
 <body>
-  <header class="app-header">
-    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>항공 용어 사전 <span>v0.15</span></h1></div>
-    <div class="header-actions"><a class="btn btn-secondary" href="index.html">학습</a><a class="btn btn-secondary" href="dashboard.html">대시보드</a></div>
-  </header>
+  <header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>항공 용어 사전 <span>v0.24</span></h1></div><div class="header-actions"><a class="btn btn-secondary" href="index.html">학습</a><a class="btn btn-secondary" href="dashboard.html">대시보드</a><a class="btn btn-secondary" href="settings.html">설정</a></div></header>
   <main class="glossary-shell">
-    <section class="glossary-hero">
-      <p class="eyebrow">AVIATION TERMINOLOGY DATABASE</p>
-      <h2>영문 원어와 한국어를 함께 익히세요</h2>
-      <p>자료의 번역과 ALP 권장 번역을 구분해 표시합니다.</p>
-      <div class="glossary-controls">
-        <input id="termSearch" type="search" placeholder="약어, English, 한국어 검색" />
-        <select id="categoryFilter"><option value="all">전체 카테고리</option></select>
-        <select id="reviewFilter"><option value="all">전체 검수 상태</option><option value="reviewed">검수 완료</option><option value="draft">검수 중</option></select>
-      </div>
-      <p id="termCount" class="match-count"></p>
-    </section>
+    <section class="glossary-hero"><p class="eyebrow">AVIATION TERMINOLOGY DATABASE</p><h2>영문 원어와 한국어를 함께 익히세요</h2><p>자료의 번역과 ALP 권장 번역을 구분해 표시합니다.</p><div class="glossary-controls"><input id="termSearch" type="search" placeholder="약어, English, 한국어 검색" /><select id="categoryFilter"><option value="all">전체 카테고리</option></select><select id="reviewFilter"><option value="all">전체 검수 상태</option><option value="reviewed">검수 완료</option><option value="draft">검수 중</option></select></div><p id="termCount" class="match-count"></p></section>
     <section id="termGrid" class="term-grid" aria-live="polite"></section>
   </main>
   <dialog id="termDialog" class="term-dialog"><article id="termDialogBody"></article><form method="dialog"><button class="btn btn-primary">닫기</button></form></dialog>
+  <script type="module" src="js/platform-shell.js"></script>
   <script type="module" src="js/glossary.js"></script>
 </body>
 </html>
