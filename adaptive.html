@@ -8,19 +8,20 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/theme.css" />
   <link rel="stylesheet" href="css/adaptive.css" />
   <title>ALP Adaptive Study</title>
 </head>
 <body>
   <header class="app-header no-print">
-    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Adaptive Study <span>v0.19</span></h1></div>
+    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Adaptive Study <span>v0.24</span></h1></div>
     <nav class="header-actions" aria-label="주요 메뉴">
       <a class="btn btn-secondary" href="dashboard.html">대시보드</a>
       <a class="btn btn-secondary" href="index.html">일반 학습</a>
       <a class="btn btn-secondary" href="exam.html">모의시험</a>
+      <a class="btn btn-secondary" href="settings.html">설정</a>
     </nav>
   </header>
-
   <main class="adaptive-shell">
     <section id="adaptiveSetup" class="adaptive-panel">
       <p class="eyebrow dark">PERSONALIZED REVIEW</p>
@@ -35,12 +36,8 @@
       <div id="adaptivePreview" class="adaptive-preview"></div>
       <button id="startAdaptive" class="btn btn-primary" type="button">맞춤 학습 시작</button>
     </section>
-
     <section id="adaptiveQuiz" class="adaptive-panel hidden" aria-live="polite">
-      <div class="adaptive-toolbar">
-        <div><strong id="adaptiveProgress"></strong><small id="adaptiveReason"></small></div>
-        <span id="masteryBadge" class="mastery-badge"></span>
-      </div>
+      <div class="adaptive-toolbar"><div><strong id="adaptiveProgress"></strong><small id="adaptiveReason"></small></div><span id="masteryBadge" class="mastery-badge"></span></div>
       <div class="progress-track"><div id="adaptiveProgressBar" class="progress-bar"></div></div>
       <div class="meta-row"><span id="adaptiveSubjectBadge" class="badge"></span><span id="adaptiveChapterBadge" class="badge badge-muted"></span></div>
       <p id="adaptiveQuestion" class="question-text"></p>
@@ -50,15 +47,13 @@
       <div id="adaptiveExplanation" class="explanation-box hidden"></div>
       <div class="nav-actions"><button id="adaptivePrev" class="btn btn-secondary" type="button">이전</button><button id="adaptiveNext" class="btn btn-primary" type="button">다음</button></div>
     </section>
-
     <section id="adaptiveComplete" class="adaptive-panel hidden">
-      <p class="eyebrow dark">SESSION COMPLETE</p>
-      <h2>맞춤 학습 완료</h2>
-      <div id="adaptiveScore" class="adaptive-score"></div>
+      <p class="eyebrow dark">SESSION COMPLETE</p><h2>맞춤 학습 완료</h2><div id="adaptiveScore" class="adaptive-score"></div>
       <div class="completion-actions"><button id="restartAdaptive" class="btn btn-primary" type="button">다시 구성</button><a class="btn btn-secondary" href="dashboard.html">대시보드로 이동</a></div>
     </section>
   </main>
   <div id="toast" class="toast no-print" role="status"></div>
+  <script type="module" src="js/platform-shell.js"></script>
   <script type="module" src="js/content-bootstrap.js"></script>
   <script type="module" src="js/adaptive-study.js"></script>
 </body>
