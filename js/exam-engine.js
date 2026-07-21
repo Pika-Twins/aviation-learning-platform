@@ -1,10 +1,13 @@
 import { QuestionEngine } from './question-engine.js';
 import { ExamSession } from './exam-session.js';
+import { LearningEngine } from './learning-engine.js';
+import { selectExamQuestions } from './exam-selection.js';
 
 const $ = id => document.getElementById(id);
 let engine;
 let session = null;
 let timerId = null;
+let learning = null;
 
 function escapeHtml(value = '') {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
@@ -22,6 +25,7 @@ async function init() {
   const response = await fetch('data/questions.json');
   if (!response.ok) throw new Error('문제 데이터를 불러올 수 없습니다.');
   engine = new QuestionEngine(await response.json());
+  learning = new LearningEngine(localStorage);
   bindEvents();
   populateSubjects();
   const restored = ExamSession.restore();
@@ -36,6 +40,7 @@ async function init() {
 function bindEvents() {
   $('examSubject').addEventListener('change', () => { populateChapters(); updateSummary(); });
   $('examChapter').addEventListener('change', updateSummary);
+  $('examMode').addEventListener('change', updateSummary);
   $('examCount').addEventListener('input', updateSummary);
   $('examMinutes').addEventListener('input', updateSummary);
   $('startExam').addEventListener('click', startExam);
@@ -71,17 +76,10 @@ function pool() {
 function updateSummary() {
   const available = pool().length;
   const requested = Math.max(1, Number($('examCount').value) || 1);
+  const weakCount = pool().filter(question => learning?.get(question.id).attempts > 0 && learning.get(question.id).mastery < 60).length;
   $('examCount').max = String(Math.max(1, available));
-  $('setupSummary').textContent = `사용 가능 ${available}문항 · 출제 ${Math.min(requested, available)}문항`;
-}
-
-function shuffle(items) {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
+  const modeText = $('examMode').value === 'weak' ? `취약 기록 ${weakCount}문항 우선` : '전체 범위 무작위';
+  $('setupSummary').textContent = `사용 가능 ${available}문항 · 출제 ${Math.min(requested, available)}문항 · ${modeText}`;
 }
 
 function startExam() {
@@ -89,9 +87,16 @@ function startExam() {
   if (!questions.length) return toast('선택한 범위에 문제가 없습니다.');
   const count = Math.min(Math.max(1, Number($('examCount').value) || 1), questions.length);
   const minutes = Math.max(1, Number($('examMinutes').value) || 1);
+  const mode = $('examMode').value;
+  const selectedQuestions = selectExamQuestions({
+    questions,
+    count,
+    mode,
+    learningRecords: learning.all()
+  });
   session = new ExamSession({
-    questions: shuffle(questions).slice(0, count),
-    settings: { subjectId: $('examSubject').value, chapterId: $('examChapter').value, passPercent: 70 },
+    questions: selectedQuestions,
+    settings: { subjectId: $('examSubject').value, chapterId: $('examChapter').value, passPercent: 70, selectionMode: mode },
     durationSeconds: minutes * 60
   });
   session.save();
