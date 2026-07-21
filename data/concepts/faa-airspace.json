@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "FAA-AIRSPACE",
+  "title": {"en": "FAA Airspace", "ko": "FAA 공역"},
+  "status": "reviewed-draft",
+  "description": {
+    "en": "FAA airspace classification, special-use airspace, Class C structure, operating rules, and VFR weather minimums.",
+    "ko": "FAA 공역 등급, 특수사용공역, Class C 구조, 운항 규칙 및 VFR 기상 최저치를 통합 학습하는 개념이다."
+  },
+  "learningObjectives": [
+    {"en": "Identify the vertical and lateral limits of Classes A, C, D, E, and G.", "ko": "Class A·C·D·E·G 공역의 수직·수평 범위를 식별한다."},
+    {"en": "Explain the purpose and operating considerations of MOAs and warning areas.", "ko": "MOA와 Warning Area의 목적과 운항 시 고려사항을 설명한다."},
+    {"en": "Apply Class B, C, and D operating requirements.", "ko": "Class B·C·D 공역 운항 요건을 적용한다."},
+    {"en": "Apply VFR weather minimums by altitude and controlled-airspace status.", "ko": "고도와 관제공역 여부에 따라 VFR 기상 최저치를 적용한다."}
+  ],
+  "subconcepts": [
+    {"id": "FAA-AIRSPACE-CLASSIFICATION", "questions": ["FAA-ATP-SU6-001", "FAA-ATP-SU6-002", "FAA-ATP-SU6-003", "FAA-ATP-SU6-004", "FAA-ATP-SU6-005", "FAA-ATP-SU6-006"]},
+    {"id": "FAA-AIRSPACE-SPECIAL-USE", "questions": ["FAA-ATP-SU6-007", "FAA-ATP-SU6-008", "FAA-ATP-SU6-009", "FAA-ATP-SU6-010"]},
+    {"id": "FAA-AIRSPACE-ADIZ", "questions": ["FAA-ATP-SU6-011", "FAA-ATP-SU6-012"]},
+    {"id": "FAA-AIRSPACE-CLASS-B", "questions": ["FAA-ATP-SU6-013", "FAA-ATP-SU6-014"]},
+    {"id": "FAA-AIRSPACE-CLASS-C", "questions": ["FAA-ATP-SU6-015", "FAA-ATP-SU6-016", "FAA-ATP-SU6-017", "FAA-ATP-SU6-018", "FAA-ATP-SU6-019", "FAA-ATP-SU6-020", "FAA-ATP-SU6-021", "FAA-ATP-SU6-022", "FAA-ATP-SU6-023", "FAA-ATP-SU6-024"]},
+    {"id": "FAA-AIRPORT-OPERATIONS", "questions": ["FAA-ATP-SU6-025", "FAA-ATP-SU6-026", "FAA-ATP-SU6-027"]},
+    {"id": "FAA-VFR-WEATHER-MINIMUMS", "questions": ["FAA-ATP-SU6-028", "FAA-ATP-SU6-029", "FAA-ATP-SU6-030", "FAA-ATP-SU6-031", "FAA-ATP-SU6-032", "FAA-ATP-SU6-033", "FAA-ATP-SU6-034", "FAA-ATP-SU6-035"]}
+  ],
+  "terminology": ["AGL", "MSL", "FL", "MOA", "MTR", "IFR", "VFR", "ATC", "FSS", "ADIZ", "UAS", "NAS", "NM", "SM", "VASI"],
+  "media": ["figure-126-class-c-airspace", "figure-127-airspace-classification"],
+  "references": ["FAA AIM 3-2", "FAA AIM 3-4", "FAA AIM 3-5", "FAA AIM 5-6", "14 CFR 91.113", "14 CFR 91.129", "14 CFR 91.155", "14 CFR 91.157"],
+  "review": {"required": true, "status": "content-complete-reference-review-pending", "notes": ["Q1-Q35 bilingual draft complete", "Current FAA reference verification remains for legacy 2020 wording", "Figure extraction remains pending"]},
+  "revision": {"version": 1, "updatedAt": "2026-07-21"}
+}
