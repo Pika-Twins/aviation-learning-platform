@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <meta name="description" content="Aviation Learning Platform Question Bank Manager" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/bank.css" />
+  <title>ALP Question Bank Manager</title>
+</head>
+<body>
+  <header class="app-header no-print">
+    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Question Bank <span>v0.11</span></h1></div>
+    <nav class="header-actions" aria-label="주요 메뉴">
+      <a class="btn btn-secondary" href="dashboard.html">대시보드</a>
+      <a class="btn btn-secondary" href="index.html">학습</a>
+      <a class="btn btn-secondary" href="admin.html">문제 편집기</a>
+    </nav>
+  </header>
+
+  <main class="bank-shell">
+    <section class="bank-summary" aria-label="문제은행 요약">
+      <article><span>전체 문제</span><strong id="statTotal">0</strong></article>
+      <article><span>Active</span><strong id="statActive">0</strong></article>
+      <article><span>Draft</span><strong id="statDraft">0</strong></article>
+      <article><span>Retired</span><strong id="statRetired">0</strong></article>
+      <article><span>중복 그룹</span><strong id="statDuplicates">0</strong></article>
+      <article><span>번역 점검</span><strong id="statTranslation">0</strong></article>
+    </section>
+
+    <section class="bank-panel filter-panel">
+      <div class="filter-heading"><div><p class="eyebrow dark">QUESTION BANK CMS</p><h2>문제 검색 및 관리</h2></div><p id="visibleCount" class="muted">0문제 표시</p></div>
+      <div class="bank-filters">
+        <label>검색<input id="bankSearch" type="search" placeholder="ID, 문제, 태그, 학습목표" /></label>
+        <label>과목<select id="bankSubject"></select></label>
+        <label>챕터<select id="bankChapter"></select></label>
+        <label>상태<select id="bankStatus"><option value="all">전체 상태</option><option value="active">active</option><option value="draft">draft</option><option value="retired">retired</option></select></label>
+        <label>난이도<select id="bankDifficulty"><option value="all">전체 난이도</option><option value="1">★</option><option value="2">★★</option><option value="3">★★★</option><option value="4">★★★★</option><option value="5">★★★★★</option></select></label>
+        <label>정렬<select id="bankSort"><option value="id-asc">ID 오름차순</option><option value="id-desc">ID 내림차순</option><option value="updated-desc">최근 수정순</option><option value="difficulty-desc">난이도 높은 순</option><option value="status-asc">상태순</option></select></label>
+      </div>
+    </section>
+
+    <section class="bank-layout">
+      <article class="bank-panel list-panel">
+        <div class="bulk-toolbar">
+          <label class="select-all"><input id="selectAllQuestions" type="checkbox" /> 현재 목록 전체 선택</label>
+          <div class="bulk-actions">
+            <select id="bulkStatus"><option value="active">active로 변경</option><option value="draft">draft로 변경</option><option value="retired">retired로 변경</option></select>
+            <button id="applyBulkStatus" class="btn btn-primary" type="button">선택 문제 상태 변경</button>
+          </div>
+        </div>
+        <div id="bankQuestionList" class="bank-question-list"></div>
+      </article>
+
+      <aside class="bank-panel audit-panel">
+        <div class="audit-heading"><div><p class="eyebrow dark">QUALITY AUDIT</p><h2>중복 및 품질 점검</h2></div><button id="refreshAudit" class="btn btn-secondary" type="button">다시 검사</button></div>
+        <section><h3>중복 후보</h3><div id="duplicateGroups" class="audit-list"></div></section>
+        <section><h3>과목별 분포</h3><div id="subjectDistribution" class="audit-list"></div></section>
+        <section class="manager-note"><strong>저장 방식</strong><p>일괄 변경은 브라우저 편집본에 저장됩니다. 검토 후 문제 편집기에서 JSON을 내보내 GitHub의 <code>data/questions.json</code>에 반영하세요.</p></section>
+      </aside>
+    </section>
+  </main>
+
+  <div id="toast" class="toast no-print" role="status"></div>
+  <script type="module" src="js/bank-manager.js"></script>
+</body>
+</html>
