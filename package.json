@@ -1,10 +1,12 @@
 {
   "name": "aviation-learning-platform",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check js/app.js && node --check js/editor.js && node --check js/question-engine.js && node --check js/exam-engine.js && node --check js/exam-session.js && node --check js/dashboard.js && node --check js/storage-manager.js"
+    "validate": "node scripts/validate-project.mjs",
+    "check:js": "node --check js/app.js && node --check js/app-integrations.js && node --check js/editor.js && node --check js/question-engine.js && node --check js/exam-engine.js && node --check js/exam-session.js && node --check js/dashboard.js && node --check js/storage-manager.js && node --check scripts/validate-project.mjs",
+    "check": "npm run check:js && npm run validate && npm test"
   }
 }
