@@ -109,7 +109,13 @@ function renderChapters(value) {
   $('chapterId').innerHTML = chapters
     .map((chapter) => `<option value="${h(chapter.id)}">${h(chapter.id)} · ${h(chapter.name.ko)}</option>`)
     .join('');
-  if (value) $('chapterId').value = value;
+
+  const requested = value || $('chapterId').value;
+  if (chapters.some((chapter) => chapter.id === requested)) {
+    $('chapterId').value = requested;
+  } else {
+    $('chapterId').value = chapters[0]?.id || '';
+  }
 }
 
 function renderChoiceInputs() {
@@ -193,15 +199,17 @@ function validateBank(data) {
   const errors = [];
   const seen = new Set();
 
+  const originalBank = bank;
+  bank = data;
+
   data.questions.forEach((question, index) => {
     if (seen.has(question.id)) errors.push(`${index + 1}번째 문제: 중복 ID ${question.id}`);
     seen.add(question.id);
-    const originalBank = bank;
-    bank = data;
     validate(question, { checkDuplicate: false })
       .forEach((error) => errors.push(`${question.id || index + 1}: ${error}`));
-    bank = originalBank;
   });
+
+  bank = originalBank;
 
   return errors;
 }
@@ -283,13 +291,25 @@ function remove() {
 
 function duplicate() {
   const question = collect();
-  question.id = question.id ? `${question.id}-COPY` : '';
+  const baseId = question.id ? `${question.id}-COPY` : '';
+  question.id = nextAvailableId(baseId);
   question.revision = { version: 1, updatedAt: today() };
   selectedId = null;
   load(question);
   hasUnsavedChanges = true;
   saveDraft();
   $('formTitle').textContent = '복제된 새 문제';
+}
+
+function nextAvailableId(baseId) {
+  if (!baseId || !bank.questions.some((question) => question.id === baseId)) return baseId;
+  let suffix = 2;
+  let candidate = `${baseId}-${suffix}`;
+  while (bank.questions.some((question) => question.id === candidate)) {
+    suffix += 1;
+    candidate = `${baseId}-${suffix}`;
+  }
+  return candidate;
 }
 
 function renderList() {

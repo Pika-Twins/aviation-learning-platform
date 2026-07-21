@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1] - 2026-07-21
+
+### Fixed
+- Bumped the service-worker cache and switched editor/question data requests to network-first loading so stale cached editor assets do not mask v0.3.1 fixes.
+- Tightened question-bank schema and runtime validation to require four non-empty KO/EN choices, answer indexes 0-3, valid ID characters, revision metadata, and chapter membership in the selected subject.
+- Escaped question-bank text rendered by the learner choice and filter UI to keep editor-authored content safe outside the admin preview.
+- Made duplicated question IDs unique by default and kept chapter selection aligned when subjects change.
+
 ## [0.3.0] - 2026-07-21
 ### Added
 - Administrator question editor
@@ -13,17 +21,3 @@
 - Extensible question data engine
 - Search and compound filters
 - PWA base structure
-
-## [0.3.1] - 2026-07-21
-
-### Added
-- Automatic unsaved form draft and recovery
-- Unsaved-change navigation warning
-- Cmd/Ctrl+S editor shortcut
-- Full question-bank validation before JSON export and import
-- Development charter, roadmap, editor specification, and test checklist
-
-### Changed
-- Escaped user-entered content before rendering list and preview HTML
-- Expanded validation for question IDs, answer indexes, and difficulty values
-- Improved editor status summary and draft status messages
