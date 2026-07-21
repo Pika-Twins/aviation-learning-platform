@@ -13,7 +13,7 @@
 </head>
 <body>
   <header class="app-header no-print">
-    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Dashboard <span>v0.9</span></h1></div>
+    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Dashboard <span>v0.10</span></h1></div>
     <nav class="header-actions" aria-label="주요 메뉴">
       <a class="btn btn-secondary" href="index.html">학습</a>
       <a class="btn btn-secondary" href="adaptive.html">맞춤 학습</a>
@@ -31,6 +31,7 @@
     <section class="summary-grid" aria-label="핵심 학습 지표">
       <article class="metric-card"><span>전체 풀이</span><strong id="totalAnswered">0</strong><small>Study + Exam</small></article>
       <article class="metric-card"><span>전체 정답률</span><strong id="overallAccuracy">0%</strong><small id="overallCorrect">0 correct</small></article>
+      <article class="metric-card"><span>평균 숙련도</span><strong id="averageMastery">0%</strong><small id="masteryCoverage">0 questions seen</small></article>
       <article class="metric-card"><span>연속 학습</span><strong id="streakDays">0일</strong><small>Current streak</small></article>
       <article class="metric-card"><span>최근 시험</span><strong id="latestExamScore">-</strong><small id="latestExamStatus">No exam</small></article>
     </section>
@@ -40,6 +41,7 @@
       <article class="dashboard-card"><div class="card-heading"><div><p class="eyebrow dark">RECOMMENDED</p><h2>오늘의 추천</h2></div></div><div id="weakSubjectCard" class="recommend-card"></div><a id="recommendedStudyLink" class="btn btn-primary full" href="adaptive.html">맞춤 학습 시작</a></article>
       <article class="dashboard-card span-2"><div class="card-heading"><div><p class="eyebrow dark">ACTIVITY</p><h2>최근 14일</h2></div><label class="goal-control">일일 목표 <input id="dailyGoalInput" type="number" min="1" max="500" value="30" /></label></div><div id="activityHeatmap" class="heatmap" aria-label="최근 학습 활동"></div></article>
       <article class="dashboard-card"><div class="card-heading"><div><p class="eyebrow dark">EXAM HISTORY</p><h2>최근 모의시험</h2></div></div><div id="examHistory" class="history-list"></div></article>
+      <article class="dashboard-card span-3"><div class="card-heading"><div><p class="eyebrow dark">QUESTION PROGRESS</p><h2>취약 문제와 최근 이력</h2></div></div><div id="questionProgress" class="question-progress-list"></div></article>
       <article class="dashboard-card span-3"><div class="card-heading"><div><p class="eyebrow dark">CHAPTER FOCUS</p><h2>취약 챕터</h2></div></div><div id="chapterAnalytics" class="chapter-grid"></div></article>
       <article class="dashboard-card span-3"><div class="card-heading"><div><p class="eyebrow dark">DATA CONTROL</p><h2>통합 백업 및 복원</h2></div></div><p class="data-help">학습 기록, 모의시험 진행 상태, 완료 시험 이력, Dashboard 설정을 하나의 파일로 관리합니다.</p><div class="data-actions"><button id="unifiedBackupBtn" class="btn btn-primary" type="button">전체 기록 백업</button><label class="btn btn-secondary" for="unifiedRestoreInput">전체 기록 복원</label><input id="unifiedRestoreInput" class="visually-hidden" type="file" accept="application/json" /><button id="clearAllRecordsBtn" class="btn btn-danger" type="button">전체 기록 초기화</button></div></article>
     </section>
