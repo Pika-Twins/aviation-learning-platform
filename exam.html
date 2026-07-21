@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <meta name="description" content="Aviation Learning Platform Mock Exam" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/exam.css" />
+  <title>ALP Mock Exam</title>
+</head>
+<body>
+  <header class="app-header no-print">
+    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Mock Exam <span>v0.4</span></h1></div>
+    <div class="header-actions"><a class="btn btn-secondary" href="index.html">학습 모드</a><a class="btn btn-secondary" href="admin.html">문제 편집기</a></div>
+  </header>
+
+  <main class="exam-shell">
+    <section id="setupView" class="exam-panel">
+      <h2>시험 설정</h2>
+      <p class="muted">시험 중에는 정답과 해설이 표시되지 않습니다.</p>
+      <div class="setup-grid">
+        <label>과목<select id="examSubject"></select></label>
+        <label>챕터<select id="examChapter"></select></label>
+        <label>문항 수<input id="examCount" type="number" min="1" value="10" /></label>
+        <label>제한 시간(분)<input id="examMinutes" type="number" min="1" value="20" /></label>
+      </div>
+      <p id="setupSummary" class="setup-summary"></p>
+      <button id="startExam" class="btn btn-primary" type="button">시험 시작</button>
+    </section>
+
+    <section id="examView" class="exam-layout hidden" aria-live="polite">
+      <article class="exam-panel">
+        <div class="exam-toolbar"><div><strong id="examProgress"></strong><small id="saveStatus"></small></div><strong id="examTimer" class="timer"></strong></div>
+        <div class="progress-track"><div id="examProgressBar" class="progress-bar"></div></div>
+        <div class="meta-row"><span id="examSubjectBadge" class="badge"></span><span id="examChapterBadge" class="badge badge-muted"></span></div>
+        <p id="examQuestion" class="question-text"></p>
+        <div id="examChoices" class="choices"></div>
+        <div class="exam-actions"><button id="prevExam" class="btn btn-secondary">이전</button><button id="clearExamAnswer" class="btn btn-secondary">답안 지우기</button><button id="flagExam" class="btn btn-secondary">깃발</button><button id="nextExam" class="btn btn-primary">다음</button></div>
+      </article>
+      <aside class="exam-panel navigator-panel"><h2>문항 이동</h2><div id="examNavigator" class="navigator"></div><button id="finishExam" class="btn btn-danger full">시험 종료</button></aside>
+    </section>
+
+    <section id="resultView" class="exam-panel hidden">
+      <h2>시험 결과</h2><div id="scoreGrid" class="score-grid"></div>
+      <h3>오답 및 미응답</h3><div id="wrongList" class="review-list"></div>
+      <h3>전체 리뷰</h3><div id="reviewList" class="review-list"></div>
+      <button id="newExam" class="btn btn-primary">새 시험</button>
+    </section>
+  </main>
+  <div id="toast" class="toast no-print" role="status"></div>
+  <script type="module" src="js/exam-engine.js"></script>
+</body>
+</html>
