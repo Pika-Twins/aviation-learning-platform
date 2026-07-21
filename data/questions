@@ -36,7 +36,7 @@
       },
       "answer": { "correctChoice": 2 },
       "tags": ["cloud", "thunderstorm", "turbulence"],
-      "source": { "type": "sample", "reference": "ALP v0.2 sample" },
+      "source": { "type": "sample", "reference": "ALP v0.4 sample" },
       "revision": { "version": 1, "updatedAt": "2026-07-21" }
     },
     {
@@ -55,7 +55,7 @@
       },
       "answer": { "correctChoice": 0 },
       "tags": ["wind", "track", "drift"],
-      "source": { "type": "sample", "reference": "ALP v0.2 sample" },
+      "source": { "type": "sample", "reference": "ALP v0.4 sample" },
       "revision": { "version": 1, "updatedAt": "2026-07-21" }
     },
     {
@@ -74,7 +74,7 @@
       },
       "answer": { "correctChoice": 1 },
       "tags": ["pitot", "pressure", "airspeed"],
-      "source": { "type": "sample", "reference": "ALP v0.2 sample" },
+      "source": { "type": "sample", "reference": "ALP v0.4 sample" },
       "revision": { "version": 1, "updatedAt": "2026-07-21" }
     },
     {
@@ -93,7 +93,7 @@
       },
       "answer": { "correctChoice": 1 },
       "tags": ["windshear", "takeoff", "escape-maneuver"],
-      "source": { "type": "sample", "reference": "ALP v0.2 sample" },
+      "source": { "type": "sample", "reference": "ALP v0.4 sample" },
       "revision": { "version": 1, "updatedAt": "2026-07-21" }
     }
   ]

@@ -1,8 +1,9 @@
 import { QuestionEngine } from './question-engine.js';
+import { APP_VERSION, attachMockExamBeforeUnload } from './mock-exam.js';
 
 'use strict';
 
-const STORAGE_KEY = 'alp-v0.2-state';
+const STORAGE_KEY = 'alp-v0.4-state';
 const DEFAULT_STATE = {
   language: 'ko',
   mode: 'all',
@@ -99,6 +100,7 @@ async function init() {
   }
 
   bindEvents();
+  attachMockExamBeforeUnload(window, () => null);
   populateFilters();
   applyLanguage();
   updateStats();
@@ -350,7 +352,7 @@ function updateStats() {
 }
 
 function backupRecords() {
-  const payload = { app: 'Aviation Learning Platform', version: '0.2.0', exportedAt: new Date().toISOString(), state };
+  const payload = { app: 'Aviation Learning Platform', version: APP_VERSION, exportedAt: new Date().toISOString(), state };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alp-v0.2.0';
+const CACHE_NAME = 'alp-v0.4.0';
 const APP_SHELL = [
   './', './index.html', './css/styles.css', './js/app.js', './js/question-engine.js', './data/questions.json', './data/question-schema.json',
   './manifest.json', './icons/icon-192.png', './icons/icon-512.png'

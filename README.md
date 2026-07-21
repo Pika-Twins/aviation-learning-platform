@@ -1,8 +1,8 @@
-# Aviation Learning Platform v0.2
+# Aviation Learning Platform v0.4
 
-ALP v0.2는 v0.1 CBT 기능을 유지하면서 대규모 문제은행을 위한 데이터 엔진을 추가한 실행본입니다.
+ALP v0.4는 v0.1 CBT 기능을 유지하면서 대규모 문제은행을 위한 데이터 엔진을 추가한 실행본입니다.
 
-## v0.2 핵심 변경사항
+## v0.4 핵심 변경사항
 
 - 문제은행 메타데이터, 과목, 챕터, 문제를 분리한 표준 JSON 구조
 - 문제 ID, 문제은행, 출처 기관, 학습목표, 난이도, 상태, 태그, 개정이력 지원
@@ -31,7 +31,7 @@ http://localhost:8000
 ## 폴더 구조
 
 ```text
-aviation-learning-platform-v0.2/
+aviation-learning-platform-v0.4/
 ├── index.html
 ├── manifest.json
 ├── sw.js
@@ -95,9 +95,19 @@ aviation-learning-platform-v0.2/
 
 검증에 실패한 문제는 학습 목록에서 제외되며 상세 내용은 브라우저 개발자 콘솔에 표시됩니다.
 
+## Mock Exam
+
+Mock Exam mode in v0.4 provides a timed exam workflow for ATPL question practice. It uses a dedicated active-session storage key (`alp-v0.4-active-mock-exam`) so in-progress attempts are not mixed with completed results. Completed submissions are stored separately in `alp-v0.4-mock-exam-history`, newest first, with a maximum of 50 sessions.
+
+Each completed result preserves the exam start time, submission time, elapsed time, settings, score, percentage, answers, flags, and wrong question IDs. Submitting an exam clears the active session so a browser `beforeunload` event cannot restore a completed attempt as if it were still active.
+
+The default pass threshold is centralized as 70% and copied into each exam session setting as `passPercent`. Result calculations and any result UI should read the session setting instead of hard-coding a separate threshold. Unanswered questions are scored as wrong; flagged questions are review markers and do not affect scoring.
+
+See `docs/specs/mock-exam.md` for the full behavior specification and `tests/v0.4-mock-exam-checklist.md` for manual QA.
+
 ## 다음 버전
 
-v0.3에서는 관리자용 문제 편집기를 추가할 예정입니다.
+향후 버전에서는 관리자용 문제 편집기를 추가할 예정입니다.
 
 - 문제 생성·수정·삭제
 - JSON 가져오기·내보내기

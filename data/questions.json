@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataset": {
+    "id": "alp-atpl-sample",
+    "title": { "en": "ATPL Sample Bank", "ko": "ATPL 샘플 문제은행" },
+    "authority": "ALP",
+    "license": "Sample educational data",
+    "updatedAt": "2026-07-21"
+  },
+  "subjects": [
+    { "id": "MET", "name": { "en": "Meteorology", "ko": "항공기상" }, "order": 10 },
+    { "id": "NAV", "name": { "en": "General Navigation", "ko": "일반항법" }, "order": 20 },
+    { "id": "AGK", "name": { "en": "Aircraft General Knowledge", "ko": "항공기 일반지식" }, "order": 30 },
+    { "id": "OPS", "name": { "en": "Operational Procedures", "ko": "운항절차" }, "order": 40 }
+  ],
+  "chapters": [
+    { "id": "MET-CLOUDS", "subjectId": "MET", "name": { "en": "Clouds and Precipitation", "ko": "구름과 강수" }, "order": 10 },
+    { "id": "NAV-WIND", "subjectId": "NAV", "name": { "en": "Wind and Track", "ko": "바람과 항적" }, "order": 10 },
+    { "id": "AGK-INSTRUMENTS", "subjectId": "AGK", "name": { "en": "Flight Instruments", "ko": "비행계기" }, "order": 10 },
+    { "id": "OPS-WINDSHEAR", "subjectId": "OPS", "name": { "en": "Windshear", "ko": "윈드시어" }, "order": 10 }
+  ],
+  "questions": [
+    {
+      "id": "ATPL-MET-0001",
+      "bank": "ATPL",
+      "authority": "ALP-SAMPLE",
+      "subjectId": "MET",
+      "chapterId": "MET-CLOUDS",
+      "learningObjective": "MET.2.4",
+      "difficulty": 2,
+      "type": "single-choice",
+      "status": "active",
+      "content": {
+        "en": { "question": "Which cloud type is most commonly associated with severe turbulence, hail, and thunderstorms?", "choices": ["Cirrus", "Stratus", "Cumulonimbus", "Altocumulus"], "explanation": "Cumulonimbus clouds contain powerful vertical air currents and can produce severe turbulence, lightning, hail, icing, and heavy precipitation." },
+        "ko": { "question": "심한 난기류, 우박 및 뇌우와 가장 일반적으로 관련된 구름은 무엇인가?", "choices": ["권운", "층운", "적란운", "고적운"], "explanation": "적란운은 강한 수직 기류를 포함하며 심한 난기류, 번개, 우박, 착빙 및 강한 강수를 발생시킬 수 있다." }
+      },
+      "answer": { "correctChoice": 2 },
+      "tags": ["cloud", "thunderstorm", "turbulence"],
+      "source": { "type": "sample", "reference": "ALP v0.4 sample" },
+      "revision": { "version": 1, "updatedAt": "2026-07-21" }
+    },
+    {
+      "id": "ATPL-NAV-0001",
+      "bank": "ATPL",
+      "authority": "ALP-SAMPLE",
+      "subjectId": "NAV",
+      "chapterId": "NAV-WIND",
+      "learningObjective": "NAV.1.2",
+      "difficulty": 2,
+      "type": "single-choice",
+      "status": "active",
+      "content": {
+        "en": { "question": "An aircraft flies a true heading of 090° with a wind from the north. To maintain an easterly track, the required heading correction is generally toward:", "choices": ["North", "South", "East", "No correction is required"], "explanation": "A wind from the north pushes the aircraft south. The pilot must crab into the wind, toward the north, to maintain an easterly ground track." },
+        "ko": { "question": "항공기가 진방위 090°로 비행하고 북풍이 불 때 동쪽 항적을 유지하기 위한 일반적인 기수 보정 방향은?", "choices": ["북쪽", "남쪽", "동쪽", "보정이 필요 없다"], "explanation": "북풍은 항공기를 남쪽으로 밀어낸다. 따라서 동쪽 지상 항적을 유지하려면 바람이 불어오는 북쪽으로 기수를 보정해야 한다." }
+      },
+      "answer": { "correctChoice": 0 },
+      "tags": ["wind", "track", "drift"],
+      "source": { "type": "sample", "reference": "ALP v0.4 sample" },
+      "revision": { "version": 1, "updatedAt": "2026-07-21" }
+    },
+    {
+      "id": "ATPL-AGK-0001",
+      "bank": "ATPL",
+      "authority": "ALP-SAMPLE",
+      "subjectId": "AGK",
+      "chapterId": "AGK-INSTRUMENTS",
+      "learningObjective": "AGK.4.1",
+      "difficulty": 1,
+      "type": "single-choice",
+      "status": "active",
+      "content": {
+        "en": { "question": "What is the primary purpose of a pitot tube?", "choices": ["Measure static pressure", "Measure total pressure", "Measure outside air temperature", "Detect angle of attack only"], "explanation": "The pitot tube measures total (stagnation) pressure. Airspeed is derived by comparing total pressure with static pressure." },
+        "ko": { "question": "피토관의 주된 목적은 무엇인가?", "choices": ["정압 측정", "전압 측정", "외기온도 측정", "받음각만 감지"], "explanation": "피토관은 전압(정체압)을 측정한다. 대기속도는 전압과 정압의 차이를 이용해 산출한다." }
+      },
+      "answer": { "correctChoice": 1 },
+      "tags": ["pitot", "pressure", "airspeed"],
+      "source": { "type": "sample", "reference": "ALP v0.4 sample" },
+      "revision": { "version": 1, "updatedAt": "2026-07-21" }
+    },
+    {
+      "id": "ATPL-OPS-0001",
+      "bank": "ATPL",
+      "authority": "ALP-SAMPLE",
+      "subjectId": "OPS",
+      "chapterId": "OPS-WINDSHEAR",
+      "learningObjective": "OPS.3.3",
+      "difficulty": 3,
+      "type": "single-choice",
+      "status": "active",
+      "content": {
+        "en": { "question": "When encountering windshear during takeoff, the most appropriate immediate action is to:", "choices": ["Reduce thrust to avoid overspeed", "Follow the aircraft windshear escape guidance", "Retract flaps immediately", "Turn back toward the runway"], "explanation": "The crew should promptly apply the approved windshear escape maneuver or flight-director guidance, prioritizing flight path and energy management." },
+        "ko": { "question": "이륙 중 윈드시어를 조우했을 때 가장 적절한 즉각 조치는?", "choices": ["과속 방지를 위해 추력 감소", "항공기 윈드시어 탈출 지침 수행", "즉시 플랩 수납", "활주로 방향으로 선회"], "explanation": "승무원은 승인된 윈드시어 탈출 기동 또는 비행지시기 지침을 즉시 수행하고 비행경로와 에너지 관리를 우선해야 한다." }
+      },
+      "answer": { "correctChoice": 1 },
+      "tags": ["windshear", "takeoff", "escape-maneuver"],
+      "source": { "type": "sample", "reference": "ALP v0.4 sample" },
+      "revision": { "version": 1, "updatedAt": "2026-07-21" }
+    }
+  ]
+}
