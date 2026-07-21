@@ -2,10 +2,11 @@ const STORAGE_KEYS = Object.freeze({
   study: 'alp-v0.2-state',
   activeExam: 'alp-active-exam-v1',
   examHistory: 'alp-exam-history-v1',
-  dashboardSettings: 'alp-dashboard-settings-v1'
+  dashboardSettings: 'alp-dashboard-settings-v1',
+  learningRecords: 'alp-learning-records-v1'
 });
 
-const BACKUP_VERSION = '1.0.0';
+const BACKUP_VERSION = '1.1.0';
 
 function parseJson(value, fallback = null) {
   try { return value === null ? fallback : JSON.parse(value); } catch { return fallback; }
@@ -50,13 +51,19 @@ export function normalizeBackup(payload) {
       study: clone(payload.records.study),
       activeExam: clone(payload.records.activeExam),
       examHistory: Array.isArray(payload.records.examHistory) ? clone(payload.records.examHistory) : [],
-      dashboardSettings: clone(payload.records.dashboardSettings)
+      dashboardSettings: clone(payload.records.dashboardSettings),
+      learningRecords: clone(payload.records.learningRecords)
     };
   }
 
-  // Backward compatibility with v0.2 study-only backup files.
   if (payload.state) {
-    return { study: clone(payload.state), activeExam: null, examHistory: [], dashboardSettings: null };
+    return {
+      study: clone(payload.state),
+      activeExam: null,
+      examHistory: [],
+      dashboardSettings: null,
+      learningRecords: null
+    };
   }
 
   throw new Error('Unsupported ALP backup format.');
@@ -64,14 +71,7 @@ export function normalizeBackup(payload) {
 
 export function restoreUnifiedBackup(payload, storage = localStorage) {
   const records = normalizeBackup(payload);
-  const entries = [
-    ['study', STORAGE_KEYS.study],
-    ['activeExam', STORAGE_KEYS.activeExam],
-    ['examHistory', STORAGE_KEYS.examHistory],
-    ['dashboardSettings', STORAGE_KEYS.dashboardSettings]
-  ];
-
-  entries.forEach(([name, key]) => {
+  Object.entries(STORAGE_KEYS).forEach(([name, key]) => {
     const value = records[name];
     if (value === null || value === undefined) storage.removeItem(key);
     else storage.setItem(key, JSON.stringify(value));
