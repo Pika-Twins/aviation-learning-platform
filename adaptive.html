@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <meta name="description" content="Aviation Learning Platform Adaptive Study" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/adaptive.css" />
+  <title>ALP Adaptive Study</title>
+</head>
+<body>
+  <header class="app-header no-print">
+    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Adaptive Study <span>v0.9</span></h1></div>
+    <nav class="header-actions" aria-label="주요 메뉴">
+      <a class="btn btn-secondary" href="dashboard.html">대시보드</a>
+      <a class="btn btn-secondary" href="index.html">일반 학습</a>
+      <a class="btn btn-secondary" href="exam.html">모의시험</a>
+    </nav>
+  </header>
+
+  <main class="adaptive-shell">
+    <section id="adaptiveSetup" class="adaptive-panel">
+      <p class="eyebrow dark">PERSONALIZED REVIEW</p>
+      <h2>취약 문제 중심 학습</h2>
+      <p class="muted">숙련도, 최근 오답, 미학습 여부와 마지막 학습 시점을 반영해 우선순위를 계산합니다.</p>
+      <div class="adaptive-settings">
+        <label>과목<select id="adaptiveSubject"></select></label>
+        <label>챕터<select id="adaptiveChapter"></select></label>
+        <label>문항 수<select id="adaptiveCount"><option>5</option><option selected>10</option><option>20</option><option>30</option></select></label>
+      </div>
+      <div id="adaptivePreview" class="adaptive-preview"></div>
+      <button id="startAdaptive" class="btn btn-primary" type="button">맞춤 학습 시작</button>
+    </section>
+
+    <section id="adaptiveQuiz" class="adaptive-panel hidden" aria-live="polite">
+      <div class="adaptive-toolbar">
+        <div><strong id="adaptiveProgress"></strong><small id="adaptiveReason"></small></div>
+        <span id="masteryBadge" class="mastery-badge"></span>
+      </div>
+      <div class="progress-track"><div id="adaptiveProgressBar" class="progress-bar"></div></div>
+      <div class="meta-row"><span id="adaptiveSubjectBadge" class="badge"></span><span id="adaptiveChapterBadge" class="badge badge-muted"></span></div>
+      <p id="adaptiveQuestion" class="question-text"></p>
+      <div id="adaptiveChoices" class="choices"></div>
+      <div class="quiz-actions"><button id="adaptiveCheck" class="btn btn-primary" type="button">정답 확인</button><button id="adaptiveExplanationBtn" class="btn btn-secondary hidden" type="button">해설 보기</button></div>
+      <div id="adaptiveResult" class="result-box hidden"></div>
+      <div id="adaptiveExplanation" class="explanation-box hidden"></div>
+      <div class="nav-actions"><button id="adaptivePrev" class="btn btn-secondary" type="button">이전</button><button id="adaptiveNext" class="btn btn-primary" type="button">다음</button></div>
+    </section>
+
+    <section id="adaptiveComplete" class="adaptive-panel hidden">
+      <p class="eyebrow dark">SESSION COMPLETE</p>
+      <h2>맞춤 학습 완료</h2>
+      <div id="adaptiveScore" class="adaptive-score"></div>
+      <div class="completion-actions"><button id="restartAdaptive" class="btn btn-primary" type="button">다시 구성</button><a class="btn btn-secondary" href="dashboard.html">대시보드로 이동</a></div>
+    </section>
+  </main>
+  <div id="toast" class="toast no-print" role="status"></div>
+  <script type="module" src="js/adaptive-study.js"></script>
+</body>
+</html>
