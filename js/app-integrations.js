@@ -1,4 +1,4 @@
-import { createBackupPayload, downloadBackup, normalizeBackupPayload, restoreBackup, clearAllAlpData } from './storage-manager.js';
+import { createUnifiedBackup, downloadUnifiedBackup, normalizeBackup, restoreUnifiedBackup, clearAllLearningRecords } from './storage-manager.js';
 import { LearningEngine } from './learning-engine.js';
 
 const STUDY_KEY = 'alp-v0.2-state';
@@ -98,7 +98,7 @@ function interceptDataControls() {
   el('backupBtn')?.addEventListener('click', event => {
     event.preventDefault();
     event.stopImmediatePropagation();
-    downloadBackup(createBackupPayload(localStorage));
+    downloadUnifiedBackup(localStorage);
   }, true);
 
   el('restoreInput')?.addEventListener('change', async event => {
@@ -106,8 +106,12 @@ function interceptDataControls() {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
-      const normalized = normalizeBackupPayload(JSON.parse(await file.text()));
-      restoreBackup(normalized, localStorage);
+      const normalized = normalizeBackup(JSON.parse(await file.text()));
+      restoreUnifiedBackup({
+        app: 'Aviation Learning Platform',
+        format: 'alp-unified-backup',
+        records: normalized
+      }, localStorage);
       alert('학습·시험·설정 기록을 복원했습니다. 화면을 새로고침합니다.');
       location.reload();
     } catch {
@@ -121,7 +125,7 @@ function interceptDataControls() {
     event.preventDefault();
     event.stopImmediatePropagation();
     if (!confirm('학습 기록, 모의시험 기록과 Dashboard 설정을 모두 초기화할까요?')) return;
-    clearAllAlpData(localStorage);
+    clearAllLearningRecords(localStorage);
     location.reload();
   }, true);
 }
