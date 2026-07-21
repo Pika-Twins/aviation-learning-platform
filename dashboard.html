@@ -13,10 +13,7 @@
 </head>
 <body>
   <header class="app-header no-print">
-    <div>
-      <p class="eyebrow">AVIATION LEARNING PLATFORM</p>
-      <h1>Dashboard <span>v0.5</span></h1>
-    </div>
+    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Dashboard <span>v0.6</span></h1></div>
     <nav class="header-actions" aria-label="주요 메뉴">
       <a class="btn btn-secondary" href="index.html">학습</a>
       <a class="btn btn-secondary" href="exam.html">모의시험</a>
@@ -26,15 +23,8 @@
 
   <main class="dashboard-shell">
     <section class="hero-card">
-      <div>
-        <p class="eyebrow dark" id="greeting">TODAY</p>
-        <h2>오늘의 학습 흐름</h2>
-        <p id="recommendationText">학습 기록을 분석하고 있습니다.</p>
-      </div>
-      <div class="goal-ring" id="goalRing" aria-label="오늘 목표 진행률">
-        <strong id="goalPercent">0%</strong>
-        <span id="goalCount">0 / 30</span>
-      </div>
+      <div><p class="eyebrow dark" id="greeting">TODAY</p><h2>오늘의 학습 흐름</h2><p id="recommendationText">학습 기록을 분석하고 있습니다.</p></div>
+      <div class="goal-ring" id="goalRing" aria-label="오늘 목표 진행률"><strong id="goalPercent">0%</strong><span id="goalCount">0 / 30</span></div>
     </section>
 
     <section class="summary-grid" aria-label="핵심 학습 지표">
@@ -45,36 +35,37 @@
     </section>
 
     <section class="dashboard-grid">
-      <article class="dashboard-card span-2">
-        <div class="card-heading"><div><p class="eyebrow dark">SUBJECT ANALYTICS</p><h2>과목별 성과</h2></div></div>
-        <div id="subjectAnalytics" class="analytics-list"></div>
-      </article>
+      <article class="dashboard-card span-2"><div class="card-heading"><div><p class="eyebrow dark">SUBJECT ANALYTICS</p><h2>과목별 성과</h2></div></div><div id="subjectAnalytics" class="analytics-list"></div></article>
 
-      <article class="dashboard-card">
-        <div class="card-heading"><div><p class="eyebrow dark">RECOMMENDED</p><h2>오늘의 추천</h2></div></div>
-        <div id="weakSubjectCard" class="recommend-card"></div>
-        <a id="recommendedStudyLink" class="btn btn-primary full" href="index.html">추천 범위 학습</a>
-      </article>
+      <article class="dashboard-card"><div class="card-heading"><div><p class="eyebrow dark">RECOMMENDED</p><h2>오늘의 추천</h2></div></div><div id="weakSubjectCard" class="recommend-card"></div><a id="recommendedStudyLink" class="btn btn-primary full" href="index.html">추천 범위 학습</a></article>
 
       <article class="dashboard-card span-2">
-        <div class="card-heading">
-          <div><p class="eyebrow dark">ACTIVITY</p><h2>최근 14일</h2></div>
-          <label class="goal-control">일일 목표 <input id="dailyGoalInput" type="number" min="1" max="500" value="30" /></label>
-        </div>
+        <div class="card-heading"><div><p class="eyebrow dark">ACTIVITY</p><h2>최근 14일</h2></div><label class="goal-control">일일 목표 <input id="dailyGoalInput" type="number" min="1" max="500" value="30" /></label></div>
         <div id="activityHeatmap" class="heatmap" aria-label="최근 학습 활동"></div>
       </article>
 
-      <article class="dashboard-card">
-        <div class="card-heading"><div><p class="eyebrow dark">EXAM HISTORY</p><h2>최근 모의시험</h2></div></div>
-        <div id="examHistory" class="history-list"></div>
-      </article>
+      <article class="dashboard-card"><div class="card-heading"><div><p class="eyebrow dark">EXAM HISTORY</p><h2>최근 모의시험</h2></div></div><div id="examHistory" class="history-list"></div></article>
+
+      <article class="dashboard-card span-3"><div class="card-heading"><div><p class="eyebrow dark">CHAPTER FOCUS</p><h2>취약 챕터</h2></div></div><div id="chapterAnalytics" class="chapter-grid"></div></article>
 
       <article class="dashboard-card span-3">
-        <div class="card-heading"><div><p class="eyebrow dark">CHAPTER FOCUS</p><h2>취약 챕터</h2></div></div>
-        <div id="chapterAnalytics" class="chapter-grid"></div>
+        <div class="card-heading"><div><p class="eyebrow dark">DATA CONTROL</p><h2>통합 백업 및 복원</h2></div></div>
+        <p class="data-help">학습 기록, 모의시험 진행 상태, 완료 시험 이력, Dashboard 설정을 하나의 파일로 관리합니다.</p>
+        <div class="data-actions">
+          <button id="unifiedBackupBtn" class="btn btn-primary" type="button">전체 기록 백업</button>
+          <label class="btn btn-secondary" for="unifiedRestoreInput">전체 기록 복원</label>
+          <input id="unifiedRestoreInput" class="visually-hidden" type="file" accept="application/json" />
+          <button id="clearAllRecordsBtn" class="btn btn-danger" type="button">전체 기록 초기화</button>
+        </div>
       </article>
     </section>
   </main>
+
+  <dialog id="examReviewDialog" class="review-dialog">
+    <div class="review-dialog-head"><div><p class="eyebrow dark">EXAM REVIEW</p><h2 id="reviewDialogTitle">모의시험 상세</h2></div><button id="closeReviewBtn" class="btn btn-secondary" type="button">닫기</button></div>
+    <div id="reviewDialogSummary" class="review-summary"></div>
+    <div id="reviewDialogQuestions" class="review-question-list"></div>
+  </dialog>
 
   <div id="toast" class="toast no-print" role="status"></div>
   <script type="module" src="js/dashboard.js"></script>
