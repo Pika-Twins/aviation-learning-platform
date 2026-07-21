@@ -1,8 +1,9 @@
-const CACHE_NAME = 'alp-v0.3.0';
+const CACHE_NAME = 'alp-v0.3.1';
 const APP_SHELL = [
-  './', './index.html', './admin.html', './css/styles.css', './css/editor.css', './js/app.js', './js/editor.js', './js/question-engine.js', './data/questions.json', './data/question-schema.json',
+  './', './index.html', './admin.html', './css/styles.css', './css/editor.css', './js/app.js', './js/editor.js', './js/question-engine.js', './data/question-schema.json',
   './manifest.json', './icons/icon-192.png', './icons/icon-512.png'
 ];
+const NETWORK_FIRST = ['./data/questions.json', './js/editor.js', './admin.html'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
@@ -16,6 +17,20 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+
+  const requestUrl = new URL(event.request.url);
+  const isSameOrigin = requestUrl.origin === self.location.origin;
+  const isNetworkFirst = isSameOrigin && NETWORK_FIRST.some(path => requestUrl.pathname.endsWith(path.replace('./', '/')));
+
+  if (isNetworkFirst) {
+    event.respondWith(fetch(event.request).then(response => {
+      const copy = response.clone();
+      caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+      return response;
+    }).catch(() => caches.match(event.request)));
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
       const copy = response.clone();

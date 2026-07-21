@@ -3,27 +3,184 @@
   "$id": "https://alp.local/schemas/question-bank-1.0.0.json",
   "title": "ALP Question Bank",
   "type": "object",
-  "required": ["schemaVersion", "dataset", "subjects", "chapters", "questions"],
+  "required": [
+    "schemaVersion",
+    "dataset",
+    "subjects",
+    "chapters",
+    "questions"
+  ],
   "properties": {
-    "schemaVersion": { "const": "1.0.0" },
-    "dataset": { "type": "object", "required": ["id", "title", "updatedAt"] },
-    "subjects": { "type": "array" },
-    "chapters": { "type": "array" },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "dataset": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "updatedAt"
+      ]
+    },
+    "subjects": {
+      "type": "array"
+    },
+    "chapters": {
+      "type": "array"
+    },
     "questions": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "bank", "subjectId", "chapterId", "difficulty", "type", "status", "content", "answer", "tags"],
+        "required": [
+          "id",
+          "bank",
+          "authority",
+          "subjectId",
+          "chapterId",
+          "difficulty",
+          "type",
+          "status",
+          "content",
+          "answer",
+          "tags",
+          "revision"
+        ],
         "properties": {
-          "id": { "type": "string", "minLength": 3 },
-          "difficulty": { "type": "integer", "minimum": 1, "maximum": 5 },
-          "type": { "const": "single-choice" },
-          "status": { "enum": ["active", "draft", "retired"] },
-          "tags": { "type": "array", "items": { "type": "string" } },
+          "id": {
+            "type": "string",
+            "minLength": 3,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+          },
+          "difficulty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "type": {
+            "const": "single-choice"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "draft",
+              "retired"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "answer": {
             "type": "object",
-            "required": ["correctChoice"],
-            "properties": { "correctChoice": { "type": "integer", "minimum": 0 } }
+            "required": [
+              "correctChoice"
+            ],
+            "properties": {
+              "correctChoice": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              }
+            }
+          },
+          "bank": {
+            "type": "string",
+            "minLength": 1
+          },
+          "authority": {
+            "type": "string",
+            "minLength": 1
+          },
+          "subjectId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "chapterId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "content": {
+            "type": "object",
+            "required": [
+              "en",
+              "ko"
+            ],
+            "properties": {
+              "en": {
+                "type": "object",
+                "required": [
+                  "question",
+                  "choices",
+                  "explanation"
+                ],
+                "properties": {
+                  "question": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "choices": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "explanation": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "ko": {
+                "type": "object",
+                "required": [
+                  "question",
+                  "choices",
+                  "explanation"
+                ],
+                "properties": {
+                  "question": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "choices": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "explanation": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          },
+          "revision": {
+            "type": "object",
+            "required": [
+              "version",
+              "updatedAt"
+            ],
+            "properties": {
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "updatedAt": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            }
           }
         }
       }

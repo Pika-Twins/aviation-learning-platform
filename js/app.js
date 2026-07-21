@@ -59,6 +59,15 @@ let deferredPrompt = null;
 
 const el = id => document.getElementById(id);
 
+function escapeHtml(value = '') {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('\"', '&quot;')
+    .replaceAll("'", '&#039;');
+}
+
 function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -147,19 +156,19 @@ function populateFilters() {
   const lang = state.language;
   const subjectSelect = el('subjectSelect');
   const subjects = [...engine.subjects.values()].sort((a, b) => (a.order || 0) - (b.order || 0));
-  subjectSelect.innerHTML = `<option value="all">${i18n[lang].allSubjects}</option>` + subjects.map(item => `<option value="${item.id}">${item.name[lang]}</option>`).join('');
+  subjectSelect.innerHTML = `<option value="all">${i18n[lang].allSubjects}</option>` + subjects.map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name[lang])}</option>`).join('');
   subjectSelect.value = subjects.some(item => item.id === state.subject) ? state.subject : 'all';
   state.subject = subjectSelect.value;
 
   const chapterSelect = el('chapterSelect');
   const chapters = [...engine.chapters.values()].filter(item => state.subject === 'all' || item.subjectId === state.subject).sort((a, b) => (a.order || 0) - (b.order || 0));
-  chapterSelect.innerHTML = `<option value="all">${i18n[lang].allChapters}</option>` + chapters.map(item => `<option value="${item.id}">${item.name[lang]}</option>`).join('');
+  chapterSelect.innerHTML = `<option value="all">${i18n[lang].allChapters}</option>` + chapters.map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name[lang])}</option>`).join('');
   chapterSelect.value = chapters.some(item => item.id === state.chapter) ? state.chapter : 'all';
   state.chapter = chapterSelect.value;
 
   el('difficultySelect').innerHTML = `<option value="all">${i18n[lang].allDifficulties}</option>` + [1,2,3,4,5].map(level => `<option value="${level}">${'★'.repeat(level)}</option>`).join('');
   el('difficultySelect').value = String(state.difficulty);
-  el('tagSelect').innerHTML = `<option value="all">${i18n[lang].allTags}</option>` + engine.getTags().map(tag => `<option value="${tag}">${tag}</option>`).join('');
+  el('tagSelect').innerHTML = `<option value="all">${i18n[lang].allTags}</option>` + engine.getTags().map(tag => `<option value="${escapeHtml(tag)}">${escapeHtml(tag)}</option>`).join('');
   el('tagSelect').value = state.tag;
   el('searchInput').value = state.query;
   updateMatchCount();
@@ -247,7 +256,7 @@ function renderQuestion() {
   el('questionText').textContent = q.question[lang];
   el('choices').innerHTML = q.choices[lang].map((choice, index) => `
     <button class="choice" type="button" data-index="${index}">
-      <span class="choice-letter">${String.fromCharCode(65 + index)}</span><span>${choice}</span>
+      <span class="choice-letter">${String.fromCharCode(65 + index)}</span><span>${escapeHtml(choice)}</span>
     </button>`).join('');
 
   document.querySelectorAll('.choice').forEach(button => button.addEventListener('click', () => selectChoice(Number(button.dataset.index))));
