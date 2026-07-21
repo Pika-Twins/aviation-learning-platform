@@ -1,18 +1,18 @@
-const CACHE_NAME = 'alp-v0.15.0';
+const CACHE_NAME = 'alp-v0.17.0';
 const APP_SHELL = [
-  './', './index.html', './admin.html', './bank.html', './import.html', './exam.html', './dashboard.html', './adaptive.html', './glossary.html',
-  './css/styles.css', './css/editor.css', './css/bank.css', './css/import-preview.css', './css/exam.css', './css/dashboard.css', './css/adaptive.css', './css/glossary.css', './css/terminology.css',
-  './js/app.js', './js/app-integrations.js', './js/study-terminology.js', './js/glossary.js', './js/terminology-engine.js', './js/editor.js', './js/editor-deeplink.js', './js/bank-cms-engine.js', './js/bank-manager.js', './js/import-preview-engine.js', './js/import-preview.js', './js/question-engine.js',
+  './', './index.html', './admin.html', './bank.html', './import.html', './exam.html', './dashboard.html', './adaptive.html', './glossary.html', './airspace-preview.html',
+  './css/styles.css', './css/editor.css', './css/bank.css', './css/import-preview.css', './css/exam.css', './css/dashboard.css', './css/adaptive.css', './css/glossary.css', './css/terminology.css', './css/media-viewer.css',
+  './js/app.js', './js/app-integrations.js', './js/study-terminology.js', './js/glossary.js', './js/terminology-engine.js', './js/media-viewer.js', './js/airspace-preview.js', './js/editor.js', './js/editor-deeplink.js', './js/bank-cms-engine.js', './js/bank-manager.js', './js/import-preview-engine.js', './js/import-preview.js', './js/question-engine.js',
   './js/exam-engine.js', './js/exam-session.js', './js/exam-integrations.js', './js/exam-selection.js',
   './js/dashboard.js', './js/dashboard-integrations.js', './js/storage-manager.js', './js/learning-engine.js',
   './js/adaptive-engine.js', './js/adaptive-study.js',
-  './data/terminology.json', './data/question-schema.json', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'
+  './data/terminology.json', './data/media-assets.json', './data/question-schema.json', './data/golden/gleim-atp-su6-airspace-review-01.json', './data/golden/gleim-atp-su6-airspace-review-02.json', './data/golden/gleim-atp-su6-airspace-review-03.json', './data/golden/gleim-atp-su6-airspace-review-04a.json', './data/golden/gleim-atp-su6-airspace-review-04b.json', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'
 ];
 const NETWORK_FIRST = [
-  './data/questions.json', './data/terminology.json', './js/editor.js', './js/editor-deeplink.js', './js/bank-cms-engine.js', './js/bank-manager.js', './js/import-preview-engine.js', './js/import-preview.js', './js/exam-engine.js', './js/exam-session.js',
+  './data/questions.json', './data/terminology.json', './data/media-assets.json', './data/golden/gleim-atp-su6-airspace-review-01.json', './data/golden/gleim-atp-su6-airspace-review-02.json', './data/golden/gleim-atp-su6-airspace-review-03.json', './data/golden/gleim-atp-su6-airspace-review-04a.json', './data/golden/gleim-atp-su6-airspace-review-04b.json', './js/editor.js', './js/editor-deeplink.js', './js/bank-cms-engine.js', './js/bank-manager.js', './js/import-preview-engine.js', './js/import-preview.js', './js/exam-engine.js', './js/exam-session.js',
   './js/exam-integrations.js', './js/exam-selection.js', './js/dashboard.js', './js/dashboard-integrations.js', './js/app-integrations.js',
-  './js/learning-engine.js', './js/adaptive-engine.js', './js/adaptive-study.js', './js/terminology-engine.js', './js/glossary.js', './js/study-terminology.js',
-  './admin.html', './bank.html', './import.html', './exam.html', './dashboard.html', './adaptive.html', './glossary.html', './index.html'
+  './js/learning-engine.js', './js/adaptive-engine.js', './js/adaptive-study.js', './js/terminology-engine.js', './js/glossary.js', './js/study-terminology.js', './js/media-viewer.js', './js/airspace-preview.js',
+  './admin.html', './bank.html', './import.html', './exam.html', './dashboard.html', './adaptive.html', './glossary.html', './airspace-preview.html', './index.html'
 ];
 
 self.addEventListener('install', event => {
