@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alp-v0.12.0';
+const CACHE_NAME = 'alp-v0.13.0';
 const APP_SHELL = [
   './', './index.html', './admin.html', './bank.html', './import.html', './exam.html', './dashboard.html', './adaptive.html',
   './css/styles.css', './css/editor.css', './css/bank.css', './css/import-preview.css', './css/exam.css', './css/dashboard.css', './css/adaptive.css',
@@ -30,7 +30,6 @@ self.addEventListener('fetch', event => {
   const requestUrl = new URL(event.request.url);
   const isSameOrigin = requestUrl.origin === self.location.origin;
   const isNetworkFirst = isSameOrigin && NETWORK_FIRST.some(path => requestUrl.pathname.endsWith(path.replace('./', '/')));
-
   if (isNetworkFirst) {
     event.respondWith(fetch(event.request).then(response => {
       if (!response.ok) throw new Error(`Network response ${response.status}`);
@@ -40,7 +39,6 @@ self.addEventListener('fetch', event => {
     }).catch(() => caches.match(event.request)));
     return;
   }
-
   event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
     if (!response.ok) return response;
     const copy = response.clone();
