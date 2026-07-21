@@ -1,9 +1,13 @@
-const CACHE_NAME = 'alp-v0.3.1';
+const CACHE_NAME = 'alp-v0.4.0';
 const APP_SHELL = [
-  './', './index.html', './admin.html', './css/styles.css', './css/editor.css', './js/app.js', './js/editor.js', './js/question-engine.js', './data/question-schema.json',
-  './manifest.json', './icons/icon-192.png', './icons/icon-512.png'
+  './', './index.html', './admin.html', './exam.html',
+  './css/styles.css', './css/editor.css', './css/exam.css',
+  './js/app.js', './js/editor.js', './js/question-engine.js', './js/exam-engine.js', './js/exam-session.js',
+  './data/question-schema.json', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'
 ];
-const NETWORK_FIRST = ['./data/questions.json', './js/editor.js', './admin.html'];
+const NETWORK_FIRST = [
+  './data/questions.json', './js/editor.js', './js/exam-engine.js', './js/exam-session.js', './admin.html', './exam.html'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
@@ -17,13 +21,13 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
-
   const requestUrl = new URL(event.request.url);
   const isSameOrigin = requestUrl.origin === self.location.origin;
   const isNetworkFirst = isSameOrigin && NETWORK_FIRST.some(path => requestUrl.pathname.endsWith(path.replace('./', '/')));
 
   if (isNetworkFirst) {
     event.respondWith(fetch(event.request).then(response => {
+      if (!response.ok) throw new Error(`Network response ${response.status}`);
       const copy = response.clone();
       caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
       return response;
@@ -31,11 +35,10 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-      return response;
-    }).catch(() => caches.match('./index.html')))
-  );
+  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
+    if (!response.ok) return response;
+    const copy = response.clone();
+    caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+    return response;
+  }).catch(() => event.request.mode === 'navigate' ? caches.match('./index.html') : undefined)));
 });
