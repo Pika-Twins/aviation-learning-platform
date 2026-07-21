@@ -1,6 +1,47 @@
 import { createBackupPayload, downloadBackup, normalizeBackupPayload, restoreBackup, clearAllAlpData } from './storage-manager.js';
+import { LearningEngine } from './learning-engine.js';
 
+const STUDY_KEY = 'alp-v0.2-state';
+const EXAM_HISTORY_KEY = 'alp-exam-history-v1';
 const el = id => document.getElementById(id);
+const learningEngine = new LearningEngine(localStorage);
+let previousStudyState = readJson(STUDY_KEY, {});
+
+function readJson(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+
+function migrateExistingRecords() {
+  learningEngine.migrate({
+    studyState: readJson(STUDY_KEY, {}),
+    examHistory: readJson(EXAM_HISTORY_KEY, [])
+  });
+}
+
+function captureNewStudyAttempts(nextState) {
+  const previousAnswers = previousStudyState?.answers || {};
+  const nextAnswers = nextState?.answers || {};
+  Object.entries(nextAnswers).forEach(([questionId, answer]) => {
+    if (!answer?.checked || previousAnswers[questionId]?.checked) return;
+    learningEngine.recordAttempt({
+      questionId,
+      correct: Boolean(answer.correct),
+      mode: 'study',
+      at: answer.answeredAt || new Date().toISOString(),
+      selected: Number.isInteger(answer.selected) ? answer.selected : null
+    });
+  });
+  previousStudyState = nextState;
+}
+
+function observeStudyStorage() {
+  const originalSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = (key, value) => {
+    originalSetItem(key, value);
+    if (key !== STUDY_KEY) return;
+    try { captureNewStudyAttempts(JSON.parse(value)); } catch { /* ignore malformed transient state */ }
+  };
+}
 
 function waitForOptions(id, timeoutMs = 4000) {
   return new Promise(resolve => {
@@ -84,6 +125,9 @@ function interceptDataControls() {
     location.reload();
   }, true);
 }
+
+migrateExistingRecords();
+observeStudyStorage();
 
 document.addEventListener('DOMContentLoaded', () => {
   interceptDataControls();
