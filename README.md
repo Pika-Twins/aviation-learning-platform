@@ -1,4 +1,4 @@
-# Aviation Learning Platform v0.2
+# Aviation Learning Platform v0.4
 
 ALP v0.2는 v0.1 CBT 기능을 유지하면서 대규모 문제은행을 위한 데이터 엔진을 추가한 실행본입니다.
 
@@ -40,10 +40,16 @@ aviation-learning-platform-v0.2/
 │   └── styles.css
 ├── js/
 │   ├── app.js
-│   └── question-engine.js
+│   ├── question-engine.js
+│   └── mock-exam.js
 ├── data/
 │   ├── questions.json
 │   └── question-schema.json
+├── docs/
+│   └── specs/mock-exam.md
+├── tests/
+│   ├── mock-exam.test.mjs
+│   └── v0.4-mock-exam-checklist.md
 └── icons/
     ├── icon-192.png
     └── icon-512.png
@@ -95,9 +101,15 @@ aviation-learning-platform-v0.2/
 
 검증에 실패한 문제는 학습 목록에서 제외되며 상세 내용은 브라우저 개발자 콘솔에 표시됩니다.
 
+## v0.4 Mock Exam Engine
+
+- `js/mock-exam.js` adds a reusable mock exam engine for active-question exam attempts.
+- `tests/mock-exam.test.mjs` verifies scoring and active session/completed history separation.
+- `docs/specs/mock-exam.md` documents the session model and storage expectations.
+
 ## 다음 버전
 
-v0.3에서는 관리자용 문제 편집기를 추가할 예정입니다.
+v0.5에서는 관리자용 문제 편집기를 추가할 예정입니다.
 
 - 문제 생성·수정·삭제
 - JSON 가져오기·내보내기
