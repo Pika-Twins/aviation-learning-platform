@@ -21,3 +21,9 @@ python -m http.server 8000
 
 ## GitHub 반영 절차
 편집기에서 내보낸 `questions.json`을 저장소의 `data/questions.json`에 업로드하고 커밋합니다. 브라우저 보안상 웹 앱이 저장소 파일을 직접 덮어쓰지는 않습니다.
+
+## v0.3.1 editor reliability update
+
+The editor now restores unsaved form drafts, warns before discarding changes, validates the full question bank before import/export, supports Cmd/Ctrl+S, and safely escapes preview content.
+
+Development documents are located in `docs/`, and the manual editor test checklist is located in `tests/`.
