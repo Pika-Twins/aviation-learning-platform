@@ -1,12 +1,13 @@
-const CACHE_NAME = 'alp-v0.4.0';
+const CACHE_NAME = 'alp-v0.5.0';
 const APP_SHELL = [
-  './', './index.html', './admin.html', './exam.html',
-  './css/styles.css', './css/editor.css', './css/exam.css',
-  './js/app.js', './js/editor.js', './js/question-engine.js', './js/exam-engine.js', './js/exam-session.js',
+  './', './index.html', './admin.html', './exam.html', './dashboard.html',
+  './css/styles.css', './css/editor.css', './css/exam.css', './css/dashboard.css',
+  './js/app.js', './js/editor.js', './js/question-engine.js', './js/exam-engine.js', './js/exam-session.js', './js/dashboard.js',
   './data/question-schema.json', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'
 ];
 const NETWORK_FIRST = [
-  './data/questions.json', './js/editor.js', './js/exam-engine.js', './js/exam-session.js', './admin.html', './exam.html'
+  './data/questions.json', './js/editor.js', './js/exam-engine.js', './js/exam-session.js', './js/dashboard.js',
+  './admin.html', './exam.html', './dashboard.html'
 ];
 
 self.addEventListener('install', event => {
