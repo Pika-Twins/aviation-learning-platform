@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataset": {
+    "id": "gleim-atp-su6-airspace-golden-review-02",
+    "title": {"en": "GLEIM ATP SU6 Airspace Golden Review 02", "ko": "GLEIM ATP SU6 공역 골든 검수 02"},
+    "updatedAt": "2026-07-21",
+    "status": "draft",
+    "range": "Q4-Q10"
+  },
+  "questions": [
+    {
+      "id": "FAA-ATP-SU6-004",
+      "bank": "FAA-ATP", "authority": "GLEIM-2020", "subjectId": "LAW", "chapterId": "LAW-AIRSPACE",
+      "learningObjective": "Class A 공역의 수직 범위와 상한을 설명할 수 있다.", "difficulty": 2, "type": "single-choice", "status": "draft",
+      "content": {
+        "en": {"question": "(Refer to Figure 127.) Which altitude is appropriate for the top of Class A airspace?", "choices": ["FL 600.", "FL 450.", "FL 500."], "explanation": "The ceiling of Class A airspace is FL 600."},
+        "ko": {"question": "(Figure 127 참조) Class A 공역의 상한으로 적절한 고도는?", "choices": ["FL 600", "FL 450", "FL 500"], "explanation": "미국 Class A 공역은 FL 180에서 시작하여 FL 600 미만까지 설정된다. 따라서 상한 경계는 FL 600이다. FL 450은 제트 항로와 관련된 고도이지 Class A 공역의 상한이 아니며, FL 500도 공역 상한 기준이 아니다."}
+      },
+      "answer": {"correctChoice": 0}, "tags": ["airspace", "class-a", "flight-level"], "terminology": ["FL"],
+      "pedagogy": {"conceptId": "FAA-AIRSPACE-CLASS-A", "reviewState": "bilingual-draft", "easyExplanation": {"en": "Class A occupies the high-altitude band from FL 180 up to, but not including, FL 600.", "ko": "Class A는 FL 180부터 FL 600 미만까지의 고고도 공역이다."}, "wrongChoiceExplanations": {"en": [], "ko": ["FL 600이 Class A 공역의 상한 경계이다.", "FL 450은 Class A 상한이 아니다.", "FL 500은 Class A 상한으로 정해진 고도가 아니다."]}, "relatedQuestions": ["FAA-ATP-SU6-001", "FAA-ATP-SU6-002"]},
+      "media": [{"type": "figure", "figure": 127, "assetId": "figure-127-airspace-classification", "status": "pending-extraction"}],
+      "source": {"type": "pdf-import", "publisher": "Gleim Publications", "edition": "ATP 2020", "pdfPage": 1, "printedPage": 286, "originalNumber": "4", "reference": "AIM Para 3-2-2", "language": "en", "translation": "human-reviewed-draft"},
+      "review": {"required": true, "status": "bilingual-draft", "reasons": ["Figure asset extraction pending", "Current FAA wording verification required", "Aviation instructor review required"]}, "revision": {"version": 2, "updatedAt": "2026-07-21"}
+    },
+    {
+      "id": "FAA-ATP-SU6-005",
+      "bank": "FAA-ATP", "authority": "GLEIM-2020", "subjectId": "LAW", "chapterId": "LAW-AIRSPACE",
+      "learningObjective": "Class E 공역의 하한과 Class G 공역의 상한 관계를 설명할 수 있다.", "difficulty": 3, "type": "single-choice", "status": "draft",
+      "content": {
+        "en": {"question": "(Refer to Figure 127.) Which altitude is appropriate for the top of Class G airspace?", "choices": ["700 or 2,500 feet AGL.", "500 or 2,000 feet AGL.", "700 or 1,200 feet AGL."], "explanation": "Where Class E begins at 700 or 1,200 ft AGL, the Class G airspace below ends at that boundary."},
+        "ko": {"question": "(Figure 127 참조) Class G 공역의 상한으로 적절한 고도는?", "choices": ["지상고 700 ft 또는 2,500 ft", "지상고 500 ft 또는 2,000 ft", "지상고 700 ft 또는 1,200 ft"], "explanation": "Class G 공역의 상한은 그 위의 Class E 공역 하한과 맞닿는다. Class E 공역의 하한은 지정에 따라 일반적으로 700 ft AGL 또는 1,200 ft AGL이므로 정답은 700 ft 또는 1,200 ft AGL이다."}
+      },
+      "answer": {"correctChoice": 2}, "tags": ["airspace", "class-e", "class-g", "agl"], "terminology": ["AGL"],
+      "pedagogy": {"conceptId": "FAA-AIRSPACE-CLASS-E-G", "reviewState": "bilingual-draft", "easyExplanation": {"en": "The top of Class G is the floor of the Class E airspace above it.", "ko": "Class G의 상한은 바로 위 Class E 공역의 하한이다."}, "wrongChoiceExplanations": {"en": [], "ko": ["2,500 ft AGL은 일반적인 Class D 상한과 관련된 수치이다.", "500 ft와 2,000 ft AGL은 이 공역 경계의 표준 조합이 아니다.", "700 ft 또는 1,200 ft AGL이 일반적인 Class E 하한이다."]}, "relatedQuestions": ["FAA-ATP-SU6-002", "FAA-ATP-SU6-006"]},
+      "media": [{"type": "figure", "figure": 127, "assetId": "figure-127-airspace-classification", "status": "pending-extraction"}],
+      "source": {"type": "pdf-import", "publisher": "Gleim Publications", "edition": "ATP 2020", "pdfPage": 1, "printedPage": 286, "originalNumber": "5", "reference": "AIM Para 3-2-6", "language": "en", "translation": "human-reviewed-draft"},
+      "review": {"required": true, "status": "bilingual-draft", "reasons": ["Figure asset extraction pending", "Aviation instructor review required"]}, "revision": {"version": 2, "updatedAt": "2026-07-21"}
+    },
+    {
+      "id": "FAA-ATP-SU6-006",
+      "bank": "FAA-ATP", "authority": "GLEIM-2020", "subjectId": "LAW", "chapterId": "LAW-AIRSPACE",
+      "learningObjective": "Class D 공역의 일반적인 수직 범위를 설명할 수 있다.", "difficulty": 2, "type": "single-choice", "status": "draft",
+      "content": {
+        "en": {"question": "(Refer to Figure 127.) Which altitude is normally appropriate for the top of Class D airspace?", "choices": ["1,000 feet AGL.", "2,500 feet AGL.", "3,000 feet AGL."], "explanation": "Class D airspace normally extends upward from the surface to 2,500 ft above airport elevation."},
+        "ko": {"question": "(Figure 127 참조) Class D 공역의 일반적인 상한으로 적절한 고도는?", "choices": ["지상고 1,000 ft", "지상고 2,500 ft", "지상고 3,000 ft"], "explanation": "Class D 공역은 일반적으로 지표면에서 공항 표고보다 2,500 ft 높은 지점까지 설정된다. 1,000 ft AGL은 일반적인 피스톤 항공기 장주고도와 관련된 수치이며, 3,000 ft AGL은 현행 Class D 상한 기준이 아니다."}
+      },
+      "answer": {"correctChoice": 1}, "tags": ["airspace", "class-d", "airport-elevation"], "terminology": ["AGL"],
+      "pedagogy": {"conceptId": "FAA-AIRSPACE-CLASS-D", "reviewState": "bilingual-draft", "easyExplanation": {"en": "Class D normally surrounds a towered airport from the surface to 2,500 ft above airport elevation.", "ko": "Class D는 일반적으로 관제탑이 있는 공항 주변에서 지표면부터 공항 표고 상 2,500 ft까지 설정된다."}, "wrongChoiceExplanations": {"en": [], "ko": ["1,000 ft AGL은 보통 장주고도와 관련된다.", "2,500 ft가 일반적인 Class D 상한이다.", "3,000 ft AGL은 과거 airport traffic area와 관련된 수치이다."]}, "relatedQuestions": ["FAA-ATP-SU6-003", "FAA-ATP-SU6-005"]},
+      "media": [{"type": "figure", "figure": 127, "assetId": "figure-127-airspace-classification", "status": "pending-extraction"}],
+      "source": {"type": "pdf-import", "publisher": "Gleim Publications", "edition": "ATP 2020", "pdfPage": 1, "printedPage": 286, "originalNumber": "6", "reference": "AIM Para 3-2-5", "language": "en", "translation": "human-reviewed-draft"},
+      "review": {"required": true, "status": "bilingual-draft", "reasons": ["Figure asset extraction pending", "Terminology wording: AGL versus above airport elevation review required", "Aviation instructor review required"]}, "revision": {"version": 2, "updatedAt": "2026-07-21"}
+    },
+    {
+      "id": "FAA-ATP-SU6-007",
+      "bank": "FAA-ATP", "authority": "GLEIM-2020", "subjectId": "LAW", "chapterId": "LAW-AIRSPACE",
+      "learningObjective": "MOA의 목적과 IFR·VFR 항공기에 적용되는 운용 원칙을 설명할 수 있다.", "difficulty": 3, "type": "single-choice", "status": "draft",
+      "content": {
+        "en": {"question": "What is the purpose of MOAs?", "choices": ["To protect military aircraft operations from civil aircraft.", "To separate military training activities from IFR traffic.", "To separate military training activities from both IFR and VFR traffic."], "explanation": "MOAs are established to separate certain military training activities from IFR traffic. VFR pilots may enter but should exercise extreme caution when military activity is in progress."},
+        "ko": {"question": "MOA(Military Operations Area)의 목적은 무엇인가?", "choices": ["민간항공기로부터 군용기 운항을 보호하기 위해", "군사훈련 활동을 IFR 교통으로부터 분리하기 위해", "군사훈련 활동을 IFR 및 VFR 교통 모두로부터 분리하기 위해"], "explanation": "MOA는 특정 군사훈련 활동을 IFR 교통과 분리하기 위해 설정된다. 비참가 IFR 항공기는 분리가 가능할 때 통과 허가를 받을 수 있고, 그렇지 않으면 ATC가 우회시키거나 제한한다. VFR 항공기는 진입할 수 있으나 군사 활동 중에는 각별한 주의가 필요하다."}
+      },
+      "answer": {"correctChoice": 1}, "tags": ["airspace", "moa", "special-use-airspace", "military"], "terminology": ["MOA", "IFR", "VFR", "ATC", "FSS"],
+      "pedagogy": {"conceptId": "FAA-SPECIAL-USE-AIRSPACE-MOA", "reviewState": "bilingual-draft", "easyExplanation": {"en": "MOAs primarily manage interaction between military training and nonparticipating IFR traffic; they do not automatically exclude VFR traffic.", "ko": "MOA는 군사훈련과 비참가 IFR 교통을 분리하기 위한 공역이며 VFR 항공기의 진입을 자동으로 금지하지는 않는다."}, "wrongChoiceExplanations": {"en": [], "ko": ["MOA의 목적은 군용기를 민간항공기로부터 일방적으로 보호하는 것이 아니다.", "군사훈련과 IFR 교통의 분리가 핵심 목적이다.", "VFR 교통까지 강제 분리하는 공역은 아니다."]}, "relatedQuestions": ["FAA-ATP-SU6-009", "FAA-ATP-SU6-010"]},
+      "media": [],
+      "source": {"type": "pdf-import", "publisher": "Gleim Publications", "edition": "ATP 2020", "pdfPage": 2, "printedPage": 287, "originalNumber": "7", "reference": "AIM Para 3-4-5", "language": "en", "translation": "human-reviewed-draft"},
+      "review": {"required": true, "status": "bilingual-draft", "reasons": ["Current FAA MOA terminology verification required", "Aviation instructor review required"]}, "revision": {"version": 2, "updatedAt": "2026-07-21"}
+    },
+    {
+      "id": "FAA-ATP-SU6-008",
+      "bank": "FAA-ATP", "authority": "GLEIM-2020", "subjectId": "LAW", "chapterId": "LAW-AIRSPACE",
+      "learningObjective": "MTR 표기 체계와 해당 항공도의 종류를 구분할 수 있다.", "difficulty": 3, "type": "single-choice", "status": "draft",
+      "content": {
+        "en": {"question": "Military training routes (MTR) above 1,500 feet are depicted on", "choices": ["IFR Low Altitude En Route Charts.", "IFR High Altitude En Route Charts.", "IFR Planning Charts."], "explanation": "IFR Low Altitude En Route Charts depict MTRs that accommodate operations above 1,500 ft AGL. Three-digit IR and VR route numbers identify routes with segments above 1,500 ft AGL."},
+        "ko": {"question": "1,500 ft를 초과하는 고도에서 운용되는 군사훈련항로(MTR)는 어느 항공도에 표시되는가?", "choices": ["IFR 저고도 항공로도", "IFR 고고도 항공로도", "IFR 비행계획도"], "explanation": "1,500 ft AGL을 초과하는 운용을 포함하는 MTR은 IFR 저고도 항공로도에 표시된다. 이러한 항로는 IR 008, VR 009처럼 세 자리 숫자로 식별되며 일부 구간은 1,500 ft 이하일 수도 있다."}
+      },
+      "answer": {"correctChoice": 0}, "tags": ["airspace", "mtr", "enroute-chart", "ir", "vr"], "terminology": ["IFR", "VFR", "AGL"],
+      "pedagogy": {"conceptId": "FAA-MILITARY-TRAINING-ROUTES", "reviewState": "bilingual-draft", "easyExplanation": {"en": "Three-digit MTRs are shown on IFR low-altitude en route charts because they include operations above 1,500 ft AGL.", "ko": "세 자리 번호의 MTR은 1,500 ft AGL 초과 운용 구간을 포함하므로 IFR 저고도 항공로도에서 확인한다."}, "wrongChoiceExplanations": {"en": [], "ko": ["IFR 저고도 항공로도가 정답이다.", "IFR 고고도 항공로도에는 MTR이 표시되지 않는다.", "MTR은 IFR 비행계획도가 아니라 VFR 비행계획도에도 표시될 수 있다."]}, "relatedQuestions": ["FAA-ATP-SU6-007", "FAA-ATP-SU6-009"]},
+      "media": [],
+      "source": {"type": "pdf-import", "publisher": "Gleim Publications", "edition": "ATP 2020", "pdfPage": 2, "printedPage": 287, "originalNumber": "8", "reference": "AIM Para 3-5-2", "language": "en", "translation": "human-reviewed-draft"},
+      "review": {"required": true, "status": "bilingual-draft", "reasons": ["MTR chart depiction current-edition verification required", "Aviation instructor review required"]}, "revision": {"version": 2, "updatedAt": "2026-07-21"}
+    },
+    {
+      "id": "FAA-ATP-SU6-009",
+      "bank": "FAA-ATP", "authority": "GLEIM-2020", "subjectId": "LAW", "chapterId": "LAW-AIRSPACE",
+      "learningObjective": "MOA 내 충돌회피 책임과 see-and-avoid 원칙을 설명할 수 있다.", "difficulty": 2, "type": "single-choice", "status": "draft",
+      "content": {
+        "en": {"question": "Who is responsible for collision avoidance in an MOA?", "choices": ["Military controllers.", "ATC controllers.", "Each pilot."], "explanation": "When weather conditions permit, each pilot is responsible to see and avoid other traffic, including while operating in an MOA."},
+        "ko": {"question": "MOA 내에서 충돌회피의 책임은 누구에게 있는가?", "choices": ["군 관제사", "ATC 관제사", "각 항공기의 조종사"], "explanation": "기상조건이 허용하는 경우 VFR 또는 IFR 여부와 관계없이 각 조종사는 다른 항공기를 육안으로 확인하고 회피할 책임이 있다. 이 원칙은 MOA 안에서도 적용된다."}
+      },
+      "answer": {"correctChoice": 2}, "tags": ["airspace", "moa", "see-and-avoid", "collision-avoidance"], "terminology": ["MOA", "ATC", "IFR", "VFR"],
+      "pedagogy": {"conceptId": "FAA-SEE-AND-AVOID", "reviewState": "bilingual-draft", "easyExplanation": {"en": "ATC services do not remove the pilot's see-and-avoid responsibility when weather permits.", "ko": "기상조건이 허용될 때 ATC 업무가 제공되더라도 조종사의 see-and-avoid 책임은 사라지지 않는다."}, "wrongChoiceExplanations": {"en": [], "ko": ["군 관제사가 각 항공기의 충돌회피 책임을 대신하지 않는다.", "ATC 관제사가 조종사의 see-and-avoid 책임을 대체하지 않는다.", "각 조종사가 충돌회피에 대한 최종 책임을 가진다."]}, "relatedQuestions": ["FAA-ATP-SU6-007", "FAA-ATP-SU6-008"]},
+      "media": [],
+      "source": {"type": "pdf-import", "publisher": "Gleim Publications", "edition": "ATP 2020", "pdfPage": 2, "printedPage": 287, "originalNumber": "9", "reference": "14 CFR 91.113", "language": "en", "translation": "human-reviewed-draft"},
+      "review": {"required": true, "status": "bilingual-draft", "reasons": ["Legal wording verification required", "Aviation instructor review required"]}, "revision": {"version": 2, "updatedAt": "2026-07-21"}
+    },
+    {
+      "id": "FAA-ATP-SU6-010",
+      "bank": "FAA-ATP", "authority": "GLEIM-2020", "subjectId": "LAW", "chapterId": "LAW-AIRSPACE",
+      "learningObjective": "Warning Area의 위치와 설정 목적을 설명할 수 있다.", "difficulty": 3, "type": "single-choice", "status": "draft",
+      "content": {
+        "en": {"question": "Why are certain areas that start 3 nautical miles from the coastline of the U.S. and extend outward classified as Warning Areas?", "choices": ["To inform pilots of participating aircraft to maintain extreme vigilance while conducting flight within the area.", "To warn all aircraft pilots that flying within the area may be extremely hazardous to aircraft and occupants.", "To warn pilots of nonparticipating aircraft of a potential danger within the area."], "explanation": "A Warning Area contains activity that may be hazardous to nonparticipating aircraft. Its purpose is to warn nonparticipating pilots of the potential danger."},
+        "ko": {"question": "미국 해안선에서 3 NM 바깥쪽으로 시작해 외해 방향으로 확장되는 일부 공역을 Warning Area로 지정하는 이유는 무엇인가?", "choices": ["참가 항공기 조종사에게 공역 내 비행 중 극도의 경계를 유지하도록 알리기 위해", "모든 항공기 조종사에게 해당 공역의 비행이 항공기와 탑승자에게 극도로 위험할 수 있음을 경고하기 위해", "비참가 항공기 조종사에게 해당 공역 내 잠재적 위험을 경고하기 위해"], "explanation": "Warning Area는 비참가 항공기에 위험할 수 있는 활동이 이루어지는 일정 범위의 공역이다. 설정 목적은 해당 활동에 참가하지 않는 조종사에게 잠재적 위험을 경고하는 데 있다. 이 공역은 국내 수역, 국제 수역 또는 양쪽에 걸쳐 설정될 수 있다."}
+      },
+      "answer": {"correctChoice": 2}, "tags": ["airspace", "warning-area", "special-use-airspace", "coastal"], "terminology": [],
+      "pedagogy": {"conceptId": "FAA-SPECIAL-USE-AIRSPACE-WARNING", "reviewState": "bilingual-draft", "easyExplanation": {"en": "A Warning Area alerts nonparticipating pilots to potentially hazardous activity, usually over water.", "ko": "Warning Area는 주로 수상 공역에서 비참가 조종사에게 잠재적 위험 활동을 알리는 공역이다."}, "wrongChoiceExplanations": {"en": [], "ko": ["경고 대상의 핵심은 참가 항공기가 아니라 비참가 항공기이다.", "모든 항공기에 대한 포괄적 위험 선언이 아니라 비참가 조종사에 대한 잠재 위험 경고이다.", "비참가 항공기 조종사에게 잠재적 위험을 경고하는 것이 정답이다."]}, "relatedQuestions": ["FAA-ATP-SU6-007", "FAA-ATP-SU6-009"]},
+      "media": [],
+      "source": {"type": "pdf-import", "publisher": "Gleim Publications", "edition": "ATP 2020", "pdfPage": 2, "printedPage": 287, "originalNumber": "10", "reference": "AIM Para 3-4-4", "language": "en", "translation": "human-reviewed-draft"},
+      "review": {"required": true, "status": "bilingual-draft", "reasons": ["Current coastline boundary wording verification required", "Aviation instructor review required"]}, "revision": {"version": 2, "updatedAt": "2026-07-21"}
+    }
+  ]
+}
