@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataset": {
+    "id": "gleim-atp-su6-airspace-golden-review-01",
+    "title": {"en": "GLEIM ATP SU6 Airspace Golden Review 01", "ko": "GLEIM ATP SU6 공역 골든 검수 01"},
+    "updatedAt": "2026-07-21",
+    "status": "draft"
+  },
+  "questions": [
+    {
+      "id": "FAA-ATP-SU6-001",
+      "bank": "FAA-ATP",
+      "authority": "GLEIM-2020",
+      "subjectId": "LAW",
+      "chapterId": "LAW-AIRSPACE",
+      "learningObjective": "FAA-ATP.SU6.001",
+      "difficulty": 3,
+      "type": "single-choice",
+      "status": "draft",
+      "content": {
+        "en": {"question": "(Refer to Figure 127.) What is the base of the Class A airspace?", "choices": ["12,000 feet AGL.", "14,500 feet MSL.", "FL 180."], "explanation": "The base of Class A airspace is 18,000 ft MSL, or FL 180."},
+        "ko": {"question": "(Figure 127 참조) Class A 공역의 하한은 무엇인가?", "choices": ["지상고 12,000 ft", "평균해수면 기준 14,500 ft", "FL 180"], "explanation": "Class A 공역의 하한은 평균해수면 기준 18,000 ft, 즉 FL 180이다. 12,000 ft AGL은 공역 경계를 정의하는 고도가 아니며, 14,500 ft MSL은 Class A 공역의 하한이 아니다."}
+      },
+      "answer": {"correctChoice": 2},
+      "tags": ["airspace", "class-a", "class-e"],
+      "terminology": ["AGL", "MSL", "FL"],
+      "pedagogy": {"conceptId": "FAA-AIRSPACE-CLASSIFICATION", "reviewState": "bilingual-draft", "easyExplanation": {"en": "Class A begins where standard flight levels start in the United States.", "ko": "미국에서 Class A 공역은 표준 비행고도층을 사용하는 FL 180부터 시작한다."}, "wrongChoiceExplanations": {"en": [], "ko": ["12,000 ft AGL은 Class A 공역의 하한이 아니다.", "14,500 ft MSL은 Class A 공역의 하한이 아니다.", "FL 180이 정답이다."]}, "relatedQuestions": ["FAA-ATP-SU6-002", "FAA-ATP-SU6-004"]},
+      "media": [{"type": "figure", "figure": 127, "assetId": "figure-127-airspace-classification", "status": "pending-extraction"}],
+      "source": {"type": "pdf-import", "publisher": "Gleim Publications", "edition": "ATP 2020", "pdfPage": 1, "printedPage": 286, "originalNumber": "1", "reference": "AIM Para 3-2-2", "language": "en", "translation": "human-reviewed-draft"},
+      "review": {"required": true, "status": "bilingual-draft", "reasons": ["Figure asset extraction pending", "Aviation instructor review required"]},
+      "revision": {"version": 2, "updatedAt": "2026-07-21"}
+    },
+    {
+      "id": "FAA-ATP-SU6-002",
+      "bank": "FAA-ATP",
+      "authority": "GLEIM-2020",
+      "subjectId": "LAW",
+      "chapterId": "LAW-AIRSPACE",
+      "learningObjective": "FAA-ATP.SU6.002",
+      "difficulty": 3,
+      "type": "single-choice",
+      "status": "draft",
+      "content": {
+        "en": {"question": "(Refer to Figure 127.) Which altitude is appropriate for the top of Class E airspace?", "choices": ["14,000 feet MSL.", "14,500 feet MSL.", "18,000 feet MSL."], "explanation": "The top of Class E airspace is 18,000 ft MSL, immediately below Class A."},
+        "ko": {"question": "(Figure 127 참조) Class E 공역의 상한으로 적절한 고도는?", "choices": ["평균해수면 기준 14,000 ft", "평균해수면 기준 14,500 ft", "평균해수면 기준 18,000 ft"], "explanation": "Class E 공역의 상한은 Class A 공역의 하한과 같은 평균해수면 기준 18,000 ft이다."}
+      },
+      "answer": {"correctChoice": 2},
+      "tags": ["airspace", "class-e", "class-a"],
+      "terminology": ["MSL", "FL"],
+      "pedagogy": {"conceptId": "FAA-AIRSPACE-CLASSIFICATION", "reviewState": "bilingual-draft", "easyExplanation": {"en": "Class E ends where Class A begins.", "ko": "Class E 공역은 Class A 공역이 시작되는 18,000 ft MSL에서 끝난다."}, "wrongChoiceExplanations": {"en": [], "ko": ["14,000 ft MSL은 해당 공역 경계 기준이 아니다.", "14,500 ft MSL은 Class E 상한이 아니다.", "18,000 ft MSL이 정답이다."]}, "relatedQuestions": ["FAA-ATP-SU6-001", "FAA-ATP-SU6-005"]},
+      "media": [{"type": "figure", "figure": 127, "assetId": "figure-127-airspace-classification", "status": "pending-extraction"}],
+      "source": {"type": "pdf-import", "publisher": "Gleim Publications", "edition": "ATP 2020", "pdfPage": 1, "printedPage": 286, "originalNumber": "2", "reference": "AIM Para 3-2-6", "language": "en", "translation": "human-reviewed-draft"},
+      "review": {"required": true, "status": "bilingual-draft", "reasons": ["Figure asset extraction pending", "Aviation instructor review required"]},
+      "revision": {"version": 2, "updatedAt": "2026-07-21"}
+    },
+    {
+      "id": "FAA-ATP-SU6-003",
+      "bank": "FAA-ATP",
+      "authority": "GLEIM-2020",
+      "subjectId": "LAW",
+      "chapterId": "LAW-AIRSPACE",
+      "learningObjective": "FAA-ATP.SU6.003",
+      "difficulty": 2,
+      "type": "single-choice",
+      "status": "draft",
+      "content": {
+        "en": {"question": "(Refer to Figure 127.) Which altitude is appropriate for the top of Class C airspace?", "choices": ["3,000 feet AGL.", "4,000 feet AGL.", "3,500 feet MSL."], "explanation": "Class C airspace normally extends to 4,000 ft above airport elevation."},
+        "ko": {"question": "(Figure 127 참조) Class C 공역의 상한으로 일반적으로 적절한 고도는?", "choices": ["지상고 3,000 ft", "지상고 4,000 ft", "평균해수면 기준 3,500 ft"], "explanation": "Class C 공역은 일반적으로 공항 표고로부터 4,000 ft 위까지 설정된다."}
+      },
+      "answer": {"correctChoice": 1},
+      "tags": ["airspace", "class-c"],
+      "terminology": ["AGL", "MSL"],
+      "pedagogy": {"conceptId": "FAA-AIRSPACE-CLASSIFICATION", "reviewState": "bilingual-draft", "easyExplanation": {"en": "The normal Class C ceiling is 4,000 ft above airport elevation.", "ko": "Class C 공역의 일반적인 상한은 공항 표고보다 4,000 ft 높은 지점이다."}, "wrongChoiceExplanations": {"en": [], "ko": ["3,000 ft AGL은 일반적인 Class C 상한이 아니다.", "4,000 ft AGL이 정답이다.", "3,500 ft MSL은 공항 표고와 무관한 고정값이므로 일반 기준이 아니다."]}, "relatedQuestions": ["FAA-ATP-SU6-001", "FAA-ATP-SU6-006"]},
+      "media": [{"type": "figure", "figure": 127, "assetId": "figure-127-airspace-classification", "status": "pending-extraction"}],
+      "source": {"type": "pdf-import", "publisher": "Gleim Publications", "edition": "ATP 2020", "pdfPage": 1, "printedPage": 286, "originalNumber": "3", "reference": "AIM Para 3-2-4", "language": "en", "translation": "human-reviewed-draft"},
+      "review": {"required": true, "status": "bilingual-draft", "reasons": ["Figure asset extraction pending", "Aviation instructor review required"]},
+      "revision": {"version": 2, "updatedAt": "2026-07-21"}
+    }
+  ]
+}
