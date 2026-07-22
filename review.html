@@ -12,8 +12,9 @@
 </head>
 <body>
   <header class="app-header">
-    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Content Review <span>v0.31</span></h1></div>
+    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Content Review <span>v0.40 RC</span></h1></div>
     <nav class="header-actions" aria-label="주요 메뉴">
+      <a class="btn btn-secondary" href="import.html">Import 배치</a>
       <a class="btn btn-secondary" href="admin.html">문제 편집기</a>
       <a class="btn btn-secondary" href="bank.html">문제은행</a>
       <a class="btn btn-secondary" href="validation.html">품질 검사</a>
@@ -37,6 +38,8 @@
       <aside class="review-sidebar panel">
         <h2>Review Queue</h2>
         <label>검색<input id="reviewSearch" type="search" placeholder="ID, 문제, 태그" /></label>
+        <label>Import 배치<select id="reviewBatch"><option value="all">전체 배치</option></select></label>
+        <div id="batchReviewProgress" class="validation-summary"></div>
         <label>검수 상태<select id="reviewState"><option value="all">전체</option><option value="draft">Draft</option><option value="in-review">In review</option><option value="changes-requested">Changes requested</option><option value="approved">Approved</option></select></label>
         <label>완성도<select id="reviewReadiness"><option value="all">전체</option><option value="ready">100% ready</option><option value="incomplete">보완 필요</option></select></label>
         <div class="queue-select-actions"><button id="selectVisible" class="btn btn-secondary" type="button">현재 목록 전체 선택</button><button id="clearSelection" class="btn btn-secondary" type="button">선택 해제</button></div>
