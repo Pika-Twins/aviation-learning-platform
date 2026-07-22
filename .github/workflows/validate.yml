@@ -31,16 +31,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: package-lock.json
-
-      - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install --ignore-scripts --no-audit --no-fund
-          fi
 
       - name: Run ALP validation suite
         run: npm run check
