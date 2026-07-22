@@ -1,11 +1,12 @@
 import { loadQuestionContent, getContentSource } from './content-loader.js';
 import { loadTerminologyData } from './terminology-loader.js';
-import { buildSearchIndex, searchIndex } from './search-engine.js';
+import { buildSearchIndex, createSearchFingerprint, readSearchIndexCache, searchIndex, writeSearchIndexCache } from './search-engine.js';
 
 const escapeHtml = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');
 const typeLabels = { question: '문제', term: '용어', concept: '개념', media: 'Figure' };
 let index = [];
 let activeIndex = 0;
+let renderFrame = 0;
 
 function createPalette() {
   if (document.getElementById('globalSearchDialog')) return;
@@ -27,7 +28,11 @@ function createPalette() {
 function bindPalette(dialog) {
   const input = dialog.querySelector('#globalSearchInput');
   const results = dialog.querySelector('#globalSearchResults');
-  input.addEventListener('input', () => { activeIndex = 0; renderResults(input.value); });
+  input.addEventListener('input', () => {
+    activeIndex = 0;
+    cancelAnimationFrame(renderFrame);
+    renderFrame = requestAnimationFrame(() => renderResults(input.value));
+  });
   results.addEventListener('mousemove', event => {
     const item = event.target.closest('[data-result-index]');
     if (!item) return;
@@ -91,7 +96,9 @@ async function init() {
     loadConcepts(),
     fetch('data/media-assets.json').then(response => response.ok ? response.json() : { assets: [] })
   ]);
-  index = buildSearchIndex({ bank, terminology: terminology.terms || [], concepts, media: media.assets || [] });
+  const payload = { bank, terminology: terminology.terms || [], concepts, media: media.assets || [] };
+  const fingerprint = createSearchFingerprint(payload);
+  index = readSearchIndexCache(sessionStorage, fingerprint) || writeSearchIndexCache(sessionStorage, fingerprint, buildSearchIndex(payload));
   document.addEventListener('keydown', event => {
     const shortcut = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
     const slash = event.key === '/' && !event.metaKey && !event.ctrlKey && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName);
