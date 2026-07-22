@@ -1,29 +1,60 @@
 import { inspectStorage, recoverCorruptStorage, validateQuestionBankShape } from './recovery-engine.js';
+import { validateResourceLinks, extractInternalPaths, extractServiceWorkerPaths } from './integrity-engine.js';
 
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');
-const REQUIRED_PATHS=['index.html','exam.html','dashboard.html','adaptive.html','glossary.html','media.html','review.html','validation.html','data/questions.json','data/media-assets.json','manifest.json','sw.js'];
+const REQUIRED_PATHS=['index.html','exam.html','dashboard.html','adaptive.html','glossary.html','media.html','review.html','validation.html','rc-status.html','data/questions.json','data/media-assets.json','data/concepts/faa-airspace.json','manifest.json','sw.js'];
+const HTML_PATHS=REQUIRED_PATHS.filter(path=>path.endsWith('.html'));
 let lastReport=null;
 
-async function checkPath(path){
-  try{const response=await fetch(path,{cache:'no-store'});return {name:path,status:response.ok?'pass':'fail',detail:`HTTP ${response.status}`};}
-  catch(error){return {name:path,status:'fail',detail:error.message};}
-}
-async function checkQuestionBank(){
-  try{const response=await fetch('data/questions.json',{cache:'no-store'});if(!response.ok)throw new Error(`HTTP ${response.status}`);const data=await response.json();const shape=validateQuestionBankShape(data);return {name:'Question bank integrity',status:shape.valid?'pass':'fail',detail:shape.valid?`${data.questions.length} questions · ${data.subjects.length} subjects`:shape.issues.join(', ')};}
-  catch(error){return {name:'Question bank integrity',status:'fail',detail:error.message};}
-}
+async function fetchText(path){const response=await fetch(path,{cache:'no-store'});if(!response.ok)throw new Error(`HTTP ${response.status}`);return response.text();}
+async function fetchJson(path){return JSON.parse(await fetchText(path));}
+async function checkPath(path){try{const response=await fetch(path,{cache:'no-store'});return {name:path,status:response.ok?'pass':'fail',detail:`HTTP ${response.status}`};}catch(error){return {name:path,status:'fail',detail:error.message};}}
+async function checkQuestionBank(){try{const data=await fetchJson('data/questions.json');const shape=validateQuestionBankShape(data);return {name:'Question bank integrity',status:shape.valid?'pass':'fail',detail:shape.valid?`${data.questions.length} questions · ${data.subjects.length} subjects`:shape.issues.join(', ')};}catch(error){return {name:'Question bank integrity',status:'fail',detail:error.message};}}
 async function checkPwa(){const checks=[['Service Worker','serviceWorker'in navigator],['Cache API','caches'in globalThis],['Storage','localStorage'in globalThis],['Online',navigator.onLine]];return checks.map(([name,ok])=>({name,status:ok?'pass':'warn',detail:ok?'지원됨':'사용 불가 또는 오프라인'}));}
+
+async function checkRelationships(){
+  try{
+    const [bank,media,concept]=await Promise.all([fetchJson('data/questions.json'),fetchJson('data/media-assets.json'),fetchJson('data/concepts/faa-airspace.json')]);
+    const report=validateResourceLinks({bank,mediaRegistry:media,conceptDocuments:[concept]});
+    const blocking=report.issues.filter(issue=>issue.type!=='orphan-question');
+    return {name:'Question · Figure · Concept links',status:blocking.length?'fail':report.issues.length?'warn':'pass',detail:report.issues.length?`${report.issues.length} issues · ${blocking.length} blocking`:'All registered relationships are valid',issues:report.issues};
+  }catch(error){return {name:'Question · Figure · Concept links',status:'fail',detail:error.message,issues:[]};}
+}
+
+async function checkInternalLinks(){
+  const references=[];
+  for(const page of HTML_PATHS){
+    try{extractInternalPaths(await fetchText(page)).forEach(path=>references.push({page,path}));}
+    catch(error){references.push({page,path:page,error:error.message});}
+  }
+  const unique=[...new Set(references.map(row=>row.path))];
+  const results=await Promise.all(unique.map(checkPath));
+  const failed=new Set(results.filter(row=>row.status==='fail').map(row=>row.name));
+  const broken=references.filter(row=>failed.has(row.path)||row.error);
+  return {name:'Internal HTML links',status:broken.length?'fail':'pass',detail:broken.length?`${broken.length} broken references`:`${unique.length} unique internal paths checked`,issues:broken.map(row=>({type:'broken-link',id:row.page,target:row.path,detail:`${row.page} → ${row.path}`}))};
+}
+
+async function checkServiceWorkerPaths(){
+  try{
+    const source=await fetchText('sw.js');
+    const paths=extractServiceWorkerPaths(source);
+    const results=await Promise.all(paths.map(checkPath));
+    const failed=results.filter(row=>row.status==='fail');
+    return {name:'PWA cache paths',status:failed.length?'fail':'pass',detail:failed.length?`${failed.length} missing of ${paths.length}`:`${paths.length} cache paths verified`,issues:failed.map(row=>({type:'missing-cache-path',id:row.name,detail:`Missing cache path ${row.name}`}))};
+  }catch(error){return {name:'PWA cache paths',status:'fail',detail:error.message,issues:[]};}
+}
 
 async function runChecks(){
   dispatchEvent(new CustomEvent('alp:loading',{detail:{loading:true,message:'Release Candidate 상태를 점검하는 중입니다.'}}));
   try{
-    const paths=await Promise.all(REQUIRED_PATHS.map(checkPath));
-    const question=await checkQuestionBank();
-    const runtime=await checkPwa();
+    const [paths,question,runtime,relationships,internalLinks,cachePaths]=await Promise.all([
+      Promise.all(REQUIRED_PATHS.map(checkPath)),checkQuestionBank(),checkPwa(),checkRelationships(),checkInternalLinks(),checkServiceWorkerPaths()
+    ]);
     const storage=inspectStorage();
     const storageCheck={name:'Local storage JSON',status:storage.some(row=>!row.validJson)?'fail':'pass',detail:storage.length?`${storage.length} entries checked`:'ALP 저장 데이터 없음'};
-    lastReport={generatedAt:new Date().toISOString(),version:'0.37.0',checks:[question,storageCheck,...runtime,...paths],storage};
+    const diagnostics=[relationships,internalLinks,cachePaths];
+    lastReport={generatedAt:new Date().toISOString(),version:'0.39.0',checks:[question,storageCheck,...diagnostics,...runtime,...paths],storage,issues:diagnostics.flatMap(row=>row.issues||[])};
     render(lastReport);
     toast('RC 상태 점검을 완료했습니다.','success');
   }finally{dispatchEvent(new CustomEvent('alp:loading',{detail:{loading:false}}));}
