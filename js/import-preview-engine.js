@@ -106,21 +106,21 @@ export function importSummary(rows = []) {
   }, { total: 0, new: 0, review: 0, duplicate: 0, error: 0, selected: 0 });
 }
 
-export function mergeStagedQuestions(bank, rows, { status = 'draft', now = new Date().toISOString().slice(0, 10) } = {}) {
+export function mergeStagedQuestions(bank, rows, { status = 'draft', now = new Date().toISOString().slice(0, 10), batchId = '' } = {}) {
   const selected = rows.filter(row => row.selected && !row.errors.length && row.classification !== 'duplicate');
   const existingIds = new Set(bank.questions.map(question => question.id));
   const mergedQuestions = [...bank.questions];
-  let added = 0;
+  const addedIds = [];
 
   selected.forEach(row => {
     const question = clone(row.question);
     if (!question.id || existingIds.has(question.id)) return;
     question.status = VALID_STATUSES.has(status) ? status : 'draft';
     question.revision = { version: Math.max(1, Number(question.revision?.version) || 1), updatedAt: now };
-    question.source = { ...(question.source || {}), importStatus: 'reviewed-import' };
+    question.source = { ...(question.source || {}), importStatus: 'reviewed-import', ...(batchId ? { importBatchId: batchId } : {}) };
     mergedQuestions.push(question);
     existingIds.add(question.id);
-    added += 1;
+    addedIds.push(question.id);
   });
 
   return {
@@ -129,8 +129,9 @@ export function mergeStagedQuestions(bank, rows, { status = 'draft', now = new D
       dataset: { ...(bank.dataset || {}), updatedAt: now },
       questions: mergedQuestions
     },
-    added,
-    skipped: selected.length - added
+    added: addedIds.length,
+    addedIds,
+    skipped: selected.length - addedIds.length
   };
 }
 
