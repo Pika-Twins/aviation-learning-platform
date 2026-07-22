@@ -1,0 +1,54 @@
+name: Validate ALP
+
+on:
+  push:
+    branches:
+      - main
+      - develop/alp-complete
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alp-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate project
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --ignore-scripts --no-audit --no-fund
+          fi
+
+      - name: Run ALP validation suite
+        run: npm run check
+
+      - name: Upload release report
+        if: always() && hashFiles('release-report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: alp-release-report-${{ github.sha }}
+          path: release-report.json
+          retention-days: 14
