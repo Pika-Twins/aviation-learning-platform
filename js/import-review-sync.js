@@ -49,8 +49,17 @@ function renderProgress(history){
     let progress=card.querySelector('.batch-review-progress');
     if(!progress){progress=document.createElement('div');progress.className='batch-review-progress';card.querySelector('.batch-record-main')?.append(progress);}
     const value=record.reviewProgress.progress||0;
-    progress.innerHTML=`<span>검수 ${value}% · 승인 ${record.reviewProgress.approvalRate||0}%</span><progress max="100" value="${value}"></progress><a class="btn btn-secondary compact" href="review.html?batch=${encodeURIComponent(record.id)}">검수 대기열</a>`;
+    const markup=`<span>검수 ${value}% · 승인 ${record.reviewProgress.approvalRate||0}%</span><progress max="100" value="${value}"></progress><a class="btn btn-secondary compact" href="review.html?batch=${encodeURIComponent(record.id)}">검수 대기열</a>`;
+    if(progress.innerHTML!==markup)progress.innerHTML=markup;
   });
+}
+
+function replayMergeWhenReady(attempt=0){
+  const total=Number(document.getElementById('importTotal')?.textContent||0);
+  const button=document.getElementById('mergeSelected');
+  if(button&&total>0){sessionStorage.setItem(REPLAY_KEY,'ready');button.click();return;}
+  if(attempt<20)setTimeout(()=>replayMergeWhenReady(attempt+1),150);
+  else sessionStorage.removeItem(REPLAY_KEY);
 }
 
 function installMergeGuard(){
@@ -70,15 +79,9 @@ function installMergeGuard(){
 }
 
 installMergeGuard();
-window.addEventListener('storage',event=>{if([EDITOR_KEY,BATCH_HISTORY_KEY,REVIEW_KEY].includes(event.key))synchronizeBatchHistory();});
-window.addEventListener('focus',synchronizeBatchHistory);
+window.addEventListener('storage',event=>{if([EDITOR_KEY,BATCH_HISTORY_KEY,REVIEW_KEY].includes(event.key))setTimeout(synchronizeBatchHistory,0);});
+window.addEventListener('focus',()=>setTimeout(synchronizeBatchHistory,100));
 document.addEventListener('DOMContentLoaded',()=>{
-  synchronizeBatchHistory();
-  if(sessionStorage.getItem(REPLAY_KEY)==='pending'){
-    sessionStorage.setItem(REPLAY_KEY,'ready');
-    setTimeout(()=>document.getElementById('mergeSelected')?.click(),150);
-  }
-  const observer=new MutationObserver(()=>synchronizeBatchHistory());
-  const list=document.getElementById('batchHistoryList');
-  if(list)observer.observe(list,{childList:true,subtree:true});
+  setTimeout(synchronizeBatchHistory,500);
+  if(sessionStorage.getItem(REPLAY_KEY)==='pending')replayMergeWhenReady();
 });
