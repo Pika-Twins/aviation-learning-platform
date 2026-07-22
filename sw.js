@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alp-v0.25.0';
+const CACHE_NAME = 'alp-v0.26.0';
 const APP_SHELL = [
   './', './index.html', './settings.html', './media.html', './admin.html', './bank.html', './import.html', './exam.html', './dashboard.html', './adaptive.html', './glossary.html', './airspace-preview.html',
   './css/styles.css', './css/theme.css', './css/settings.css', './css/media-library.css', './css/editor.css', './css/bank.css', './css/import-preview.css', './css/exam.css', './css/dashboard.css', './css/adaptive.css', './css/glossary.css', './css/terminology.css', './css/media-viewer.css', './css/extended-content.css', './css/global-search.css',
