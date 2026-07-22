@@ -15,7 +15,10 @@ async function init(){
   assets = data.assets || [];
   populateTypes();
   bindEvents();
-  const requested = new URLSearchParams(location.search).get('asset');
+  const params = new URLSearchParams(location.search);
+  const requested = params.get('asset');
+  const concept = params.get('concept');
+  if(concept) $('mediaSearch').value = concept;
   selectedId = assets.some(asset => asset.id === requested) ? requested : assets[0]?.id || null;
   render();
 }
@@ -27,10 +30,28 @@ function populateTypes(){
 
 function bindEvents(){
   ['mediaSearch','mediaType','mediaStatus'].forEach(id => $(id).addEventListener(id === 'mediaSearch' ? 'input' : 'change', render));
+  window.addEventListener('keydown',event=>{
+    if(event.key==='ArrowLeft') moveSelection(-1);
+    if(event.key==='ArrowRight') moveSelection(1);
+  });
 }
 
 function filtered(){
   return filterMediaAssets(assets, { query: $('mediaSearch').value, type: $('mediaType').value, status: $('mediaStatus').value });
+}
+
+function selectAsset(id,{push=true}={}){
+  if(!assets.some(asset=>asset.id===id)) return;
+  selectedId=id;
+  if(push){const url=new URL(location.href);url.searchParams.set('asset',id);history.replaceState(null,'',url);}
+  render();
+}
+
+function moveSelection(delta){
+  const rows=filtered();
+  if(!rows.length) return;
+  const index=Math.max(0,rows.findIndex(asset=>asset.id===selectedId));
+  selectAsset(rows[(index+delta+rows.length)%rows.length].id);
 }
 
 function render(){
@@ -41,16 +62,19 @@ function render(){
     const title = asset.title?.[currentLanguage()] || asset.title?.en || asset.id;
     return `<button class="media-list-card ${asset.id === selectedId ? 'active' : ''}" type="button" data-asset="${escapeHtml(asset.id)}"><span class="media-list-type">${escapeHtml(asset.type || 'media')}</span><strong>${escapeHtml(title)}</strong><small>${escapeHtml(asset.source?.figure ? `Figure ${asset.source.figure}` : asset.id)}</small><span class="media-status ${escapeHtml(asset.status || 'draft')}">${escapeHtml(mediaStatusLabel(asset.status, currentLanguage()))}</span></button>`;
   }).join('') || '<p class="muted">조건에 맞는 미디어가 없습니다.</p>';
-  document.querySelectorAll('[data-asset]').forEach(button => button.addEventListener('click', () => { selectedId = button.dataset.asset; render(); }));
-  renderDetail(assets.find(asset => asset.id === selectedId));
+  document.querySelectorAll('[data-asset]').forEach(button => button.addEventListener('click', () => selectAsset(button.dataset.asset)));
+  renderDetail(assets.find(asset => asset.id === selectedId),rows);
 }
 
-function renderDetail(asset){
+function renderDetail(asset,rows){
   const region = $('mediaDetail');
   if(!asset){ region.innerHTML = '<p class="muted">선택된 미디어가 없습니다.</p>'; return; }
   const language = currentLanguage();
   const title = asset.title?.[language] || asset.title?.en || asset.id;
-  region.innerHTML = `<div class="media-detail-head"><div><p class="eyebrow dark">${escapeHtml(asset.type || 'MEDIA')}</p><h2>${escapeHtml(title)}</h2></div><span class="media-status ${escapeHtml(asset.status || 'draft')}">${escapeHtml(mediaStatusLabel(asset.status, language))}</span></div><div id="mediaViewerHost"></div><dl class="media-meta"><div><dt>ID</dt><dd>${escapeHtml(asset.id)}</dd></div><div><dt>출처</dt><dd>${escapeHtml([asset.source?.publisher, asset.source?.edition, asset.source?.figure ? `Figure ${asset.source.figure}` : ''].filter(Boolean).join(' · '))}</dd></div></dl><section><h3>관련 문제</h3><div class="media-link-list">${(asset.usage?.questionIds || []).map(id => `<a href="airspace-preview.html?question=${encodeURIComponent(id)}">${escapeHtml(id)}</a>`).join('') || '<span class="muted">없음</span>'}</div></section><section><h3>관련 개념</h3><div class="media-link-list">${(asset.usage?.conceptIds || []).map(id => `<a href="media.html?concept=${encodeURIComponent(id)}">${escapeHtml(id)}</a>`).join('') || '<span class="muted">없음</span>'}</div></section>`;
+  const index=rows.findIndex(item=>item.id===asset.id);
+  region.innerHTML = `<div class="media-detail-head"><div><p class="eyebrow dark">${escapeHtml(asset.type || 'MEDIA')}</p><h2>${escapeHtml(title)}</h2></div><span class="media-status ${escapeHtml(asset.status || 'draft')}">${escapeHtml(mediaStatusLabel(asset.status, language))}</span></div><div class="media-detail-nav"><button id="previousMedia" class="btn btn-secondary" type="button" ${rows.length<2?'disabled':''}>← 이전</button><span>${index+1} / ${rows.length}</span><button id="nextMedia" class="btn btn-secondary" type="button" ${rows.length<2?'disabled':''}>다음 →</button></div><div id="mediaViewerHost"></div><dl class="media-meta"><div><dt>ID</dt><dd>${escapeHtml(asset.id)}</dd></div><div><dt>출처</dt><dd>${escapeHtml([asset.source?.publisher, asset.source?.edition, asset.source?.figure ? `Figure ${asset.source.figure}` : ''].filter(Boolean).join(' · '))}</dd></div></dl><section><h3>관련 문제</h3><div class="media-link-list">${(asset.usage?.questionIds || []).map(id => `<a href="airspace-preview.html?question=${encodeURIComponent(id)}">${escapeHtml(id)}</a>`).join('') || '<span class="muted">없음</span>'}</div></section><section><h3>관련 개념</h3><div class="media-link-list">${(asset.usage?.conceptIds || []).map(id => `<a href="media.html?concept=${encodeURIComponent(id)}">${escapeHtml(id)}</a>`).join('') || '<span class="muted">없음</span>'}</div></section>`;
+  $('previousMedia')?.addEventListener('click',()=>moveSelection(-1));
+  $('nextMedia')?.addEventListener('click',()=>moveSelection(1));
   renderMediaAsset($('mediaViewerHost'), asset, { language });
 }
 
