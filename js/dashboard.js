@@ -2,6 +2,7 @@ import { QuestionEngine } from './question-engine.js';
 import { examStorageKeys } from './exam-session.js';
 import { LearningEngine } from './learning-engine.js';
 import { downloadUnifiedBackup, restoreUnifiedBackupFile, clearAllLearningRecords } from './storage-manager.js';
+import { renderDashboardVisualizations } from './dashboard-visualizations.js';
 
 const STUDY_KEY = 'alp-v0.2-state';
 const SETTINGS_KEY = 'alp-dashboard-settings-v1';
@@ -29,6 +30,7 @@ async function init() {
   const settings={dailyGoal:30,...readJson(SETTINGS_KEY,{})};
   const analytics=buildAnalytics({questionMap:currentQuestionMap,records:currentLearning.all(),history:currentHistory});
   renderSummary(analytics,settings,currentLearning.summary(currentQuestionMap));
+  renderDashboardVisualizations({ analytics, learning: currentLearning, engine: currentEngine });
   renderSubjects(analytics,currentEngine);
   renderChapters(analytics,currentEngine);
   renderHeatmap(analytics,settings);
