@@ -1,4 +1,4 @@
-import { attachReviewProgressToHistory } from './import-review-progress.js';
+import { batchProgressView, synchronizeImportBatchHistory, tagStagedRowsWithBatch } from './import-review-sync-engine.js';
 
 const EDITOR_KEY='alp-v0.3-editor-bank';
 const STAGING_KEY='alp-v0.12-import-staging';
@@ -13,18 +13,9 @@ function readJson(key,fallback){
 
 function tagStagingWithManifestBatch(){
   const manifest=readJson(MANIFEST_KEY,{});
-  const batchId=String(manifest?.batchId||'').trim();
-  const rows=readJson(STAGING_KEY,[]);
-  if(!batchId||!Array.isArray(rows)||!rows.length)return false;
-  let changed=false;
-  const tagged=rows.map(row=>{
-    const question=row?.question;
-    if(!question||question.source?.importBatchId===batchId)return row;
-    changed=true;
-    return {...row,question:{...question,source:{...(question.source||{}),importBatchId:batchId}}};
-  });
-  if(changed)localStorage.setItem(STAGING_KEY,JSON.stringify(tagged));
-  return changed;
+  const result=tagStagedRowsWithBatch(readJson(STAGING_KEY,[]),manifest?.batchId);
+  if(result.changed)localStorage.setItem(STAGING_KEY,JSON.stringify(result.rows));
+  return result.changed;
 }
 
 function synchronizeBatchHistory(){
@@ -32,12 +23,12 @@ function synchronizeBatchHistory(){
   const bank=readJson(EDITOR_KEY,{questions:[]});
   const reviewStore=readJson(REVIEW_KEY,{});
   if(!Array.isArray(history)||!history.length)return;
-  const next=attachReviewProgressToHistory(history,bank?.questions||[],reviewStore);
-  if(JSON.stringify(next)!==JSON.stringify(history)){
-    localStorage.setItem(BATCH_HISTORY_KEY,JSON.stringify(next));
-    window.dispatchEvent(new CustomEvent('alp:batch-history-synced',{detail:{history:next}}));
+  const result=synchronizeImportBatchHistory(history,bank?.questions||[],reviewStore);
+  if(result.changed){
+    localStorage.setItem(BATCH_HISTORY_KEY,JSON.stringify(result.history));
+    window.dispatchEvent(new CustomEvent('alp:batch-history-synced',{detail:{history:result.history}}));
   }
-  renderProgress(next);
+  renderProgress(result.history);
 }
 
 function renderProgress(history){
@@ -46,10 +37,10 @@ function renderProgress(history){
     const card=button.closest('.batch-record');
     const record=byId.get(button.dataset.batchRestore);
     if(!card||!record?.reviewProgress)return;
+    const view=batchProgressView(record);
     let progress=card.querySelector('.batch-review-progress');
     if(!progress){progress=document.createElement('div');progress.className='batch-review-progress';card.querySelector('.batch-record-main')?.append(progress);}
-    const value=record.reviewProgress.progress||0;
-    const markup=`<span>검수 ${value}% · 승인 ${record.reviewProgress.approvalRate||0}%</span><progress max="100" value="${value}"></progress><a class="btn btn-secondary compact" href="review.html?batch=${encodeURIComponent(record.id)}">검수 대기열</a>`;
+    const markup=`<span>검수 ${view.progress}% · 승인 ${view.approvalRate}% (${view.approved}/${view.total})</span><progress max="100" value="${view.progress}"></progress><a class="btn btn-secondary compact" href="${view.href}">검수 대기열</a>`;
     if(progress.innerHTML!==markup)progress.innerHTML=markup;
   });
 }
@@ -81,6 +72,7 @@ function installMergeGuard(){
 installMergeGuard();
 window.addEventListener('storage',event=>{if([EDITOR_KEY,BATCH_HISTORY_KEY,REVIEW_KEY].includes(event.key))setTimeout(synchronizeBatchHistory,0);});
 window.addEventListener('focus',()=>setTimeout(synchronizeBatchHistory,100));
+window.addEventListener('alp:batch-history-synced',event=>renderProgress(event.detail?.history||[]));
 document.addEventListener('DOMContentLoaded',()=>{
   setTimeout(synchronizeBatchHistory,500);
   if(sessionStorage.getItem(REPLAY_KEY)==='pending')replayMergeWhenReady();
