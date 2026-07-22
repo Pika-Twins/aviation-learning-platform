@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/rc-status.css" />
+  <title>ALP Release Candidate Status</title>
+</head>
+<body>
+<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Release Candidate Status <span>v0.37</span></h1></div><nav class="header-actions"><a class="btn btn-secondary" href="validation.html">콘텐츠 검증</a><a class="btn btn-secondary" href="review.html">검수</a><a class="btn btn-secondary" href="dashboard.html">대시보드</a><a class="btn btn-secondary" href="settings.html">설정</a></nav></header>
+<main class="rc-shell">
+  <section class="rc-hero panel"><div><p class="eyebrow dark">PLATFORM HEALTH</p><h2>배포 전 필수 상태를 한 화면에서 확인합니다</h2><p class="muted">JSON, 저장소, PWA, 필수 자산과 런타임 지원 상태를 검사합니다.</p></div><div class="rc-actions"><button id="runChecks" class="btn btn-primary" type="button">전체 점검</button><button id="recoverStorage" class="btn btn-danger" type="button">손상 저장소 격리</button><button id="exportReport" class="btn btn-secondary" type="button">리포트 내보내기</button></div></section>
+  <section id="rcSummary" class="rc-summary"></section>
+  <section class="panel"><h2>검사 결과</h2><div id="rcResults" class="rc-results" aria-live="polite"></div></section>
+  <section class="panel"><h2>저장소 진단</h2><div id="storageResults" class="storage-results"></div></section>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="js/platform-shell.js"></script>
+<script type="module" src="js/rc-status.js"></script>
+</body>
+</html>
