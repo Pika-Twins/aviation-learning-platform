@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/review.css" />
+  <title>ALP Content Review</title>
+</head>
+<body>
+  <header class="app-header">
+    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Content Review <span>v0.29</span></h1></div>
+    <nav class="header-actions" aria-label="주요 메뉴">
+      <a class="btn btn-secondary" href="admin.html">문제 편집기</a>
+      <a class="btn btn-secondary" href="bank.html">문제은행</a>
+      <a class="btn btn-secondary" href="dashboard.html">대시보드</a>
+      <a class="btn btn-secondary" href="settings.html">설정</a>
+    </nav>
+  </header>
+  <main class="review-shell">
+    <section id="reviewSummary" class="review-summary-grid" aria-label="검수 현황"></section>
+    <section class="review-workspace">
+      <aside class="review-sidebar panel">
+        <h2>Review Queue</h2>
+        <label>검색<input id="reviewSearch" type="search" placeholder="ID, 문제, 태그" /></label>
+        <label>검수 상태<select id="reviewState"><option value="all">전체</option><option value="draft">Draft</option><option value="in-review">In review</option><option value="changes-requested">Changes requested</option><option value="approved">Approved</option></select></label>
+        <label>완성도<select id="reviewReadiness"><option value="all">전체</option><option value="ready">100% ready</option><option value="incomplete">보완 필요</option></select></label>
+        <p id="reviewCount" class="muted"></p>
+        <div id="reviewQueue" class="review-queue"></div>
+      </aside>
+      <section id="reviewDetail" class="panel review-detail" aria-live="polite"><p class="muted">검수할 문제를 선택하세요.</p></section>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="js/platform-shell.js"></script>
+  <script type="module" src="js/review-workflow.js"></script>
+</body>
+</html>
