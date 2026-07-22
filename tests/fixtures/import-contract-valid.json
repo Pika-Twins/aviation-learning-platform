@@ -1,0 +1,34 @@
+{
+  "contractVersion": "1.0.0",
+  "source": {
+    "authority": "FAA",
+    "document": "Golden Dataset Fixture",
+    "edition": "test"
+  },
+  "questions": [
+    {
+      "id": "FAA-ATP-TEST-001",
+      "bank": "FAA-ATP",
+      "subjectId": "FAA-AIRSPACE",
+      "chapterId": "FAA-AIRSPACE-CLASS-C",
+      "learningObjective": "Identify Class C communication requirements.",
+      "difficulty": 2,
+      "status": "draft",
+      "content": {
+        "ko": {
+          "question": "Class C 공역 진입 전 필요한 조치는 무엇인가?",
+          "choices": ["양방향 무선통신 설정", "트랜스폰더 종료", "비행계획 취소", "착륙등 점등"],
+          "explanation": "Class C 공역 진입 전 ATC와 양방향 무선통신을 설정해야 한다."
+        },
+        "en": {
+          "question": "What is required before entering Class C airspace?",
+          "choices": ["Establish two-way radio communication", "Turn off the transponder", "Cancel the flight plan", "Turn on the landing light"],
+          "explanation": "Two-way radio communication with ATC must be established before entry."
+        }
+      },
+      "answer": { "correctChoice": 0 },
+      "source": { "authority": "FAA", "reference": "14 CFR 91.130" },
+      "tags": ["airspace", "class-c"]
+    }
+  ]
+}
