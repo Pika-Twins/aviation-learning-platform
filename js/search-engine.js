@@ -16,6 +16,44 @@ const scoreText = (query, fields) => {
   return score;
 };
 
+export function createSearchFingerprint({ bank = {}, terminology = [], concepts = [], media = [] } = {}) {
+  const values = [
+    bank.dataset?.updatedAt || '',
+    bank.questions?.length || 0,
+    bank.subjects?.length || 0,
+    bank.chapters?.length || 0,
+    terminology.length,
+    concepts.length,
+    media.length,
+    bank.questions?.at(-1)?.id || '',
+    terminology.at(-1)?.id || '',
+    concepts.at(-1)?.id || '',
+    media.at(-1)?.id || ''
+  ];
+  return values.join('|');
+}
+
+export function readSearchIndexCache(storage, fingerprint, key = 'alp-search-index-v1') {
+  if (!storage || !fingerprint) return null;
+  try {
+    const parsed = JSON.parse(storage.getItem(key) || 'null');
+    return parsed?.fingerprint === fingerprint && Array.isArray(parsed.index) ? parsed.index : null;
+  } catch {
+    storage.removeItem?.(key);
+    return null;
+  }
+}
+
+export function writeSearchIndexCache(storage, fingerprint, index, key = 'alp-search-index-v1') {
+  if (!storage || !fingerprint || !Array.isArray(index)) return index;
+  try {
+    storage.setItem(key, JSON.stringify({ fingerprint, index, savedAt: new Date().toISOString() }));
+  } catch {
+    // Search remains available even if browser storage is full or unavailable.
+  }
+  return index;
+}
+
 export function buildSearchIndex({ bank = {}, terminology = [], concepts = [], media = [] } = {}) {
   const subjectMap = new Map((bank.subjects || []).map(item => [item.id, item]));
   const chapterMap = new Map((bank.chapters || []).map(item => [item.id, item]));
@@ -54,7 +92,7 @@ export function buildSearchIndex({ bank = {}, terminology = [], concepts = [], m
     title: asset.title?.ko || asset.title?.en || asset.id,
     subtitle: asset.source?.figure ? `Figure ${asset.source.figure}` : 'Media',
     keywords: [asset.title?.en, asset.delivery?.alt?.ko, asset.delivery?.alt?.en, ...(asset.usage?.questionIds || [])],
-    href: 'airspace-preview.html'
+    href: `media.html?asset=${encodeURIComponent(asset.id)}`
   }));
 
   return rows;
