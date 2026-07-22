@@ -1,0 +1,49 @@
+name: ALP Release Gate
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: Release version being validated
+        required: true
+        default: v1.0.0-rc
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alp-release-gate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-gate:
+    name: Strict release validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install project metadata
+        run: npm ci
+
+      - name: Run strict release checks
+        env:
+          ALP_RELEASE_VERSION: ${{ inputs.release_version }}
+        run: npm run check:release
+
+      - name: Upload strict release report
+        if: always() && hashFiles('release-report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: alp-strict-release-report-${{ github.sha }}
+          path: release-report.json
+          retention-days: 30
