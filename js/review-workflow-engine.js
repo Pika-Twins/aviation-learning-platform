@@ -43,6 +43,11 @@ export function transitionReview(store, questionId, nextState, { reviewer = '', 
   };
 }
 
+export function bulkTransitionReview(store, questionIds = [], nextState, options = {}) {
+  const ids = [...new Set(questionIds.filter(Boolean))];
+  return ids.reduce((next, questionId) => transitionReview(next, questionId, nextState, options), store);
+}
+
 export function buildReviewRows(questions = [], store = {}) {
   return questions.map(question => {
     const review = normalizeReviewRecord(store[question.id]);
