@@ -13,13 +13,16 @@
   <title>ALP Dashboard</title>
 </head>
 <body>
-  <header class="app-header no-print"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Dashboard <span>v0.27</span></h1></div><nav class="header-actions" aria-label="주요 메뉴"><a class="btn btn-secondary" href="index.html">학습</a><a class="btn btn-secondary" href="adaptive.html">맞춤 학습</a><a class="btn btn-secondary" href="exam.html">모의시험</a><a class="btn btn-secondary" href="media.html">미디어</a><a class="btn btn-secondary" href="admin.html">문제 편집기</a><a class="btn btn-secondary" href="settings.html">설정</a></nav></header>
+  <header class="app-header no-print"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Dashboard <span>v0.28</span></h1></div><nav class="header-actions" aria-label="주요 메뉴"><a class="btn btn-secondary" href="index.html">학습</a><a class="btn btn-secondary" href="adaptive.html">맞춤 학습</a><a class="btn btn-secondary" href="exam.html">모의시험</a><a class="btn btn-secondary" href="media.html">미디어</a><a class="btn btn-secondary" href="admin.html">문제 편집기</a><a class="btn btn-secondary" href="settings.html">설정</a></nav></header>
   <main class="dashboard-shell">
     <section class="hero-card"><div><p class="eyebrow dark" id="greeting">TODAY</p><h2>오늘의 학습 흐름</h2><p id="recommendationText">학습 기록을 분석하고 있습니다.</p></div><div class="goal-ring" id="goalRing" aria-label="오늘 목표 진행률"><strong id="goalPercent">0%</strong><span id="goalCount">0 / 30</span></div></section>
     <section class="summary-grid" aria-label="핵심 학습 지표"><article class="metric-card"><span>전체 풀이</span><strong id="totalAnswered">0</strong><small>Study + Exam</small></article><article class="metric-card"><span>전체 정답률</span><strong id="overallAccuracy">0%</strong><small id="overallCorrect">0 correct</small></article><article class="metric-card"><span>평균 숙련도</span><strong id="averageMastery">0%</strong><small id="masteryCoverage">0 questions seen</small></article><article class="metric-card"><span>연속 학습</span><strong id="streakDays">0일</strong><small>Current streak</small></article><article class="metric-card"><span>최근 시험</span><strong id="latestExamScore">-</strong><small id="latestExamStatus">No exam</small></article></section>
+    <section class="analytics-toolbar dashboard-card"><div><label>분석 기간<select id="analyticsPeriod"><option value="7">최근 7일</option><option value="30" selected>최근 30일</option><option value="90">최근 90일</option><option value="all">전체 기간</option></select></label><label>드릴다운<select id="drilldownType"><option value="subject">과목</option><option value="chapter">챕터</option></select></label><button id="exportAnalyticsCsv" class="btn btn-secondary" type="button">CSV 내보내기</button></div><p id="analyticsPeriodSummary" class="muted"></p></section>
     <section class="dashboard-grid">
       <article class="dashboard-card span-2"><div class="card-heading"><div><p class="eyebrow dark">LEARNING TREND</p><h2>최근 14일 학습 추세</h2></div></div><div id="learningTrendChart" class="visualization-host"></div></article>
       <article class="dashboard-card"><div class="card-heading"><div><p class="eyebrow dark">MASTERY MIX</p><h2>숙련도 분포</h2></div></div><div id="masteryDistribution"></div></article>
+      <article class="dashboard-card span-2"><div class="card-heading"><div><p class="eyebrow dark">EXAM TREND</p><h2>모의시험 점수 추세</h2></div></div><div id="examScoreTrend" class="visualization-host"></div></article>
+      <article class="dashboard-card"><div class="card-heading"><div><p class="eyebrow dark">DRILLDOWN</p><h2>성과 상세</h2></div></div><div id="analyticsDrilldown" class="drilldown-list"></div></article>
       <article class="dashboard-card span-2"><div class="card-heading"><div><p class="eyebrow dark">SUBJECT COMPARISON</p><h2>과목별 성과 비교</h2></div></div><div id="subjectComparisonChart" class="subject-comparison"></div></article>
       <article class="dashboard-card"><div class="card-heading"><div><p class="eyebrow dark">WEAK AREA RANKING</p><h2>취약 영역 순위</h2></div></div><div id="weakAreaRanking" class="weak-ranking"></div></article>
       <article class="dashboard-card span-2"><div class="card-heading"><div><p class="eyebrow dark">SUBJECT ANALYTICS</p><h2>과목별 성과</h2></div></div><div id="subjectAnalytics" class="analytics-list"></div></article>
@@ -36,5 +39,6 @@
   <script type="module" src="js/platform-shell.js"></script>
   <script type="module" src="js/dashboard.js"></script>
   <script type="module" src="js/dashboard-integrations.js"></script>
+  <script type="module" src="js/dashboard-drilldown.js"></script>
 </body>
 </html>
