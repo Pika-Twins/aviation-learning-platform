@@ -1,3 +1,4 @@
+import './accessibility-shell.js';
 import { SettingsStore, applySettings } from './settings-store.js';
 
 const store = new SettingsStore(localStorage);
