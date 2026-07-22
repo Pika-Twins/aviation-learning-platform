@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alp-v0.34.0';
+const CACHE_NAME = 'alp-v0.35.0';
 const APP_SHELL = [
   './', './index.html', './settings.html', './media.html', './figure-editor.html', './validation.html', './review.html', './admin.html', './bank.html', './import.html', './exam.html', './dashboard.html', './adaptive.html', './glossary.html', './airspace-preview.html',
   './css/styles.css', './css/theme.css', './css/accessibility.css', './css/ux.css', './css/platform-state.css', './css/settings.css', './css/media-library.css', './css/figure-editor.css', './css/validation.css', './css/review.css', './css/editor.css', './css/bank.css', './css/import-preview.css', './css/exam.css', './css/dashboard.css', './css/adaptive.css', './css/glossary.css', './css/terminology.css', './css/media-viewer.css', './css/extended-content.css', './css/global-search.css',
@@ -17,7 +17,9 @@ const NETWORK_FIRST = [
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
-  self.skipWaiting();
+});
+self.addEventListener('message', event => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))));
