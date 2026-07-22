@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <meta name="description" content="Aviation Learning Platform Media Library" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/media-viewer.css" />
+  <link rel="stylesheet" href="css/media-library.css" />
+  <title>ALP Media Library</title>
+</head>
+<body>
+  <header class="app-header no-print">
+    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Media Library <span>v0.25</span></h1></div>
+    <nav class="header-actions" aria-label="주요 메뉴">
+      <a class="btn btn-secondary" href="index.html">학습</a>
+      <a class="btn btn-secondary" href="dashboard.html">대시보드</a>
+      <a class="btn btn-secondary" href="glossary.html">항공 용어</a>
+      <a class="btn btn-secondary" href="settings.html">설정</a>
+    </nav>
+  </header>
+  <main class="media-library-shell">
+    <section class="media-library-hero">
+      <p class="eyebrow dark">FIGURES · TABLES · CHARTS</p>
+      <h2>학습 자료를 문제·개념과 함께 탐색하세요</h2>
+      <div class="media-library-controls">
+        <input id="mediaSearch" type="search" placeholder="Figure 번호, 제목, 문제 ID, 개념 검색" />
+        <select id="mediaType"><option value="all">전체 유형</option></select>
+        <select id="mediaStatus"><option value="all">전체 상태</option><option value="ready">사용 가능</option><option value="pending-extraction">추출 대기</option></select>
+      </div>
+      <p id="mediaCount" class="match-count"></p>
+    </section>
+    <section class="media-library-layout">
+      <div id="mediaGrid" class="media-grid" aria-live="polite"></div>
+      <aside id="mediaDetail" class="media-detail" aria-live="polite">
+        <p class="muted">왼쪽에서 미디어 자산을 선택하세요.</p>
+      </aside>
+    </section>
+  </main>
+  <script type="module" src="js/platform-shell.js"></script>
+  <script type="module" src="js/media-library.js"></script>
+</body>
+</html>
