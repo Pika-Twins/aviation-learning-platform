@@ -1,6 +1,7 @@
 import './accessibility-shell.js';
 import './ux-shell.js';
 import './platform-state-shell.js';
+import './danger-action-guard.js';
 import { SettingsStore, applySettings } from './settings-store.js';
 
 const store = new SettingsStore(localStorage);
