@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const root=process.cwd();const failures=[];const warnings=[];
 const mode=process.env.ALP_VALIDATION_MODE==='release'?'release':'development';
-const releaseVersion=process.env.ALP_RELEASE_VERSION||'0.40.0-rc.3';
+const releaseVersion=process.env.ALP_RELEASE_VERSION||'0.40.0-rc.2';
 const strict=mode==='release';
 const assert=(condition,message)=>{if(!condition)failures.push(message);};
 const reference=(condition,message)=>{if(condition)return;(strict?failures:warnings).push(message);};
