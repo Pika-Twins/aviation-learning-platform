@@ -1,6 +1,12 @@
 const clone=value=>JSON.parse(JSON.stringify(value));
 const text=value=>String(value??'').trim();
-const stable=value=>JSON.stringify(value,Object.keys(value||{}).sort());
+
+function canonical(value){
+  if(Array.isArray(value))return value.map(canonical);
+  if(value&&typeof value==='object')return Object.keys(value).sort().reduce((result,key)=>{result[key]=canonical(value[key]);return result;},{});
+  return value;
+}
+const stable=value=>JSON.stringify(canonical(value));
 
 function questionMap(bank={}){
   return new Map((Array.isArray(bank.questions)?bank.questions:[]).filter(q=>q?.id).map(q=>[q.id,q]));
