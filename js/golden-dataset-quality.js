@@ -31,8 +31,9 @@ export function evaluateGoldenQuestion(question={}){
   if(!list(question.terminology).length)warnings.push('항공용어 연결이 없습니다.');
   const pendingMedia=list(question.media).filter(item=>item?.status==='pending-extraction').length;
   if(pendingMedia)warnings.push(`추출 대기 미디어 ${pendingMedia}개`);
-  if(question.review?.required&&question.review?.status!=='approved')warnings.push('교육 검수 승인이 완료되지 않았습니다.');
-  return {id:text(question.id),valid:errors.length===0,errors,warnings,pendingMedia,bilingual:koComplete&&enComplete};
+  const reviewApproved=question.review?.required!==true||question.review?.status==='approved';
+  if(!reviewApproved)warnings.push('교육 검수 승인이 완료되지 않았습니다.');
+  return {id:text(question.id),valid:errors.length===0,errors,warnings,pendingMedia,bilingual:koComplete&&enComplete,reviewApproved};
 }
 
 export function evaluateGoldenDataset(document={},file=''){
@@ -49,6 +50,7 @@ export function evaluateGoldenDataset(document={},file=''){
   const questionErrors=results.reduce((sum,item)=>sum+item.errors.length,0);
   const warningCount=results.reduce((sum,item)=>sum+item.warnings.length,0);
   const bilingualCount=results.filter(item=>item.bilingual).length;
+  const approvedCount=results.filter(item=>item.reviewApproved).length;
   const pendingMedia=results.reduce((sum,item)=>sum+item.pendingMedia,0);
   return {
     file,
@@ -57,7 +59,7 @@ export function evaluateGoldenDataset(document={},file=''){
     valid:errors.length===0&&questionErrors===0,
     errors,
     results,
-    summary:{questions:questions.length,bilingual:bilingualCount,questionErrors,warnings:warningCount,pendingMedia,duplicates:duplicates.length}
+    summary:{questions:questions.length,bilingual:bilingualCount,approved:approvedCount,questionErrors,warnings:warningCount,pendingMedia,duplicates:duplicates.length}
   };
 }
 
@@ -66,10 +68,11 @@ export function summarizeGoldenDatasets(reports=[]){
     summary.files+=1;
     summary.questions+=report.summary?.questions||0;
     summary.bilingual+=report.summary?.bilingual||0;
+    summary.approved+=report.summary?.approved||0;
     summary.errors+=(report.errors?.length||0)+(report.summary?.questionErrors||0);
     summary.warnings+=report.summary?.warnings||0;
     summary.pendingMedia+=report.summary?.pendingMedia||0;
     if(!report.valid)summary.failedFiles+=1;
     return summary;
-  },{files:0,questions:0,bilingual:0,errors:0,warnings:0,pendingMedia:0,failedFiles:0});
+  },{files:0,questions:0,bilingual:0,approved:0,errors:0,warnings:0,pendingMedia:0,failedFiles:0});
 }
