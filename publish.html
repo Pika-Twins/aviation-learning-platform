@@ -13,7 +13,7 @@
 <body>
 <header class="app-header">
   <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Publish Manager <span>v0.40 RC</span></h1></div>
-  <nav class="header-actions" aria-label="주요 메뉴"><a class="btn btn-secondary" href="import.html">Import Preview</a><a class="btn btn-secondary" href="review.html">Content Review</a><a class="btn btn-secondary" href="qa-dashboard.html">최종 QA</a><a class="btn btn-secondary" href="admin.html">문제 편집기</a></nav>
+  <nav class="header-actions" aria-label="주요 메뉴"><a class="btn btn-secondary" href="snapshot.html">Snapshot Browser</a><a class="btn btn-secondary" href="import.html">Import Preview</a><a class="btn btn-secondary" href="review.html">Content Review</a><a class="btn btn-secondary" href="qa-dashboard.html">최종 QA</a><a class="btn btn-secondary" href="admin.html">문제 편집기</a></nav>
 </header>
 <main class="publish-shell">
   <section id="publishSummary" class="publish-summary" aria-label="게시 현황"></section>
@@ -24,7 +24,7 @@
   </section>
   <section class="publish-layout">
     <section class="panel"><div class="section-head"><h2>배치 목록</h2><span id="publishCount">0개</span></div><div id="publishList" class="publish-list"></div></section>
-    <aside class="panel publish-history-panel"><div class="section-head"><h2>Dataset Snapshot</h2><span id="snapshotCount">0개</span></div><div id="publicationSnapshots" class="publication-snapshots"></div></aside>
+    <aside class="panel publish-history-panel"><div class="section-head"><h2>Dataset Snapshot</h2><span id="snapshotCount">0개</span></div><div id="publicationSnapshots" class="publication-snapshots"></div><a class="btn btn-secondary full" href="snapshot.html">전체 Snapshot 및 Rollback</a></aside>
   </section>
 </main>
 <dialog id="approvalDialog" class="publish-dialog"><form id="approvalForm" method="dialog"><input id="approvalBatchId" type="hidden" /><div class="dialog-head"><div><p class="eyebrow dark">BATCH APPROVAL</p><h2>배치 승인</h2></div><button id="closeApprovalDialog" class="btn btn-secondary" type="button">닫기</button></div><label>승인자<input id="approvalApprover" required placeholder="Reviewer" /></label><label>승인 메모<textarea id="approvalNote" rows="4" placeholder="QA 결과 및 승인 근거"></textarea></label><div id="approvalQaResult" class="approval-result"></div><div class="dialog-actions"><button class="btn btn-primary" type="submit">승인 확정</button></div></form></dialog>
