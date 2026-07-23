@@ -1,0 +1,26 @@
+import {rollbackDataset,summarizeSnapshot} from './dataset-lifecycle-engine.js';
+
+const EDITOR_KEY='alp-v0.3-editor-bank';
+const APPROVAL_KEY='alp-dataset-approval-snapshots';
+const PUBLICATION_KEY='alp-dataset-publication-snapshots';
+const ROLLBACK_KEY='alp-dataset-rollback-history';
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');
+let bank={questions:[]},approval=[],publication=[],rollbackHistory=[];
+
+function readJson(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback;}catch{return fallback;}}
+function writeJson(key,value){localStorage.setItem(key,JSON.stringify(value));}
+function snapshots(){return [...publication.map(item=>({...item,kind:'publication'})),...approval.map(item=>({...item,kind:'approval'}))].sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));}
+function filtered(){const q=$('snapshotSearch').value.trim().toLowerCase(),type=$('snapshotType').value;return snapshots().filter(item=>(type==='all'||item.kind===type)&&(!q||`${item.id} ${item.label} ${item.batchId} ${item.datasetVersion}`.toLowerCase().includes(q)));}
+function formatBytes(bytes){if(bytes<1024)return `${bytes} B`;if(bytes<1048576)return `${(bytes/1024).toFixed(1)} KB`;return `${(bytes/1048576).toFixed(1)} MB`;}
+function renderSummary(){const all=snapshots(),pub=all.filter(item=>item.kind==='publication').length,app=all.length-pub;$('snapshotSummary').innerHTML=[['전체',all.length],['게시 Snapshot',pub],['승인 Snapshot',app],['Rollback',rollbackHistory.length]].map(([label,value])=>`<article><span>${label}</span><strong>${value}</strong></article>`).join('');}
+function renderList(){const list=filtered();$('snapshotCount').textContent=`${list.length}개`;$('snapshotList').innerHTML=list.length?list.map(item=>{const s=summarizeSnapshot(item);return `<article class="snapshot-card"><div class="snapshot-card-head"><div><strong>${esc(s.label)}</strong><small>${esc(item.kind==='publication'?'게시':'승인')} · ${esc(s.batchId||'-')} · ${esc(s.createdAt?new Date(s.createdAt).toLocaleString('ko-KR'):'시간 없음')}</small></div><span>${esc(s.datasetVersion||'버전 미기록')}</span></div><div class="snapshot-meta"><span>문제 ${s.questionCount}</span><span>과목 ${s.subjectCount}</span><span>챕터 ${s.chapterCount}</span><span>${formatBytes(s.sizeBytes)}</span></div><div class="snapshot-actions"><button class="btn btn-danger" data-rollback-id="${esc(s.id)}" data-kind="${esc(item.kind)}" type="button">이 Snapshot으로 복원</button></div></article>`;}).join(''):'<div class="empty-state">조건에 맞는 Snapshot이 없습니다.</div>';document.querySelectorAll('[data-rollback-id]').forEach(button=>button.addEventListener('click',()=>openRollback(button.dataset.rollbackId,button.dataset.kind)));}
+function renderRollback(){ $('rollbackCount').textContent=`${rollbackHistory.length}개`;$('rollbackHistory').innerHTML=rollbackHistory.length?rollbackHistory.map(item=>`<article class="rollback-item"><strong>${esc(item.snapshotId)}</strong><p>${esc(item.fromVersion||'-')} → ${esc(item.toVersion||'-')}</p><small>${esc(item.actor||'Unknown')} · ${esc(new Date(item.at).toLocaleString('ko-KR'))}</small>${item.note?`<p>${esc(item.note)}</p>`:''}</article>`).join(''):'<div class="empty-state">Rollback 이력이 없습니다.</div>';}
+function render(){renderSummary();renderList();renderRollback();}
+function findSnapshot(id,kind){const source=kind==='publication'?publication:approval;return source.find(item=>item.id===id);}
+function openRollback(id,kind){const snapshot=findSnapshot(id,kind);if(!snapshot)return;const s=summarizeSnapshot(snapshot);$('rollbackSnapshotId').value=`${kind}:${id}`;$('rollbackTarget').innerHTML=`<strong>${esc(s.label)}</strong><p>Dataset ${esc(s.datasetVersion||'-')} · 문제 ${s.questionCount}개</p>`;$('rollbackDialog').showModal();}
+function submitRollback(event){event.preventDefault();const [kind,...parts]=$('rollbackSnapshotId').value.split(':'),id=parts.join(':'),snapshot=findSnapshot(id,kind);if(!snapshot)return toast('Snapshot을 찾을 수 없습니다.','error');try{const result=rollbackDataset({currentBank:bank,snapshot,history:rollbackHistory,actor:$('rollbackActor').value,note:$('rollbackNote').value});bank=result.bank;rollbackHistory=result.history;writeJson(EDITOR_KEY,bank);writeJson(ROLLBACK_KEY,rollbackHistory);$('rollbackDialog').close();render();toast('Dataset을 선택한 Snapshot으로 복원했습니다.','success');}catch(error){toast(error.message,'error');}}
+function toast(message,tone='info'){window.dispatchEvent(new CustomEvent('alp:toast',{detail:{message,tone}}));const legacy=$('toast');if(legacy){legacy.textContent=message;legacy.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>legacy.classList.remove('show'),2400);}}
+function bind(){$('snapshotSearch').addEventListener('input',renderList);$('snapshotType').addEventListener('change',renderList);$('rollbackForm').addEventListener('submit',submitRollback);$('closeRollbackDialog').addEventListener('click',()=>$('rollbackDialog').close());}
+function init(){bank=readJson(EDITOR_KEY,{questions:[]});approval=readJson(APPROVAL_KEY,[]);publication=readJson(PUBLICATION_KEY,[]);rollbackHistory=readJson(ROLLBACK_KEY,[]);bind();render();}
+document.addEventListener('DOMContentLoaded',init);
