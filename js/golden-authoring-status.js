@@ -2,6 +2,7 @@ const text=value=>String(value??'').trim();
 const list=value=>Array.isArray(value)?value:[];
 
 const PLACEHOLDER_RE=/^(todo|tbd|작성 필요|미작성|placeholder)$/i;
+const REQUIRED_AUTHORING_FIELDS=14;
 const filled=value=>Boolean(text(value)&&!PLACEHOLDER_RE.test(text(value)));
 
 function languageAuthoringState(content={}){
@@ -33,7 +34,7 @@ export function evaluateGoldenAuthoringQuestion(question={}){
   if(!filled(question.pedagogy?.conceptId))missing.push('pedagogy.conceptId');
   if(!list(question.terminology).length)missing.push('terminology');
   const reviewApproved=question.review?.status==='approved';
-  const contentComplete=missing.filter(item=>!['source.translation'].includes(item)).length===0;
+  const contentComplete=missing.filter(item=>item!=='source.translation').length===0;
   const authored=missing.length===0;
   const complete=authored&&reviewApproved;
   const skeleton=missing.length>=6&&(!en.question||!ko.question)&&!filled(question.source?.reference);
@@ -45,7 +46,7 @@ export function evaluateGoldenAuthoringQuestion(question={}){
     reviewApproved,
     complete,
     missing,
-    completionRate:Math.round(((13-missing.length)/13)*100)
+    completionRate:Math.max(0,Math.round(((REQUIRED_AUTHORING_FIELDS-missing.length)/REQUIRED_AUTHORING_FIELDS)*100))
   };
 }
 
