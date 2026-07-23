@@ -35,7 +35,7 @@ if(pkg.version!==lock.version)fail(`Version mismatch: package ${pkg.version}, lo
 if(pkg.version!==lock.packages?.['']?.version)fail(`Root lock package version mismatch: ${lock.packages?.['']?.version||'missing'}`);
 if(pkg.version!==cacheVersion)fail(`PWA cache version mismatch: package ${pkg.version}, cache ${cacheVersion||'missing'}`);
 
-const swPaths=[...new Set([...sw.matchAll(/["']\.\/([^"']+)["']/g)].map(match=>match[1))];
+const swPaths=[...new Set([...sw.matchAll(/["']\.\/([^"']+)["']/g)].map(match=>match[1]))];
 for(const asset of swPaths){if(asset&&!exists(asset))fail(`Service Worker references missing asset: ${asset}`);}
 for(const page of criticalPages){if(!swPaths.includes(page))warn(`Critical page is not explicitly cached: ${page}`);}
 
