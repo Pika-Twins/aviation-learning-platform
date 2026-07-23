@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/publish.css" />
+  <title>ALP Publish Manager v0.40 RC</title>
+</head>
+<body>
+<header class="app-header">
+  <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Publish Manager <span>v0.40 RC</span></h1></div>
+  <nav class="header-actions" aria-label="주요 메뉴"><a class="btn btn-secondary" href="import.html">Import Preview</a><a class="btn btn-secondary" href="review.html">Content Review</a><a class="btn btn-secondary" href="qa-dashboard.html">최종 QA</a><a class="btn btn-secondary" href="admin.html">문제 편집기</a></nav>
+</header>
+<main class="publish-shell">
+  <section id="publishSummary" class="publish-summary" aria-label="게시 현황"></section>
+  <section class="panel publish-controls">
+    <div><h2>배치 승인 및 게시</h2><p>검수와 QA를 통과한 배치를 승인한 뒤 Dataset 버전을 부여해 게시합니다.</p></div>
+    <label>상태<select id="publishFilter"><option value="all">전체</option><option value="review">검수 중</option><option value="approved">게시 대기</option><option value="published">게시 완료</option></select></label>
+    <label>검색<input id="publishSearch" type="search" placeholder="배치 ID, 자료명, 문제은행" /></label>
+  </section>
+  <section class="publish-layout">
+    <section class="panel"><div class="section-head"><h2>배치 목록</h2><span id="publishCount">0개</span></div><div id="publishList" class="publish-list"></div></section>
+    <aside class="panel publish-history-panel"><div class="section-head"><h2>Dataset Snapshot</h2><span id="snapshotCount">0개</span></div><div id="publicationSnapshots" class="publication-snapshots"></div></aside>
+  </section>
+</main>
+<dialog id="approvalDialog" class="publish-dialog"><form id="approvalForm" method="dialog"><input id="approvalBatchId" type="hidden" /><div class="dialog-head"><div><p class="eyebrow dark">BATCH APPROVAL</p><h2>배치 승인</h2></div><button id="closeApprovalDialog" class="btn btn-secondary" type="button">닫기</button></div><label>승인자<input id="approvalApprover" required placeholder="Reviewer" /></label><label>승인 메모<textarea id="approvalNote" rows="4" placeholder="QA 결과 및 승인 근거"></textarea></label><div id="approvalQaResult" class="approval-result"></div><div class="dialog-actions"><button class="btn btn-primary" type="submit">승인 확정</button></div></form></dialog>
+<dialog id="publishDialog" class="publish-dialog"><form id="publishForm" method="dialog"><input id="publishBatchId" type="hidden" /><div class="dialog-head"><div><p class="eyebrow dark">DATASET PUBLICATION</p><h2>Dataset 게시</h2></div><button id="closePublishDialog" class="btn btn-secondary" type="button">닫기</button></div><label>Dataset 버전<input id="datasetVersion" required placeholder="1.0.0" /></label><label>게시자<input id="publisherName" required placeholder="Publisher" /></label><label>게시 메모<textarea id="publishNote" rows="4" placeholder="게시 범위와 변경 사항"></textarea></label><div class="dialog-actions"><button class="btn btn-primary" type="submit">게시 확정</button></div></form></dialog>
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="js/platform-shell.js"></script>
+<script type="module" src="js/publish-manager.js"></script>
+</body>
+</html>
