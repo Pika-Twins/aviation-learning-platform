@@ -1,0 +1,64 @@
+{
+  "contractVersion": "1.0.0",
+  "metadata": {
+    "bankId": "FAA-ATP",
+    "batchId": "FAA-AIRSPACE-REHEARSAL-01"
+  },
+  "source": {
+    "title": "FAA Airspace Golden Dataset Rehearsal",
+    "authority": "FAA",
+    "reference": "14 CFR Part 71 and AIM"
+  },
+  "questions": [
+    {
+      "id": "FAA-AIRSPACE-RH-001",
+      "bank": "FAA-ATP",
+      "authority": "FAA",
+      "subjectId": "FAA-AIRSPACE",
+      "chapterId": "FAA-AIRSPACE-CLASSES",
+      "learningObjective": "Identify the basic operating requirements for Class B airspace.",
+      "difficulty": 2,
+      "status": "draft",
+      "tags": ["airspace", "class-b", "clearance"],
+      "content": {
+        "ko": {
+          "question": "Class B 공역에 진입하기 전에 조종사가 받아야 하는 것은 무엇인가?",
+          "choices": ["ATC 인가", "교통정보만", "비행계획 승인만", "트랜스폰더 코드만"],
+          "explanation": "Class B 공역에 진입하려면 명시적인 ATC 인가가 필요하다."
+        },
+        "en": {
+          "question": "What must a pilot receive before entering Class B airspace?",
+          "choices": ["An ATC clearance", "Traffic advisories only", "Flight plan approval only", "A transponder code only"],
+          "explanation": "An explicit ATC clearance is required before entering Class B airspace."
+        }
+      },
+      "answer": {"correctChoice": 0},
+      "source": {"reference": "14 CFR 91.131", "page": 1}
+    },
+    {
+      "id": "FAA-AIRSPACE-RH-002",
+      "bank": "FAA-ATP",
+      "authority": "FAA",
+      "subjectId": "FAA-AIRSPACE",
+      "chapterId": "FAA-AIRSPACE-CLASSES",
+      "learningObjective": "Recognize the general vertical limit of Class A airspace.",
+      "difficulty": 1,
+      "status": "draft",
+      "tags": ["airspace", "class-a", "altitude"],
+      "content": {
+        "ko": {
+          "question": "미국 본토에서 Class A 공역은 일반적으로 어느 고도부터 시작하는가?",
+          "choices": ["평균해면고도 18,000피트", "지상 10,000피트", "평균해면고도 12,500피트", "비행고도 600"],
+          "explanation": "Class A 공역은 일반적으로 평균해면고도 18,000피트부터 비행고도 600까지이다."
+        },
+        "en": {
+          "question": "At what altitude does Class A airspace generally begin in the contiguous United States?",
+          "choices": ["18,000 feet MSL", "10,000 feet AGL", "12,500 feet MSL", "Flight Level 600"],
+          "explanation": "Class A airspace generally extends from 18,000 feet MSL up to and including FL600."
+        }
+      },
+      "answer": {"correctChoice": 0},
+      "source": {"reference": "14 CFR 71.33", "page": 2}
+    }
+  ]
+}
