@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alp-v0.40.0-rc.18';
+const CACHE_NAME = 'alp-v0.40.0-rc.19';
 const APP_SHELL = [
   './', './index.html', './settings.html', './media.html', './figure-editor.html', './validation.html', './review.html', './publish.html', './snapshot.html', './publication-history.html', './rc-status.html', './qa-dashboard.html', './developer.html', './admin.html', './bank.html', './import.html', './exam.html', './dashboard.html', './adaptive.html', './glossary.html', './airspace-preview.html',
   './css/styles.css', './css/theme.css', './css/accessibility.css', './css/ux.css', './css/platform-state.css', './css/rc-status.css', './css/qa-dashboard.css', './css/developer.css', './css/settings.css', './css/media-library.css', './css/figure-editor.css', './css/validation.css', './css/review.css', './css/publish.css', './css/snapshot.css', './css/publication-history.css', './css/editor.css', './css/bank.css', './css/import-preview.css', './css/exam.css', './css/dashboard.css', './css/adaptive.css', './css/glossary.css', './css/terminology.css', './css/media-viewer.css', './css/extended-content.css', './css/global-search.css',
