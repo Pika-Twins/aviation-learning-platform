@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Content Studio | ALP</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/content-studio.css">
+</head>
+<body>
+<header class="studio-header"><div><p class="eyebrow">Aviation Learning Platform</p><h1>Content Studio</h1><p id="studioStatus">Golden Dataset 문제를 불러오는 중입니다.</p></div><nav><a href="golden-dashboard.html">Golden Dashboard</a><a href="review.html">Review</a><a href="publish.html">Publish</a></nav></header>
+<main class="studio-main">
+  <aside class="studio-sidebar">
+    <label>문제 선택<select id="questionSelect"></select></label>
+    <div id="validationSummary" class="validation-summary"></div>
+    <div id="validationChecks" class="validation-checks"></div>
+    <button id="saveDraft" type="button">브라우저 초안 저장</button>
+    <button id="exportDataset" type="button" class="secondary">Dataset JSON 내보내기</button>
+  </aside>
+  <form id="studioForm" class="studio-form">
+    <section class="panel metadata-grid">
+      <label>문제 ID<input id="questionId" readonly></label>
+      <label>학습목표<input data-path="learningObjective"></label>
+      <label>정답<select data-path="answer.correctChoice"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
+      <label>번역 상태<select data-path="source.translation"><option value="not-started">미시작</option><option value="draft">초안</option><option value="reviewed">검수 완료</option></select></label>
+    </section>
+    <section class="language-grid">
+      <article class="panel language-panel"><p class="eyebrow">English</p><h2>English Content</h2><label>Question<textarea data-path="content.en.question"></textarea></label><div id="enChoices" class="choice-list"></div><label>Explanation<textarea data-path="content.en.explanation"></textarea></label></article>
+      <article class="panel language-panel"><p class="eyebrow">한국어</p><h2>한국어 콘텐츠</h2><label>문제<textarea data-path="content.ko.question"></textarea></label><div id="koChoices" class="choice-list"></div><label>해설<textarea data-path="content.ko.explanation"></textarea></label></article>
+    </section>
+    <section class="panel source-grid"><label>Publisher<input data-path="source.publisher"></label><label>Edition<input data-path="source.edition"></label><label>PDF Page<input type="number" data-path="source.pdfPage"></label><label>Printed Page<input type="number" data-path="source.printedPage"></label><label class="wide">Reference<input data-path="source.reference"></label></section>
+    <section class="panel picker-grid"><label>Concept<select id="conceptPicker" data-path="pedagogy.conceptId"></select></label><label>Terminology 검색<input id="termSearch" placeholder="예: VFR"></label><div id="termOptions" class="term-options"></div><div id="selectedTerms" class="selected-terms"></div></section>
+  </form>
+</main>
+<script type="module" src="js/content-studio.js"></script>
+</body>
+</html>
