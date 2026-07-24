@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {acquireStudioLock,addStudioComment,assignStudioQuestion,calculateStudioReleaseGate,purgeExpiredStudioLocks,resolveStudioComment} from '../js/content-studio-collaboration.js';
+
+test('assigns a question without mutating input',()=>{const base={};const next=assignStudioQuestion(base,'Q1',{assignee:'Kim',status:'authoring'});assert.equal(next.Q1.assignee,'Kim');assert.deepEqual(base,{});});
+test('prevents another owner from taking an active lock',()=>{const first=acquireStudioLock({},'Q1',{owner:'Kim',at:'2026-07-24T00:00:00.000Z'});const second=acquireStudioLock(first.locks,'Q1',{owner:'Lee',at:'2026-07-24T00:01:00.000Z'});assert.equal(second.acquired,false);assert.equal(second.lock.owner,'Kim');});
+test('purges expired locks',()=>{const first=acquireStudioLock({},'Q1',{owner:'Kim',at:'2026-07-24T00:00:00.000Z',ttlMinutes:1});assert.deepEqual(purgeExpiredStudioLocks(first.locks,'2026-07-24T00:02:00.000Z'),{});});
+test('adds and resolves comments',()=>{const rows=addStudioComment([],'Q1',{body:'Check reference',at:'2026-07-24T00:00:00.000Z'});const next=resolveStudioComment(rows,rows[0].id,{resolvedBy:'Kim'});assert.equal(next[0].resolved,true);});
+test('release gate requires complete metrics and no unresolved comments',()=>{const questions=[{id:'Q1',source:{reference:'FAA',translation:'reviewed'},pedagogy:{conceptId:'C1'}}];const gate=calculateStudioReleaseGate(questions,{Q1:{state:'approved'}},[]);assert.equal(gate.ready,true);const blocked=calculateStudioReleaseGate(questions,{Q1:{state:'approved'}},[{questionId:'Q1',resolved:false}]);assert.equal(blocked.ready,false);});
