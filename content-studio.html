@@ -15,6 +15,10 @@
     <div id="saveState" class="save-state" data-state="idle"><i></i><span>원본 로드</span></div>
     <div id="draftNotice" class="draft-notice hidden" role="status"><strong>저장된 브라우저 초안을 복구했습니다.</strong><span id="draftNoticeText"></span><button id="discardDraft" type="button" class="secondary">초안 폐기</button></div>
     <div id="reviewBridgeState" class="review-bridge-state" data-state="idle"><strong>검수 요청 없음</strong><span>완성된 문제를 Review Queue로 보낼 수 있습니다.</span></div>
+    <div id="lockState" class="collab-state"><strong>편집 잠금 확인 중</strong><span></span></div>
+    <label>담당자<input id="assignee" placeholder="예: Kim"></label>
+    <label>마감일<input id="dueDate" type="date"></label>
+    <button id="saveAssignment" type="button" class="secondary">담당 저장</button>
     <div id="validationSummary" class="validation-summary"></div>
     <div id="validationChecks" class="validation-checks"></div>
     <button id="saveDraft" type="button">브라우저 초안 저장</button>
@@ -38,6 +42,7 @@
     <section class="panel source-grid"><label>Publisher<input data-path="source.publisher"></label><label>Edition<input data-path="source.edition"></label><label>PDF Page<input type="number" data-path="source.pdfPage"></label><label>Printed Page<input type="number" data-path="source.printedPage"></label><label class="wide">Reference<input data-path="source.reference"></label></section>
     <section class="panel picker-grid"><label>Concept<select id="conceptPicker" data-path="pedagogy.conceptId"></select></label><label>Terminology 검색<input id="termSearch" placeholder="예: VFR"></label><div id="termOptions" class="term-options"></div><div id="selectedTerms" class="selected-terms"></div></section>
     <section class="panel media-panel"><div class="panel-heading"><div><p class="eyebrow">Media</p><h2>Figure·Media 선택</h2></div><input id="mediaSearch" type="search" placeholder="ID 또는 제목 검색"></div><div id="mediaOptions" class="media-options"></div><div id="selectedMedia" class="selected-media"></div></section>
+    <section class="panel collaboration-panel"><div class="panel-heading"><div><p class="eyebrow">Collaboration</p><h2>검수 토론·Release Gate</h2></div><strong id="releaseGateState">계산 중</strong></div><div id="releaseGateMetrics" class="release-gate-metrics"></div><label>댓글 작성<textarea id="commentBody" rows="3" placeholder="Reference, 번역, Concept 관련 검수 의견"></textarea></label><button id="addComment" type="button">댓글 추가</button><div id="commentList" class="comment-list"></div></section>
     <section class="panel diff-panel"><div class="panel-heading"><div><p class="eyebrow">Changes</p><h2>원본 대비 변경사항</h2></div><strong id="diffSummary">변경 없음</strong></div><div id="diffList" class="diff-list"></div></section>
   </form>
 </main>
