@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="css/content-studio.css">
 </head>
 <body>
-<header class="studio-header"><div><p class="eyebrow">Aviation Learning Platform</p><h1>Content Studio</h1><p id="studioStatus">Golden Dataset 문제를 불러오는 중입니다.</p></div><nav><a href="golden-dashboard.html">Golden Dashboard</a><a href="review.html">Review</a><a href="publish.html">Publish</a></nav></header>
+<header class="studio-header"><div><p class="eyebrow">Aviation Learning Platform</p><h1>Content Studio</h1><p id="studioStatus">Golden Dataset 문제를 불러오는 중입니다.</p><p data-operator-label></p></div><nav><a href="settings.html">운영자 설정</a><a href="golden-dashboard.html">Golden Dashboard</a><a href="review.html">Review</a><a href="publish.html">Publish</a></nav></header>
 <main class="studio-main">
   <aside class="studio-sidebar">
     <label>문제 선택<select id="questionSelect"></select></label>
@@ -46,6 +46,7 @@
     <section class="panel diff-panel"><div class="panel-heading"><div><p class="eyebrow">Changes</p><h2>원본 대비 변경사항</h2></div><strong id="diffSummary">변경 없음</strong></div><div id="diffList" class="diff-list"></div></section>
   </form>
 </main>
+<script type="module" src="js/operator-profile-bootstrap.js"></script>
 <script type="module" src="js/content-studio.js"></script>
 </body>
 </html>
