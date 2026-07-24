@@ -19,7 +19,7 @@ const TASKS={
 
 export function buildQuestionTaskUrl(task={}){
   const id=encodeURIComponent(text(task.questionId));
-  return task.target==='review'?`review.html?question=${id}`:`admin.html?question=${id}&field=${encodeURIComponent(text(task.field))}`;
+  return task.target==='review'?`review.html?question=${id}`:`content-studio.html?question=${id}&field=${encodeURIComponent(text(task.field))}`;
 }
 
 export function buildGoldenTaskInbox(model={},options={}){
