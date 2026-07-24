@@ -12,10 +12,20 @@
 </head>
 <body>
   <header class="app-header">
-    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Settings <span>v0.22</span></h1></div>
-    <nav class="header-actions"><a class="btn btn-secondary" href="index.html">학습 화면</a><a class="btn btn-secondary" href="dashboard.html">대시보드</a></nav>
+    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Settings <span>v0.40 RC</span></h1></div>
+    <nav class="header-actions"><a class="btn btn-secondary" href="content-studio.html">Content Studio</a><a class="btn btn-secondary" href="golden-dashboard.html">Golden Dashboard</a><a class="btn btn-secondary" href="index.html">학습 화면</a></nav>
   </header>
   <main class="settings-shell">
+    <section class="settings-card">
+      <p class="eyebrow dark">OPERATOR PROFILE</p><h2>운영자 프로필</h2>
+      <p class="muted">담당 배정, 편집 잠금, 검수 요청, 댓글과 감사 이력에 공통으로 사용됩니다.</p>
+      <div class="settings-grid">
+        <label>표시 이름<input id="operatorName" maxlength="60" placeholder="예: 김정현" /></label>
+        <label>역할<select id="operatorRole"><option value="operator">Operator</option><option value="author">Author</option><option value="reviewer">Reviewer</option><option value="publisher">Publisher</option><option value="admin">Admin</option></select></label>
+        <label>팀<input id="operatorTeam" maxlength="60" placeholder="예: FAA Golden" /></label>
+      </div>
+      <p id="operatorPreview" class="muted"></p>
+    </section>
     <section class="settings-card">
       <p class="eyebrow dark">APPEARANCE</p><h2>화면 설정</h2>
       <div class="settings-grid">
