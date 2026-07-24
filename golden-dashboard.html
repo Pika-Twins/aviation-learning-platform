@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Golden Dataset Operations | ALP</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/golden-dashboard.css">
+</head>
+<body>
+  <header class="golden-header">
+    <div><p class="eyebrow">Aviation Learning Platform</p><h1>Golden Dataset Operations</h1><p>FAA Airspace 104문제 제작·검수 현황</p></div>
+    <nav><a href="admin.html">Content Studio</a><a href="review.html">Review</a><a href="publish.html">Publish</a></nav>
+  </header>
+  <main class="golden-main">
+    <section id="goldenKpis" class="kpi-grid" aria-label="Golden Dataset 핵심 지표"></section>
+    <section class="panel"><div class="panel-head"><div><p class="eyebrow">Production flow</p><h2>배치 상태</h2></div><select id="batchFilter" aria-label="배치 상태 필터"><option value="all">전체</option><option value="planned">계획</option><option value="authoring">작성 중</option><option value="review">검수</option><option value="approved">승인</option></select></div><div id="batchBoard" class="batch-board"></div></section>
+    <section class="panel"><div class="panel-head"><div><p class="eyebrow">Question map</p><h2>104문제 진행 격자</h2></div><input id="questionSearch" type="search" placeholder="문제 번호 또는 ID 검색"></div><div id="questionLegend" class="legend"></div><div id="questionGrid" class="question-grid"></div></section>
+    <section class="operations-grid">
+      <section class="panel"><p class="eyebrow">Missing fields</p><h2>미작성 필드 분포</h2><div id="fieldHeatmap" class="heatmap"></div></section>
+      <section class="panel"><p class="eyebrow">Next actions</p><h2>오늘의 작업</h2><div id="todayTasks" class="task-list"></div></section>
+    </section>
+    <p id="dashboardStatus" class="dashboard-status" role="status">Golden Dataset 데이터를 불러오는 중입니다.</p>
+  </main>
+  <script type="module" src="js/golden-operations-dashboard.js"></script>
+</body>
+</html>
