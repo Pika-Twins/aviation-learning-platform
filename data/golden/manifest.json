@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "targetQuestions": 104,
+  "prefix": "FAA-ATP-SU6-",
+  "files": [
+    "gleim-atp-su6-airspace-review-01.json",
+    "gleim-atp-su6-airspace-review-02.json",
+    "gleim-atp-su6-airspace-review-03.json",
+    "gleim-atp-su6-airspace-review-04a.json",
+    "gleim-atp-su6-airspace-review-04b.json"
+  ]
+}
