@@ -30,7 +30,7 @@ export function filterQuestions(questions = [], filters = {}) {
 
 export function sortQuestions(questions = [], sort = 'id-asc') {
   const copy = [...questions];
-  const text = value => String(value || '').localeCompare(String(value || ''), undefined, { numeric: true, sensitivity: 'base' });
+  const text = (left,right) => String(left || '').localeCompare(String(right || ''), undefined, { numeric: true, sensitivity: 'base' });
   const comparators = {
     'id-asc': (a, b) => text(a.id, b.id),
     'id-desc': (a, b) => text(b.id, a.id),
@@ -60,12 +60,10 @@ export function findDuplicateGroups(questions = []) {
       buckets.get(key).push(question.id);
     });
   });
-
   const merged = new Map();
   [...buckets.values()].filter(ids => ids.length > 1).forEach(ids => {
     const unique = [...new Set(ids)].sort();
-    const signature = unique.join('|');
-    merged.set(signature, unique);
+    merged.set(unique.join('|'), unique);
   });
   return [...merged.values()].sort((a, b) => b.length - a.length || a[0].localeCompare(b[0]));
 }
@@ -78,14 +76,7 @@ export function bankStatistics(bank = {}) {
     byStatus[question.status] = (byStatus[question.status] || 0) + 1;
     bySubject[question.subjectId] = (bySubject[question.subjectId] || 0) + 1;
   });
-  return {
-    total: questions.length,
-    byStatus,
-    bySubject,
-    duplicateGroups: findDuplicateGroups(questions).length,
-    missingEnglish: questions.filter(question => !question.content?.en?.question || (question.content?.en?.choices || []).some(choice => !choice)).length,
-    missingKorean: questions.filter(question => !question.content?.ko?.question || (question.content?.ko?.choices || []).some(choice => !choice)).length
-  };
+  return {total: questions.length,byStatus,bySubject,duplicateGroups: findDuplicateGroups(questions).length,missingEnglish: questions.filter(question => !question.content?.en?.question || (question.content?.en?.choices || []).some(choice => !choice)).length,missingKorean: questions.filter(question => !question.content?.ko?.question || (question.content?.ko?.choices || []).some(choice => !choice)).length};
 }
 
 export function bulkSetStatus(bank, ids, status, updatedAt = new Date().toISOString().slice(0, 10)) {
@@ -96,14 +87,7 @@ export function bulkSetStatus(bank, ids, status, updatedAt = new Date().toISOStr
   const questions = (bank.questions || []).map(question => {
     if (!selected.has(question.id) || question.status === status) return question;
     changed += 1;
-    return {
-      ...question,
-      status,
-      revision: {
-        version: Number(question.revision?.version || 0) + 1,
-        updatedAt
-      }
-    };
+    return {...question,status,revision:{version: Number(question.revision?.version || 0) + 1,updatedAt}};
   });
   return { bank: { ...bank, questions }, changed };
 }
