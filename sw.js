@@ -1,4 +1,4 @@
-const CACHE_NAME='alp-v0.40.0-rc.42';
+const CACHE_NAME='alp-v0.40.0-rc.43';
 
 const APP_SHELL=[
   './','./index.html','./exam.html','./dashboard.html','./adaptive.html','./admin.html','./bank.html','./import.html','./review.html','./publish.html','./snapshot.html','./publication-history.html','./golden-dashboard.html','./content-studio.html','./qa-dashboard.html','./developer.html','./settings.html','./media.html','./figure-editor.html','./validation.html','./glossary.html','./airspace-preview.html','./rc-status.html',
