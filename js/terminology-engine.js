@@ -22,6 +22,7 @@ export class TerminologyEngine {
         term.abbreviation,
         term.english,
         term.korean?.recommended,
+        term.korean?.sourceTranslation,
         ...(term.korean?.alternatives || []),
         ...(term.aliases || []),
         term.definition?.en,

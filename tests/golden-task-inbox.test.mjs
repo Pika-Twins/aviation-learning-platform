@@ -14,7 +14,7 @@ test('prioritizes blockers and review approvals',()=>{
 });
 
 test('builds encoded task destinations',()=>{
-  assert.equal(buildQuestionTaskUrl({questionId:'FAA 1',field:'source.reference',target:'editor'}),'admin.html?question=FAA%201&field=source.reference');
+  assert.equal(buildQuestionTaskUrl({questionId:'FAA 1',field:'source.reference',target:'editor'}),'content-studio.html?question=FAA%201&field=source.reference');
   assert.equal(buildQuestionTaskUrl({questionId:'FAA 1',target:'review'}),'review.html?question=FAA%201');
 });
 

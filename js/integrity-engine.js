@@ -57,9 +57,7 @@ export function validateResourceLinks({ bank = {}, mediaRegistry = {}, conceptDo
   });
 
   assets.forEach(asset => {
-    if (!values(asset?.usage?.questionIds).length && !values(asset?.usage?.conceptIds).length) {
-      issues.push({ type: 'orphan-media', id: asset.id, detail: `${asset.id} is not linked to a question or concept` });
-    }
+    if (!values(asset?.usage?.questionIds).length && !values(asset?.usage?.conceptIds).length) issues.push({ type: 'orphan-media', id: asset.id, detail: `${asset.id} is not linked to a question or concept` });
   });
 
   questions.forEach(question => {
@@ -67,11 +65,15 @@ export function validateResourceLinks({ bank = {}, mediaRegistry = {}, conceptDo
     if (!linked) issues.push({ type: 'orphan-question', id: question.id, detail: `${question.id} has no concept or media link` });
   });
 
-  return {
-    valid: !issues.some(issue => !['orphan-question'].includes(issue.type)),
-    issues,
-    summary: issues.reduce((map, issue) => ({ ...map, [issue.type]: (map[issue.type] || 0) + 1 }), {})
-  };
+  return {valid: !issues.some(issue => !['orphan-question'].includes(issue.type)),issues,summary: issues.reduce((map, issue) => ({ ...map, [issue.type]: (map[issue.type] || 0) + 1 }), {})};
+}
+
+export function inspectRelationships({questions=[],media=[],concepts=[]}={}){
+  const conceptDocuments=concepts.some(item=>Array.isArray(item?.subconcepts))?concepts:[{id:'concept-root',subconcepts:concepts}];
+  const result=validateResourceLinks({bank:{questions},mediaRegistry:{assets:media},conceptDocuments});
+  const warnings=result.issues.filter(issue=>issue.type==='orphan-question').map(issue=>issue.detail);
+  const errors=result.issues.filter(issue=>issue.type!=='orphan-question').map(issue=>issue.detail);
+  return {valid:errors.length===0,errors,warnings,summary:result.summary,issues:result.issues};
 }
 
 export function extractInternalPaths(html = '') {
