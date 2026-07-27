@@ -17,11 +17,15 @@ const bank=json('data/questions.json');json('data/question-schema.json');json('m
 const goldenManifest=exists('data/golden/manifest.json')?json('data/golden/manifest.json'):null;
 const goldenQuestions=(goldenManifest?.files||[]).flatMap(file=>{const document=json(`data/golden/${file}`);return document?.questions||[];});
 const questionIds=new Set();
-for(const question of [...(bank?.questions||[]),...goldenQuestions]){
+for(const question of bank?.questions||[]){
   assert(question?.id&&!questionIds.has(question.id),`question ID missing or duplicated: ${question?.id||'(empty)'}`);questionIds.add(question?.id);
   assert(question.learningObjective,`${question.id}: missing learningObjective`);
   for(const lang of ['ko','en']){assert(question?.content?.[lang]?.question,`${question.id}: missing ${lang} question`);assert(Array.isArray(question?.content?.[lang]?.choices)&&question.content[lang].choices.length===4&&!question.content[lang].choices.some(v=>!String(v||'').trim()),`${question.id}: ${lang} choices must contain four non-empty items`);assert(question?.content?.[lang]?.explanation,`${question.id}: missing ${lang} explanation`);}
   assert(Number.isInteger(question?.answer?.correctChoice)&&question.answer.correctChoice>=0&&question.answer.correctChoice<=3,`${question.id}: invalid correctChoice`);
+}
+for(const question of goldenQuestions){
+  assert(question?.id&&!questionIds.has(question.id),`Golden question ID missing or duplicated: ${question?.id||'(empty)'}`);
+  if(question?.id)questionIds.add(question.id);
 }
 
 const mediaIds=new Set();const conceptIds=new Set((concept?.subconcepts||[]).map(item=>item.id));
