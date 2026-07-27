@@ -31,8 +31,8 @@ export function validateImportQuestion(question, bank) {
   if (!completeLanguages.length) errors.push('한국어 또는 영어 중 한 언어는 질문·해설·보기 3~4개가 완전해야 합니다.');
   for (const [lang, state] of Object.entries(states)) {
     if (state.empty) {warnings.push(`${lang.toUpperCase()} 번역 누락`);continue;}
+    if (state.choices.length>0&&!state.completeChoices) errors.push(`${lang.toUpperCase()} 보기 3~4개가 필요합니다.`);
     if (!state.question) warnings.push(`${lang.toUpperCase()} 질문 누락`);
-    if (!state.completeChoices) warnings.push(`${lang.toUpperCase()} 보기 3~4개 점검 필요`);
     if (!state.explanation) warnings.push(`${lang.toUpperCase()} 해설 누락`);
   }
   const sourceChoiceCount = completeLanguages[0]?.[1]?.choices.length || 0;
@@ -61,35 +61,10 @@ export function stageImport(bank, incomingQuestions = []) {
 }
 
 export function restageRows(bank, rows = []) {return stageImport(bank, rows.map(row => row.question));}
-
-export function updateStagedQuestion(bank, rows = [], key, question) {
-  const incoming=rows.map(row=>row.key===key?question:row.question);
-  const staged=stageImport(bank,incoming);
-  return staged.map((row,index)=>({...row,key:rows[index]?.key||row.key,selected:rows[index]?.key===key?row.selected:rows[index]?.selected??row.selected}));
-}
-
-export function generateTemporaryId(bank={},rows=[],prefix='ATPL-IMP-'){
-  const used=new Set([...(bank.questions||[]).map(q=>q.id),...rows.map(row=>row.question?.id)].filter(Boolean));
-  let index=1;let id='';
-  do{id=`${prefix}${String(index).padStart(4,'0')}`;index+=1;}while(used.has(id));
-  return id;
-}
-
+export function updateStagedQuestion(bank, rows = [], key, question) {const incoming=rows.map(row=>row.key===key?question:row.question);const staged=stageImport(bank,incoming);return staged.map((row,index)=>({...row,key:rows[index]?.key||row.key,selected:rows[index]?.key===key?row.selected:rows[index]?.selected??row.selected}));}
+export function generateTemporaryId(bank={},rows=[],prefix='ATPL-IMP-'){const used=new Set([...(bank.questions||[]).map(q=>q.id),...rows.map(row=>row.question?.id)].filter(Boolean));let index=1;let id='';do{id=`${prefix}${String(index).padStart(4,'0')}`;index+=1;}while(used.has(id));return id;}
 export function importSummary(rows = []) {return rows.reduce((summary, row) => {summary.total += 1;summary[row.classification] = (summary[row.classification] || 0) + 1;if (row.selected) summary.selected += 1;return summary;}, { total: 0, new: 0, review: 0, duplicate: 0, error: 0, selected: 0 });}
-
-export function mergeStagedQuestions(bank, rows, { status = 'draft', now = new Date().toISOString().slice(0, 10), batchId = '' } = {}) {
-  const selected = rows.filter(row => row.selected && !row.errors.length && row.classification !== 'duplicate');
-  const existingIds = new Set(bank.questions.map(question => question.id));
-  const mergedQuestions = [...bank.questions];
-  const addedIds = [];
-  selected.forEach(row => {const question = clone(row.question);if (!question.id || existingIds.has(question.id)) return;question.status = VALID_STATUSES.has(status) ? status : 'draft';question.revision = { version: Math.max(1, Number(question.revision?.version) || 1), updatedAt: now };question.source = { ...(question.source || {}), importStatus: 'reviewed-import', ...(batchId ? { importBatchId: batchId } : {}) };mergedQuestions.push(question);existingIds.add(question.id);addedIds.push(question.id);});
-  return {bank: {...clone(bank),dataset: { ...(bank.dataset || {}), updatedAt: now },questions: mergedQuestions},added: addedIds.length,addedIds,skipped: selected.length - addedIds.length};
-}
-
+export function mergeStagedQuestions(bank, rows, { status = 'draft', now = new Date().toISOString().slice(0, 10), batchId = '' } = {}) {const selected = rows.filter(row => row.selected && !row.errors.length && row.classification !== 'duplicate');const existingIds = new Set(bank.questions.map(question => question.id));const mergedQuestions = [...bank.questions];const addedIds = [];selected.forEach(row => {const question = clone(row.question);if (!question.id || existingIds.has(question.id)) return;question.status = VALID_STATUSES.has(status) ? status : 'draft';question.revision = { version: Math.max(1, Number(question.revision?.version) || 1), updatedAt: now };question.source = { ...(question.source || {}), importStatus: 'reviewed-import', ...(batchId ? { importBatchId: batchId } : {}) };mergedQuestions.push(question);existingIds.add(question.id);addedIds.push(question.id);});return {bank: {...clone(bank),dataset: { ...(bank.dataset || {}), updatedAt: now },questions: mergedQuestions},added: addedIds.length,addedIds,skipped: selected.length - addedIds.length};}
 export function createBankSnapshot(bank, createdAt = new Date().toISOString(), label='') {return {type: 'alp-question-bank-snapshot',version: 1,createdAt,label:label||createdAt,bank: clone(bank)};}
-
 export function appendSnapshot(history=[],snapshot,limit=10){return [snapshot,...history].slice(0,Math.max(1,limit));}
-
-export function createImportReport({rows=[],mergeResult={},generatedAt=new Date().toISOString()}={}){
-  return {type:'alp-import-report',generatedAt,summary:importSummary(rows),merge:{added:Number(mergeResult.added||0),skipped:Number(mergeResult.skipped||0),addedIds:[...(mergeResult.addedIds||[])]},rows:rows.map(row=>({key:row.key,id:row.question?.id||'',classification:row.classification,errors:[...(row.errors||[])],warnings:[...(row.warnings||[])]}))};
-}
+export function createImportReport({rows=[],mergeResult={},generatedAt=new Date().toISOString()}={}){return {type:'alp-import-report',generatedAt,summary:importSummary(rows),merge:{added:Number(mergeResult.added||0),skipped:Number(mergeResult.skipped||0),addedIds:[...(mergeResult.addedIds||[])]},rows:rows.map(row=>({key:row.key,id:row.question?.id||'',classification:row.classification,errors:[...(row.errors||[])],warnings:[...(row.warnings||[])]}))};}
