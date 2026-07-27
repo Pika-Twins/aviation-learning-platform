@@ -1,3 +1,5 @@
+import {readJsonSafely,writeJsonSafely} from './resilient-storage.js';
+
 export const SETTINGS_KEY = 'alp-platform-settings-v1';
 
 export const DEFAULT_SETTINGS = Object.freeze({
@@ -39,16 +41,17 @@ export function normalizeSettings(input = {}) {
 export class SettingsStore {
   constructor(storage = localStorage) { this.storage = storage; }
   load() {
-    try { return normalizeSettings(JSON.parse(this.storage.getItem(SETTINGS_KEY) || '{}')); }
-    catch { return clone(DEFAULT_SETTINGS); }
+    const result=readJsonSafely(this.storage,SETTINGS_KEY,DEFAULT_SETTINGS,{validate:value=>Boolean(value&&typeof value==='object'&&!Array.isArray(value))});
+    return normalizeSettings(result.value);
   }
   save(settings) {
     const normalized = normalizeSettings(settings);
-    this.storage.setItem(SETTINGS_KEY, JSON.stringify(normalized));
+    const result=writeJsonSafely(this.storage,SETTINGS_KEY,normalized);
+    if(!result.ok)throw result.error;
     return normalized;
   }
-  update(patch) { return this.save({ ...this.load(), ...patch, examDefaults: { ...this.load().examDefaults, ...(patch.examDefaults || {}) } }); }
-  reset() { this.storage.removeItem(SETTINGS_KEY); return clone(DEFAULT_SETTINGS); }
+  update(patch) { const current=this.load();return this.save({ ...current, ...patch, examDefaults: { ...current.examDefaults, ...(patch.examDefaults || {}) } }); }
+  reset() { this.storage.removeItem(SETTINGS_KEY); this.storage.removeItem(`${SETTINGS_KEY}.bak`); return clone(DEFAULT_SETTINGS); }
 }
 
 export function resolveTheme(theme, matchMedia = globalThis.matchMedia) {
