@@ -56,4 +56,4 @@ function bind(){
   render();
 }
 
-document.addEventListener('DOMContentLoaded',bind);
+if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',bind);
