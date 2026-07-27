@@ -6,7 +6,7 @@ let toastActive=false;
 const toastQueue=[];
 
 export function normalizeToastDetail(detail={}){
-  if(typeof detail==='string') return {message:detail,tone:'info',duration:2600,id:detail};
+  if(typeof detail==='string') return {message:detail,tone:'info',duration:2600};
   const message=String(detail.message||'');
   return {message,tone:['info','success','warning','error'].includes(detail.tone)?detail.tone:'info',duration:Math.max(1200,Math.min(8000,Number(detail.duration)||2600)),id:String(detail.id||message),actionLabel:String(detail.actionLabel||''),action:null};
 }
@@ -15,7 +15,7 @@ export function enqueueToast(queue=[],detail={}){
   const item=normalizeToastDetail(detail);
   if(!item.message) return queue;
   const last=queue.at(-1);
-  if(last?.id===item.id||last?.message===item.message) return queue;
+  if((item.id&&last?.id===item.id)||last?.message===item.message) return queue;
   return [...queue,item];
 }
 
@@ -78,19 +78,9 @@ function patchFetchLoading(){
 }
 
 function watchServiceWorkerUpdates(){
-  if(!('serviceWorker' in navigator)) return;
-  navigator.serviceWorker.ready.then(registration=>{
-    registration.addEventListener('updatefound',()=>{
-      const worker=registration.installing;if(!worker)return;
-      worker.addEventListener('statechange',()=>{
-        if(worker.state!=='installed'||!navigator.serviceWorker.controller)return;
-        showToast({id:'sw-update',message:'새 버전을 사용할 수 있습니다.',tone:'info',duration:8000,actionLabel:'업데이트',action:()=>{worker.postMessage({type:'SKIP_WAITING'});location.reload();}});
-      });
-    });
-  }).catch(()=>{});
-  navigator.serviceWorker.addEventListener('controllerchange',()=>window.dispatchEvent(new CustomEvent('alp:announce',{detail:{message:'새 버전이 적용되었습니다.'}})));
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>showToast({message:'새 버전이 적용되었습니다.',tone:'success'}));
 }
 
-function initialize(){ensureStyles();ensureToast();ensureConfirmDialog();patchFetchLoading();watchServiceWorkerUpdates();window.addEventListener('alp:toast',event=>showToast(event.detail));window.addEventListener('alp:confirm',async event=>{const result=await confirmAction(event.detail||{});event.detail?.resolve?.(result);});}
-
+function initialize(){ensureStyles();ensureToast();patchFetchLoading();watchServiceWorkerUpdates();window.addEventListener('alp:toast',event=>showToast(event.detail));}
 if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialize,{once:true});else initialize();}
