@@ -24,6 +24,9 @@ export function writeContentMode(mode, storage = localStorage) {
   return normalized;
 }
 
+export const getContentSource = readContentMode;
+export const setContentSource = writeContentMode;
+
 async function fetchJson(path, fetchImpl = fetch) {
   const response = await fetchImpl(path);
   if (!response.ok) throw new Error(`Unable to load ${path}`);
@@ -69,6 +72,10 @@ export async function loadQuestionBank({ mode = readContentMode(), fetchImpl = f
   if (mode !== CONTENT_MODES.GOLDEN_AIRSPACE) return baseBank;
   const golden = await Promise.all(GOLDEN_AIRSPACE_DATASETS.map(path => fetchJson(path, fetchImpl)));
   return mergeGoldenAirspace(baseBank, golden);
+}
+
+export function loadQuestionContent({source,mode=source,fetchImpl=fetch}={}){
+  return loadQuestionBank({mode:mode||readContentMode(),fetchImpl});
 }
 
 export const contentStorageKeys = Object.freeze({ mode: CONTENT_MODE_KEY });
