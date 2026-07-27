@@ -1,13 +1,14 @@
 {
   "product": "Aviation Learning Platform",
-  "release": "v1.0.0-rc.1",
-  "packageVersion": "0.40.0-rc.44",
-  "channel": "release-candidate",
+  "release": "v1.0.0-rc.2",
+  "packageVersion": "0.40.0-rc.45",
+  "channel": "feature-complete-candidate",
   "featureComplete": false,
   "contentComplete": false,
   "requiredCommands": [
     "npm run check",
-    "npm run check:release"
+    "npm run check:release",
+    "npm run check:feature-complete"
   ],
   "requiredDocuments": [
     "docs/ARCHITECTURE.md",
@@ -15,7 +16,8 @@
     "docs/OPERATIONS_GUIDE.md",
     "docs/DEPLOYMENT.md",
     "docs/RELEASE_NOTES_v1.0.md",
-    "docs/MIGRATION_v1.0.md"
+    "docs/MIGRATION_v1.0.md",
+    "docs/TECHNICAL_DEBT.md"
   ],
   "entryPoints": [
     "index.html",
@@ -30,6 +32,7 @@
   "quality": {
     "blockingErrorsAllowed": 0,
     "ciRequired": true,
-    "releaseReadinessReport": "reports/release-readiness.json"
+    "releaseReadinessReport": "reports/release-readiness.json",
+    "featureCompleteReport": "reports/feature-complete.json"
   }
 }
