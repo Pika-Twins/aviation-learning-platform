@@ -1,7 +1,20 @@
 {
-  "version": 1,
+  "version": 2,
+  "datasetId": "gleim-atp-2020-su6",
+  "title": "SU 6: Airspace and Airports",
   "targetQuestions": 104,
   "prefix": "FAA-ATP-SU6-",
+  "sourceFile": "GLEIM - ATP 2020_SU6.pdf",
+  "sections": [
+    {"code":"6.1","chapterId":"LAW-AIRSPACE","title":{"en":"Airspace","ko":"공역"},"start":1,"end":35,"questionCount":35},
+    {"code":"6.2","chapterId":"LAW-AIRPORT-MARKINGS","title":{"en":"Airport Markings and Signs","ko":"공항 표지 및 표식"},"start":36,"end":56,"questionCount":21},
+    {"code":"6.3","chapterId":"LAW-AIRPORT-LIGHTING","title":{"en":"Airport Lighting","ko":"공항 등화"},"start":57,"end":86,"questionCount":30},
+    {"code":"6.4","chapterId":"LAW-VASI","title":{"en":"VASI","ko":"VASI"},"start":87,"end":91,"questionCount":5},
+    {"code":"6.5","chapterId":"LAW-PAPI","title":{"en":"PAPI","ko":"PAPI"},"start":92,"end":94,"questionCount":3},
+    {"code":"6.6","chapterId":"LAW-NOTAMS","title":{"en":"NOTAMs","ko":"NOTAM"},"start":95,"end":99,"questionCount":5},
+    {"code":"6.7","chapterId":"LAW-LAHSO","title":{"en":"Land and Hold Short Operations","ko":"착륙 후 단거리 정지 운용"},"start":100,"end":103,"questionCount":4},
+    {"code":"6.8","chapterId":"LAW-BIRD-STRIKES","title":{"en":"Bird Strikes","ko":"조류 충돌"},"start":104,"end":104,"questionCount":1}
+  ],
   "files": [
     "gleim-atp-su6-airspace-review-01.json",
     "gleim-atp-su6-airspace-review-02.json",
