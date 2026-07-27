@@ -1,3 +1,5 @@
+import {readJsonSafely,writeJsonSafely} from './resilient-storage.js';
+
 const text=value=>String(value??'').trim();
 export const OPERATOR_PROFILE_KEY='alp-operator-profile-v1';
 export const DEFAULT_OPERATOR_PROFILE=Object.freeze({name:'browser-user',role:'operator',team:'ALP'});
@@ -11,13 +13,14 @@ export function normalizeOperatorProfile(input={}){
 }
 
 export function readOperatorProfile(storage=localStorage){
-  try{return normalizeOperatorProfile(JSON.parse(storage.getItem(OPERATOR_PROFILE_KEY)||'{}'));}
-  catch{return {...DEFAULT_OPERATOR_PROFILE};}
+  const result=readJsonSafely(storage,OPERATOR_PROFILE_KEY,DEFAULT_OPERATOR_PROFILE,{validate:value=>Boolean(value&&typeof value==='object'&&!Array.isArray(value))});
+  return normalizeOperatorProfile(result.value);
 }
 
 export function writeOperatorProfile(profile,storage=localStorage){
   const normalized=normalizeOperatorProfile(profile);
-  storage.setItem(OPERATOR_PROFILE_KEY,JSON.stringify(normalized));
+  const result=writeJsonSafely(storage,OPERATOR_PROFILE_KEY,normalized);
+  if(!result.ok)throw result.error;
   return normalized;
 }
 
