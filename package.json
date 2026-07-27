@@ -1,6 +1,6 @@
 {
   "name": "aviation-learning-platform",
-  "version": "0.40.0-rc.45",
+  "version": "0.40.0-rc.46",
   "private": true,
   "type": "module",
   "scripts": {
