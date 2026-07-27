@@ -1,14 +1,15 @@
 {
   "product": "Aviation Learning Platform",
-  "release": "v1.0.0-rc.2",
-  "packageVersion": "0.40.0-rc.45",
-  "channel": "feature-complete-candidate",
+  "release": "v1.0.0-rc.3",
+  "packageVersion": "0.40.0-rc.47",
+  "channel": "ci-verification-candidate",
   "featureComplete": false,
   "contentComplete": false,
   "requiredCommands": [
     "npm run check",
     "npm run check:release",
-    "npm run check:feature-complete"
+    "npm run check:feature-complete",
+    "npm run check:ci-contract"
   ],
   "requiredDocuments": [
     "docs/ARCHITECTURE.md",
