@@ -1,8 +1,8 @@
 {
   "product": "Aviation Learning Platform",
-  "release": "v1.0.0-rc.4",
-  "packageVersion": "0.41.0-rc.2",
-  "channel": "platform-core-candidate",
+  "release": "v1.0.0-rc.5",
+  "packageVersion": "0.41.0-rc.3",
+  "channel": "cbt-learning-store-candidate",
   "featureComplete": false,
   "contentComplete": false,
   "requiredCommands": [
