@@ -1,3 +1,6 @@
+import { readPlatformLearningState, writePlatformLearningState } from './platform-learning-store.js';
+import { applyExamRecordToPlatformState, createActiveExamResume } from './exam-platform-sync.js';
+
 const ACTIVE_KEY = 'alp-active-exam-v1';
 const HISTORY_KEY = 'alp-exam-history-v1';
 const HISTORY_LIMIT = 50;
@@ -13,6 +16,11 @@ function readJson(storage, key, fallback) {
   } catch {
     return fallback;
   }
+}
+
+function syncActiveExam(session,storage){
+  const platform=readPlatformLearningState(storage);
+  writePlatformLearningState({...platform,resume:{...platform.resume,exam:createActiveExamResume(session)}},storage);
 }
 
 export class ExamSession {
@@ -51,6 +59,7 @@ export class ExamSession {
     if (this.status !== 'active') return null;
     this.lastSavedAt = new Date().toISOString();
     storage.setItem(ACTIVE_KEY, JSON.stringify(this));
+    syncActiveExam(this,storage);
     return this.lastSavedAt;
   }
 
@@ -137,6 +146,8 @@ export class ExamSession {
     };
     const history = ExamSession.history(storage);
     storage.setItem(HISTORY_KEY, JSON.stringify([record, ...history].slice(0, HISTORY_LIMIT)));
+    const platform=applyExamRecordToPlatformState(readPlatformLearningState(storage),record);
+    writePlatformLearningState(platform,storage);
     this.clearActive(storage);
     return record;
   }
