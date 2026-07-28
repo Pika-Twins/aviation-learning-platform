@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/activity-insights.css" />
   <link rel="stylesheet" href="css/achievement-goals.css" />
   <link rel="stylesheet" href="css/adaptive-learning.css" />
+  <link rel="stylesheet" href="css/spaced-repetition.css" />
   <title>Aviation Learning Platform</title>
 </head>
 <body>
@@ -30,6 +31,7 @@
           <section class="insight-grid" aria-label="학습 활동 분석"><article class="panel streak-panel"><p class="eyebrow">STUDY STREAK</p><strong id="currentStreak">0일</strong><span id="streakDetail">학습을 시작하세요.</span></article><article class="panel heatmap-panel"><div class="panel-head"><div><p class="eyebrow">ACTIVITY HEATMAP</p><h2>최근 12주</h2></div><span id="activeDays">0일 활동</span></div><div id="activityHeatmap" class="activity-heatmap" aria-label="일별 학습량"></div></article></section>
           <section class="goal-achievement-grid" aria-label="학습 목표와 업적"><article class="panel daily-goal-card"><p class="eyebrow">DAILY GOAL</p><strong id="dailyGoalValue">0 / 20</strong><span id="dailyGoalDetail">오늘 20문제를 목표로 학습하세요.</span><div class="goal-track"><i id="dailyGoalProgress" style="width:0%"></i></div></article><article class="panel"><div class="panel-head"><div><p class="eyebrow">ACHIEVEMENTS</p><h2>학습 업적</h2></div><span id="achievementCount">0 / 7</span></div><div id="achievementList" class="achievement-list"></div></article></section>
           <section class="panel adaptive-panel"><div class="adaptive-head"><div><p class="eyebrow">ADAPTIVE LEARNING</p><h2>오늘의 맞춤 학습</h2><p id="adaptiveSummary">학습 기록을 분석하고 있습니다.</p></div><a id="adaptiveStart" class="primary-link" href="index.html?mode=adaptive">추천 문제 시작</a></div><div id="adaptiveTopics" class="adaptive-topics"></div><div id="adaptiveQueue" class="adaptive-queue"></div></section>
+          <section class="panel spaced-panel"><div class="spaced-copy"><p class="eyebrow">SPACED REPETITION</p><strong id="spacedCount">0개 복습 예정</strong><p id="spacedSummary">복습 일정을 계산하고 있습니다.</p><div id="spacedMeta" class="spaced-meta"></div></div><a id="spacedStart" class="primary-link" href="index.html?mode=spaced">오늘 복습 시작</a></section>
           <div class="content-grid"><section class="panel"><div class="panel-head"><div><p class="eyebrow">QUESTION BANKS</p><h2>문제은행</h2></div><button type="button" data-open-view="banks">전체 보기</button></div><div id="dashboardBanks" class="bank-list"></div></section><section class="panel"><div class="panel-head"><div><p class="eyebrow">REVIEW QUEUE</p><h2>복습 대기</h2></div><button type="button" data-open-view="review">복습 열기</button></div><div id="reviewSummary" class="review-summary"></div></section></div>
           <section class="panel"><div class="panel-head"><div><p class="eyebrow">SESSION TIMELINE</p><h2>최근 학습</h2></div></div><div id="recentActivity" class="activity-list"></div></section>
         </section>
