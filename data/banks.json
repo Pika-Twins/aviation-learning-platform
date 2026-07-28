@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0.0",
+  "banks": [
+    {
+      "id": "faa-atp-su6",
+      "group": "FAA ATP",
+      "title": {"en": "Study Unit 6: Airspace and Airports", "ko": "학습단원 6: 공역과 공항"},
+      "status": "available",
+      "questionCount": 104,
+      "manifest": "data/golden/manifest.json",
+      "studyUrl": "index.html?source=golden-airspace",
+      "examUrl": "exam.html?bank=faa-atp-su6",
+      "tags": ["airspace", "airport", "bilingual"]
+    },
+    {"id":"faa-atp-su7","group":"FAA ATP","title":{"en":"Study Unit 7","ko":"학습단원 7"},"status":"planned","questionCount":0},
+    {"id":"atpl","group":"ATPL","title":{"en":"ATPL Question Bank","ko":"ATPL 문제은행"},"status":"planned","questionCount":0},
+    {"id":"epta","group":"EPTA","title":{"en":"EPTA Scenario Bank","ko":"EPTA 시나리오 문제은행"},"status":"planned","questionCount":0},
+    {"id":"airline-cbt","group":"Airline CBT","title":{"en":"Airline Recruitment CBT","ko":"항공사 채용 CBT"},"status":"planned","questionCount":0}
+  ]
+}

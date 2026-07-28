@@ -1,8 +1,8 @@
 {
   "product": "Aviation Learning Platform",
-  "release": "v1.0.0-rc.3",
-  "packageVersion": "0.40.0-rc.47",
-  "channel": "ci-verification-candidate",
+  "release": "v1.0.0-rc.4",
+  "packageVersion": "0.41.0-rc.2",
+  "channel": "platform-core-candidate",
   "featureComplete": false,
   "contentComplete": false,
   "requiredCommands": [
@@ -21,6 +21,7 @@
     "docs/TECHNICAL_DEBT.md"
   ],
   "entryPoints": [
+    "platform.html",
     "index.html",
     "exam.html",
     "golden-dashboard.html",
