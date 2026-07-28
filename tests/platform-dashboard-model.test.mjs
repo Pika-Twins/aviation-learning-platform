@@ -25,6 +25,17 @@ test('builds SU6 completion and review summary',()=>{
   assert.equal(model.banks.find(bank=>bank.id==='FAA-SU6').progress,50);
 });
 
+test('maps completed exam sessions into recent activity',()=>{
+  const model=buildPlatformDashboard({learning:{sessions:[{
+    id:'exam-1',type:'exam',score:82,passed:true,total:50,durationSeconds:1800,completedAt:'2026-07-28T04:00:00.000Z'
+  }]}});
+  assert.equal(model.recent.length,1);
+  assert.equal(model.recent[0].title,'모의시험');
+  assert.equal(model.recent[0].score,'82%');
+  assert.equal(model.recent[0].status,'합격');
+  assert.equal(model.recent[0].detail,'30분 · 50문제');
+});
+
 test('exposes reusable question bank catalog',()=>{
   assert.equal(PLATFORM_BANKS[0].id,'FAA-SU6');
   assert.equal(PLATFORM_BANKS[0].questions,104);
