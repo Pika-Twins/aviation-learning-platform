@@ -16,31 +16,34 @@
 </head>
 <body>
   <header class="app-header no-print">
-    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Mock Exam <span>v0.23</span></h1></div>
-    <div class="header-actions"><a class="btn btn-secondary" href="dashboard.html">대시보드</a><a class="btn btn-secondary" href="adaptive.html">맞춤 학습</a><a class="btn btn-secondary" href="index.html">학습 모드</a><a class="btn btn-secondary" href="settings.html">설정</a><a class="btn btn-secondary" href="admin.html">문제 편집기</a></div>
+    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Mock Exam <span>v0.24</span></h1></div>
+    <div class="header-actions"><a class="btn btn-secondary" href="platform.html">플랫폼 홈</a><a class="btn btn-secondary" href="dashboard.html">대시보드</a><a class="btn btn-secondary" href="index.html">학습 모드</a><a class="btn btn-secondary" href="settings.html">설정</a></div>
   </header>
 
   <main class="exam-shell">
     <section id="setupView" class="exam-panel">
       <h2>시험 설정</h2>
-      <p class="muted">시험 중에는 정답과 해설이 표시되지 않습니다. 문제 풀이에 필요한 Figure만 표시됩니다.</p>
+      <p class="muted">시험 중에는 정답과 해설이 표시되지 않습니다. 실전 모드는 시간 제한과 시험 무결성 정책이 적용됩니다.</p>
       <div class="setup-grid">
+        <label>시험 프리셋<select id="examPreset"><option value="practice">연습 시험</option><option value="faa-su6">FAA SU6 실전</option><option value="airline">항공사 필기 모의</option><option value="custom">사용자 설정</option></select></label>
         <label>문제은행<select id="contentSource"><option value="base">기본 샘플</option><option value="golden-airspace">Golden Airspace 포함</option></select><small id="contentSourceStatus"></small></label>
         <label>과목<select id="examSubject"></select></label>
         <label>챕터<select id="examChapter"></select></label>
         <label>출제 방식<select id="examMode"><option value="random">전체 범위 무작위</option><option value="weak">취약 문제 중심</option></select></label>
         <label>문항 수<input id="examCount" type="number" min="1" value="20" /></label>
         <label>제한 시간(분)<input id="examMinutes" type="number" min="1" value="30" /></label>
+        <label class="toggle-row"><span>실전 시험 정책</span><input id="strictExam" type="checkbox" /></label>
       </div>
+      <div id="strictPolicyNotice" class="setup-summary"></div>
       <p id="setupSummary" class="setup-summary"></p>
       <button id="startExam" class="btn btn-primary" type="button">시험 시작</button>
     </section>
 
     <section id="examView" class="exam-layout hidden" aria-live="polite">
       <article class="exam-panel">
-        <div class="exam-toolbar"><div><strong id="examProgress"></strong><small id="saveStatus"></small></div><strong id="examTimer" class="timer"></strong></div>
+        <div class="exam-toolbar"><div><strong id="examProgress"></strong><small id="saveStatus"></small><small id="integrityStatus"></small></div><strong id="examTimer" class="timer"></strong></div>
         <div class="progress-track"><div id="examProgressBar" class="progress-bar"></div></div>
-        <div class="meta-row"><span id="examSubjectBadge" class="badge"></span><span id="examChapterBadge" class="badge badge-muted"></span></div>
+        <div class="meta-row"><span id="examSubjectBadge" class="badge"></span><span id="examChapterBadge" class="badge badge-muted"></span><span id="examPolicyBadge" class="badge badge-muted"></span></div>
         <p id="examQuestion" class="question-text"></p>
         <div id="examChoices" class="choices"></div>
         <div class="exam-actions"><button id="prevExam" class="btn btn-secondary">이전</button><button id="clearExamAnswer" class="btn btn-secondary">답안 지우기</button><button id="flagExam" class="btn btn-secondary">깃발</button><button id="nextExam" class="btn btn-primary">다음</button></div>
@@ -50,6 +53,7 @@
 
     <section id="resultView" class="exam-panel hidden">
       <h2>시험 결과</h2><div id="scoreGrid" class="score-grid"></div>
+      <div id="integrityResult" class="setup-summary"></div>
       <h3>오답 및 미응답</h3><div id="wrongList" class="review-list"></div>
       <h3>전체 리뷰</h3><div id="reviewList" class="review-list"></div>
       <button id="newExam" class="btn btn-primary">새 시험</button>
