@@ -6,7 +6,7 @@ const question=(number,{translated=false,media='pending-extraction',review='tran
   id:`FAA-ATP-SU6-${String(number).padStart(3,'0')}`,
   chapterId:number<=35?'LAW-AIRSPACE':'LAW-AIRPORT-MARKINGS',
   content:{en:{question:'Q',choices:['A','B','C'],explanation:'E'},ko:translated?{question:'문제',choices:['가','나','다'],explanation:'해설'}:{question:'',choices:[],explanation:''}},
-  media:media?[{status:media}]:[],review:{status}
+  media:media?[{status:media}]:[],review:{status:review}
 });
 
 test('summarizes SU6 production metrics and sections',()=>{
