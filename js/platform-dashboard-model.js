@@ -15,11 +15,26 @@ export function readPlatformLearningState(storage={}){
   const wrong=list(storage.wrongQuestions||storage.wrongIds||storage.wrong);
   const favorites=list(storage.favorites||storage.bookmarks);
   const flags=list(storage.flags);
+  const sessions=list(storage.sessions);
   const answeredEntries=Object.values(answers).filter(Boolean);
   const answered=answeredEntries.length||number(storage.answered);
   const correct=answeredEntries.filter(item=>item===true||item.correct===true||item.isCorrect===true).length||number(storage.correct);
   const accuracy=answered?Math.round(correct/answered*100):0;
-  return {answered,correct,accuracy,wrong:wrong.length||number(storage.wrongCount),favorites:favorites.length,flags:flags.length,answers,wrongIds:wrong,favoriteIds:favorites};
+  return {answered,correct,accuracy,wrong:wrong.length||number(storage.wrongCount),favorites:favorites.length,flags:flags.length,answers,wrongIds:wrong,favoriteIds:favorites,sessions};
+}
+
+function normalizeRecentSession(session={}){
+  const score=Number.isFinite(Number(session.score))?`${Number(session.score)}%`:'';
+  const date=session.completedAt||session.updatedAt||session.startedAt||'';
+  const minutes=Number.isFinite(Number(session.durationSeconds))?Math.max(1,Math.round(Number(session.durationSeconds)/60)):null;
+  return {
+    id:session.id||date,
+    title:session.type==='exam'?'모의시험':'학습 세션',
+    date,
+    score,
+    status:session.type==='exam'?(session.passed?'합격':'불합격'):'',
+    detail:minutes?`${minutes}분 · ${session.total||0}문제`:''
+  };
 }
 
 export function buildPlatformDashboard({learning={},banks=PLATFORM_BANKS,recent=[]}={}){
@@ -34,6 +49,7 @@ export function buildPlatformDashboard({learning={},banks=PLATFORM_BANKS,recent=
     {id:'procedures',label:'VASI · PAPI · NOTAM · LAHSO',accuracy:normalized.answered?Math.max(0,normalized.accuracy-3):0}
   ];
   const weakest=[...topics].sort((a,b)=>a.accuracy-b.accuracy)[0];
+  const sessionRecent=[...normalized.sessions].reverse().map(normalizeRecentSession);
   return {
     kpis:{answered:normalized.answered,accuracy:normalized.accuracy,wrong:normalized.wrong,favorites:normalized.favorites},
     completion,
@@ -45,6 +61,6 @@ export function buildPlatformDashboard({learning={},banks=PLATFORM_BANKS,recent=
       normalized.favorites&&{title:'북마크 복습',body:`저장한 문제 ${normalized.favorites}개를 다시 확인하세요.`,href:'index.html?mode=favorite'},
       {title:'SU6 모의시험',body:'104문제 전체 범위에서 시간 제한 시험을 생성하세요.',href:'exam.html'}
     ].filter(Boolean),
-    recent:list(recent).slice(0,8)
+    recent:[...sessionRecent,...list(recent)].slice(0,8)
   };
 }
