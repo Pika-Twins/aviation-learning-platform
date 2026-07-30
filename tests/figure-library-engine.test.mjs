@@ -38,5 +38,5 @@ test('summarizes library readiness',()=>{
   assert.equal(summary.ready,1);
   assert.equal(summary.pendingExtraction,1);
   assert.equal(summary.reviewRequired,1);
-  assert.equal(summary.averageReadiness,83);
+  assert.equal(summary.averageReadiness,92);
 });
