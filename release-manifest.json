@@ -1,7 +1,7 @@
 {
   "product": "Aviation Learning Platform",
   "release": "v1.0.0-rc.7",
-  "packageVersion": "0.41.0-rc.5",
+  "packageVersion": "0.42.0-rc.1",
   "channel": "resume-engine-candidate",
   "featureComplete": false,
   "contentComplete": false,
