@@ -1,9 +1,10 @@
 import { inspectStorage, recoverCorruptStorage, validateQuestionBankShape } from './recovery-engine.js';
 import { validateResourceLinks, extractInternalPaths, extractServiceWorkerPaths } from './integrity-engine.js';
+import { buildReleaseDecision, buildReleaseChecklist } from './release-command-center-engine.js';
 
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');
-const REQUIRED_PATHS=['index.html','exam.html','dashboard.html','adaptive.html','glossary.html','media.html','review.html','validation.html','rc-status.html','data/questions.json','data/media-assets.json','data/concepts/faa-airspace.json','manifest.json','sw.js'];
+const REQUIRED_PATHS=['platform.html','index.html','exam.html','dashboard.html','adaptive.html','content-studio.html','figure-library.html','review.html','publish.html','validation.html','rc-status.html','data/questions.json','data/media-assets.json','data/concepts/faa-airspace.json','manifest.json','sw.js'];
 const HTML_PATHS=REQUIRED_PATHS.filter(path=>path.endsWith('.html'));
 let lastReport=null;
 
@@ -54,19 +55,35 @@ async function runChecks(){
     const storage=inspectStorage();
     const storageCheck={name:'Local storage JSON',status:storage.some(row=>!row.validJson)?'fail':'pass',detail:storage.length?`${storage.length} entries checked`:'ALP 저장 데이터 없음'};
     const diagnostics=[relationships,internalLinks,cachePaths];
-    lastReport={generatedAt:new Date().toISOString(),version:'0.39.0',checks:[question,storageCheck,...diagnostics,...runtime,...paths],storage,issues:diagnostics.flatMap(row=>row.issues||[])};
+    lastReport={generatedAt:new Date().toISOString(),version:'0.42.0-rc.1',checks:[question,storageCheck,...diagnostics,...runtime,...paths],storage,issues:diagnostics.flatMap(row=>row.issues||[])};
+    lastReport.decision=buildReleaseDecision(lastReport);
+    lastReport.checklist=buildReleaseChecklist(lastReport.decision);
     render(lastReport);
-    toast('RC 상태 점검을 완료했습니다.','success');
+    toast(lastReport.decision.releaseReady?'릴리즈 게이트를 통과했습니다.':'릴리즈 차단 이슈를 확인하세요.',lastReport.decision.releaseReady?'success':'warning');
   }finally{dispatchEvent(new CustomEvent('alp:loading',{detail:{loading:false}}));}
 }
+
+function renderDecision(report){
+  const decision=report.decision;
+  const tone=decision.releaseReady?'go':'no-go';
+  $('releaseDecision').dataset.decision=tone;
+  $('releaseDecision').innerHTML=`<div><p class="eyebrow dark">FINAL DECISION</p><strong class="decision-label">${esc(decision.decision)}</strong><p>${decision.releaseReady?'현재 검사 결과로 RC 배포가 가능합니다.':'실패 항목을 해결하기 전에는 RC를 배포하지 마세요.'}</p></div><div class="confidence"><strong>${decision.confidence}%</strong><span>Release confidence</span></div>`;
+  $('releaseCategories').innerHTML=decision.categories.map(category=>`<article class="release-category" data-status="${category.status}"><div><strong>${esc(category.label)}</strong><span>${category.total} checks</span></div><b>${category.status.toUpperCase()}</b><small>통과 ${category.pass} · 경고 ${category.warn} · 실패 ${category.fail}</small></article>`).join('');
+  $('releaseChecklist').innerHTML=report.checklist.map(item=>`<article class="checklist-row" data-done="${item.done}"><span aria-hidden="true">${item.done?'✓':'!'}</span><strong>${esc(item.label)}</strong></article>`).join('');
+  $('blockerCount').textContent=`${decision.blockers.length}건`;
+  $('blockerPanel').dataset.clear=String(decision.blockers.length===0);
+  $('releaseBlockers').innerHTML=decision.blockers.length?decision.blockers.map(blocker=>`<article><strong>${esc(blocker.source)}</strong><span>${esc(blocker.detail)}</span></article>`).join(''):'<div class="empty-state">출시를 차단하는 이슈가 없습니다.</div>';
+}
+
 function render(report){
-  const pass=report.checks.filter(row=>row.status==='pass').length,fail=report.checks.filter(row=>row.status==='fail').length,warn=report.checks.filter(row=>row.status==='warn').length;
-  $('rcSummary').innerHTML=[['전체',report.checks.length],['통과',pass],['경고',warn],['실패',fail]].map(([label,value])=>`<article class="rc-metric"><span>${label}</span><strong>${value}</strong></article>`).join('');
+  const decision=report.decision;
+  $('rcSummary').innerHTML=[['전체',decision.total],['통과',decision.pass],['경고',decision.warn],['실패',decision.fail]].map(([label,value])=>`<article class="rc-metric"><span>${label}</span><strong>${value}</strong></article>`).join('');
   $('rcResults').innerHTML=report.checks.map(row=>`<article class="rc-row"><strong>${esc(row.name)}</strong><span class="rc-status ${row.status}">${row.status.toUpperCase()}</span><span>${esc(row.detail)}</span></article>`).join('');
   $('storageResults').innerHTML=report.storage.length?report.storage.map(row=>`<article class="storage-row ${row.validJson?'':'invalid'}"><code>${esc(row.key)}</code><strong>${row.validJson?'정상':'손상'}</strong><span>${row.bytes} bytes${row.error?` · ${esc(row.error)}`:''}</span></article>`).join(''):'<div class="empty-state">ALP 저장 데이터가 없습니다.</div>';
+  renderDecision(report);
 }
 function recover(){const result=recoverCorruptStorage();toast(result.count?`${result.count}개 손상 항목을 격리했습니다.`:'손상된 저장 항목이 없습니다.',result.count?'warning':'success');runChecks();}
-function exportReport(){if(!lastReport){toast('먼저 전체 점검을 실행하세요.','warning');return;}const blob=new Blob([JSON.stringify(lastReport,null,2)],{type:'application/json'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=`alp-rc-report-${new Date().toISOString().slice(0,10)}.json`;link.click();URL.revokeObjectURL(link.href);toast('RC 리포트를 내보냈습니다.','success');}
+function exportReport(){if(!lastReport){toast('먼저 전체 점검을 실행하세요.','warning');return;}const blob=new Blob([JSON.stringify(lastReport,null,2)],{type:'application/json'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=`alp-release-report-${new Date().toISOString().slice(0,10)}.json`;link.click();URL.revokeObjectURL(link.href);toast('릴리즈 리포트를 내보냈습니다.','success');}
 function toast(message,tone='info'){dispatchEvent(new CustomEvent('alp:toast',{detail:{message,tone}}));}
 
 document.addEventListener('DOMContentLoaded',()=>{$('runChecks').addEventListener('click',runChecks);$('recoverStorage').addEventListener('click',recover);$('exportReport').addEventListener('click',exportReport);runChecks();});
