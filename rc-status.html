@@ -8,14 +8,20 @@
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/theme.css" />
   <link rel="stylesheet" href="css/rc-status.css" />
-  <title>ALP Release Candidate Status</title>
+  <title>ALP Release Command Center</title>
 </head>
 <body>
-<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Release Candidate Status <span>v0.37</span></h1></div><nav class="header-actions"><a class="btn btn-secondary" href="validation.html">콘텐츠 검증</a><a class="btn btn-secondary" href="review.html">검수</a><a class="btn btn-secondary" href="dashboard.html">대시보드</a><a class="btn btn-secondary" href="settings.html">설정</a></nav></header>
+<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Release Command Center <span>v0.42 RC</span></h1></div><nav class="header-actions"><a class="btn btn-secondary" href="validation.html">콘텐츠 검증</a><a class="btn btn-secondary" href="figure-library.html">Figure Library</a><a class="btn btn-secondary" href="review.html">검수</a><a class="btn btn-secondary" href="platform.html">플랫폼 홈</a></nav></header>
 <main class="rc-shell">
-  <section class="rc-hero panel"><div><p class="eyebrow dark">PLATFORM HEALTH</p><h2>배포 전 필수 상태를 한 화면에서 확인합니다</h2><p class="muted">JSON, 저장소, PWA, 필수 자산과 런타임 지원 상태를 검사합니다.</p></div><div class="rc-actions"><button id="runChecks" class="btn btn-primary" type="button">전체 점검</button><button id="recoverStorage" class="btn btn-danger" type="button">손상 저장소 격리</button><button id="exportReport" class="btn btn-secondary" type="button">리포트 내보내기</button></div></section>
+  <section class="rc-hero panel"><div><p class="eyebrow dark">RELEASE GATE</p><h2>배포 가능 여부를 한 화면에서 판정합니다</h2><p class="muted">필수 경로, 문제 데이터, Figure 연결, PWA, 저장소와 런타임 상태를 통합 점검합니다.</p></div><div class="rc-actions"><button id="runChecks" class="btn btn-primary" type="button">전체 점검</button><button id="recoverStorage" class="btn btn-danger" type="button">손상 저장소 격리</button><button id="exportReport" class="btn btn-secondary" type="button">리포트 내보내기</button></div></section>
+  <section id="releaseDecision" class="release-decision panel" aria-live="polite"></section>
   <section id="rcSummary" class="rc-summary"></section>
-  <section class="panel"><h2>검사 결과</h2><div id="rcResults" class="rc-results" aria-live="polite"></div></section>
+  <section class="release-grid">
+    <section class="panel"><div class="panel-head"><div><p class="eyebrow dark">WORKSTREAMS</p><h2>릴리즈 영역</h2></div></div><div id="releaseCategories" class="release-categories"></div></section>
+    <section class="panel"><div class="panel-head"><div><p class="eyebrow dark">CHECKLIST</p><h2>출시 체크리스트</h2></div></div><div id="releaseChecklist" class="release-checklist"></div></section>
+  </section>
+  <section id="blockerPanel" class="panel"><div class="panel-head"><div><p class="eyebrow dark">BLOCKERS</p><h2>출시 차단 이슈</h2></div><strong id="blockerCount">0건</strong></div><div id="releaseBlockers" class="release-blockers"></div></section>
+  <section class="panel"><h2>전체 검사 결과</h2><div id="rcResults" class="rc-results" aria-live="polite"></div></section>
   <section class="panel"><h2>저장소 진단</h2><div id="storageResults" class="storage-results"></div></section>
 </main>
 <div id="toast" class="toast" role="status"></div>
