@@ -6,11 +6,19 @@
   <title>Content Studio | ALP</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/content-studio.css">
+  <link rel="stylesheet" href="css/content-studio-worklist.css">
 </head>
 <body>
 <header class="studio-header"><div><p class="eyebrow">Aviation Learning Platform</p><h1>Content Studio</h1><p id="studioStatus">Golden Dataset 문제를 불러오는 중입니다.</p></div><nav aria-label="Content Studio 메뉴"><span id="activeOperator" class="operator-chip">운영자 확인 중</span><a href="settings.html#operatorProfile">운영자 설정</a><a href="golden-dashboard.html">Golden Dashboard</a><a href="review.html">Review</a><a href="publish.html">Publish</a></nav></header>
 <main class="studio-main">
   <aside class="studio-sidebar" aria-label="문제 편집 제어">
+    <section class="worklist-tools" aria-label="Authoring Worklist">
+      <label>문제 검색<input id="worklistSearch" type="search" placeholder="ID, 학습목표, 문제 문장"></label>
+      <label>작업 상태<select id="worklistStatus"><option value="all">전체</option><option value="incomplete">미완성</option><option value="draft">작성 중</option><option value="ready">검수 준비</option><option value="review">검수 중</option><option value="approved">승인 완료</option></select></label>
+      <p id="worklistSummary" class="worklist-summary" role="status" aria-live="polite">Worklist 계산 중</p>
+      <button id="nextIncomplete" type="button" class="secondary">다음 미완성 문제</button>
+      <p class="worklist-shortcuts">Alt + ↑/↓ 문제 이동</p>
+    </section>
     <label>문제 선택<select id="questionSelect"></select></label>
     <div id="saveState" class="save-state" data-state="idle" role="status" aria-live="polite"><i aria-hidden="true"></i><span>원본 로드</span></div>
     <div id="draftNotice" class="draft-notice hidden" role="status"><strong>저장된 브라우저 초안을 복구했습니다.</strong><span id="draftNoticeText"></span><button id="discardDraft" type="button" class="secondary">초안 폐기</button></div>
@@ -53,5 +61,6 @@
 <script type="module" src="js/operator-profile-bootstrap.js"></script>
 <script type="module" src="js/content-studio.js"></script>
 <script type="module" src="js/content-studio-evidence-gate.js"></script>
+<script type="module" src="js/content-studio-worklist-filter.js"></script>
 </body>
 </html>
