@@ -1,5 +1,5 @@
 import { loadQuestionContent, getContentSource } from './content-loader.js';
-import { renderMediaAsset } from './media-viewer.js';
+import { renderMediaGallery } from './media-viewer.js';
 
 const escapeHtml = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
 const normalize = value => String(value ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -50,12 +50,17 @@ function ensureRegion(id, anchor, position = 'afterend') {
   if (!node) { node = document.createElement('div'); node.id = id; node.className = 'extended-content-region'; anchor.insertAdjacentElement(position, node); }
   return node;
 }
+
+export function resolveQuestionMedia(question, assets) {
+  const byId = new Map((assets || []).map(asset => [asset.id, asset]));
+  return (question?.media || []).map(ref => byId.get(ref?.assetId)).filter(Boolean);
+}
+
 function renderQuestionMedia(question, assets, region, language) {
-  const ref = (question?.media || [])[0];
-  const asset = assets.find(item => item.id === ref?.assetId);
-  if (!ref) { region.replaceChildren(); region.classList.add('hidden'); return; }
+  const resolved = resolveQuestionMedia(question, assets);
+  if (!resolved.length) { region.replaceChildren(); region.classList.add('hidden'); return; }
   region.classList.remove('hidden');
-  renderMediaAsset(region, asset, { language });
+  renderMediaGallery(region, resolved, { language });
 }
 
 function installStudyIntegration(context) {
