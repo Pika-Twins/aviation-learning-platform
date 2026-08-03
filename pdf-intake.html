@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/pdf-intake.css" />
+  <title>ALP PDF Intake</title>
+</head>
+<body>
+<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>PDF Intake <span>MVP</span></h1></div><nav class="header-actions"><a class="btn btn-secondary" href="import.html">Import Preview</a><a class="btn btn-secondary" href="content-studio.html">Content Studio</a><a class="btn btn-secondary" href="rc-status.html">Release Status</a></nav></header>
+<main class="pdf-intake-shell">
+  <section class="panel pdf-intake-hero"><div><p class="eyebrow dark">SOURCE INTAKE</p><h2>PDF 원문에서 검수 가능한 Golden Draft 생성</h2><p class="muted">PDF 파일 메타데이터와 추출 텍스트를 기록하고 문제·보기·정답 후보를 구조화합니다. OCR 자체는 외부 도구에서 수행하고, 이 화면은 검수 가능한 초안 생성에 집중합니다.</p></div><label class="btn btn-primary" for="pdfIntakeFile">PDF 선택</label><input id="pdfIntakeFile" class="visually-hidden" type="file" accept="application/pdf,.pdf" /></section>
+  <section class="panel pdf-source-panel"><div class="pdf-section-head"><div><h2>원본 정보</h2><p id="pdfFileState" class="muted">PDF 파일 미선택</p></div></div><div class="pdf-form-grid"><label class="span-2">자료 제목<input id="pdfSourceTitle" placeholder="ATPL Question Bank" /></label><label>출판사<input id="pdfPublisher" placeholder="Publisher" /></label><label>판본<input id="pdfEdition" placeholder="2026 Edition" /></label><label>시작 페이지<input id="pdfPageStart" type="number" min="1" value="1" /></label><label>종료 페이지<input id="pdfPageEnd" type="number" min="1" value="1" /></label><label>ID Prefix<input id="pdfIdPrefix" value="IMPORT" /></label><label>시작 번호<input id="pdfStartNumber" type="number" min="1" value="1" /></label></div></section>
+  <section class="panel"><div class="pdf-section-head"><div><h2>추출 텍스트</h2><p class="muted">문항은 빈 줄로 구분하고, 보기에는 A. 형식을 사용합니다. 정답은 Answer: A 형식으로 입력합니다.</p></div><button id="generatePdfDrafts" class="btn btn-primary" type="button">초안 생성</button></div><textarea id="pdfExtractedText" class="pdf-text-input" rows="18" placeholder="Question: What is ...?&#10;A. First choice&#10;B. Second choice&#10;C. Third choice&#10;Answer: B&#10;Explanation: ..."></textarea></section>
+  <section id="pdfDraftSummary" class="pdf-draft-summary"></section>
+  <section class="panel"><div class="pdf-section-head"><h2>Golden Draft 미리보기</h2><div class="header-actions"><button id="downloadPdfDrafts" class="btn btn-secondary" type="button">JSON 내보내기</button><button id="openPdfDraftsInStudio" class="btn btn-primary" type="button">Content Studio로 보내기</button></div></div><div id="pdfDraftList" class="pdf-draft-list"></div></section>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="js/platform-shell.js"></script>
+<script type="module" src="js/pdf-intake.js"></script>
+</body>
+</html>
