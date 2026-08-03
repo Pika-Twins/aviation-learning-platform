@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <title>ALP RC1 Browser Self-Test</title>
+  <style>
+    .self-test-shell{width:min(1080px,100%);margin:0 auto;padding:24px;display:grid;gap:18px}.self-test-head{display:flex;justify-content:space-between;gap:18px;align-items:center}.self-test-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.self-test-list{display:grid;gap:10px;margin-top:14px}.self-test-list article{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center;padding:12px;border:1px solid var(--border);border-radius:12px}.self-test-list article[data-ok="true"] strong,.self-test-state[data-ready="true"]{color:var(--success)}.self-test-list article[data-ok="false"] strong,.self-test-state[data-ready="false"]{color:var(--danger)}.self-test-list small{color:var(--muted)}@media(max-width:760px){.self-test-shell{padding:14px}.self-test-head{align-items:flex-start;flex-direction:column}.self-test-grid{grid-template-columns:1fr}.self-test-list article{grid-template-columns:62px 1fr}}
+  </style>
+</head>
+<body>
+<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>RC1 Browser <span>Self-Test</span></h1></div><nav class="header-actions"><a class="btn btn-secondary" href="rc1-preview.html">RC1 Preview</a><a class="btn btn-secondary" href="rc-status.html">Release Status</a></nav></header>
+<main class="self-test-shell">
+  <section class="panel self-test-head"><div><p class="eyebrow dark">RUNTIME VERIFICATION</p><h2>실행 환경을 자동 점검합니다</h2><p id="browserSelfTestSummary" class="muted">필수 브라우저 기능과 진입점을 검사합니다.</p><strong id="browserSelfTestState" class="self-test-state">대기</strong></div><button id="runBrowserSelfTest" class="btn btn-primary" type="button">다시 검사</button></section>
+  <section class="self-test-grid">
+    <article class="panel"><div class="section-head"><div><p class="eyebrow dark">CAPABILITIES</p><h2>브라우저 기능</h2></div><strong id="browserCapabilityScore">0/5</strong></div><div id="browserCapabilityList" class="self-test-list"></div></article>
+    <article class="panel"><div class="section-head"><div><p class="eyebrow dark">ENTRY POINTS</p><h2>RC1 주요 화면</h2></div><strong id="browserEntryScore">0/8</strong></div><div id="browserEntryList" class="self-test-list"></div></article>
+  </section>
+</main>
+<script type="module" src="js/platform-shell.js"></script>
+<script type="module" src="js/rc1-browser-self-test.js"></script>
+</body>
+</html>
