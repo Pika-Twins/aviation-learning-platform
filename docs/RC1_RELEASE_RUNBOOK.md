@@ -4,7 +4,7 @@
 
 This runbook defines the final release-candidate freeze procedure for Aviation Learning Platform RC1. It is intended for the operator performing the final validation, package review, and release handoff.
 
-## 1. Freeze Preconditions
+## Freeze Preconditions
 
 - The target branch is `develop/alp-complete`.
 - All release PRs are merged.
@@ -12,7 +12,7 @@ This runbook defines the final release-candidate freeze procedure for Aviation L
 - `package.json`, `package-lock.json`, `release-manifest.json`, and `sw.js` use the same package/cache version.
 - Every release entry point is present and included in the service-worker application shell.
 
-## 2. Automated Validation
+## Automated Validation
 
 Run the following commands from a clean checkout:
 
@@ -24,7 +24,7 @@ npm run check:release
 
 The freeze must stop when any command fails. Validation reports under `reports/` must be retained with the release evidence.
 
-## 3. Browser Acceptance
+## Browser Acceptance
 
 Open `rc1-preview.html` and complete the acceptance checklist.
 
@@ -36,7 +36,7 @@ Open `rc1-self-test.html` and confirm:
 - local storage is writable;
 - no critical runtime error appears in the browser console.
 
-## 4. Learner Flow
+## Learner Flow
 
 Verify the following sequence without reloading application state manually:
 
@@ -46,7 +46,7 @@ Verify the following sequence without reloading application state manually:
 4. Review results and incorrect answers.
 5. Confirm progress and analytics persist after reopening the platform.
 
-## 5. Operator Flow
+## Operator Flow
 
 Verify the following sequence:
 
@@ -56,7 +56,7 @@ Verify the following sequence:
 4. Approve and move the dataset through Publish.
 5. Confirm publication history records the resulting dataset version.
 
-## 6. PWA and Offline Check
+## PWA and Offline Check
 
 1. Load all release entry points once while online.
 2. Confirm the active service-worker cache name matches the package version.
@@ -64,7 +64,7 @@ Verify the following sequence:
 4. Reopen `rc1-preview.html`, learner study, exam, Content Studio, and release status pages.
 5. Confirm static pages and cached release data load without a network connection.
 
-## 7. Release Evidence
+## Release Evidence
 
 Archive the following items:
 
@@ -76,7 +76,7 @@ Archive the following items:
 - package version and release commit SHA;
 - known limitations accepted for RC1.
 
-## 8. Freeze Decision
+## Freeze Decision
 
 The final decision must be one of:
 
@@ -86,7 +86,7 @@ The final decision must be one of:
 
 Do not tag or publish the release when the decision is **NO-GO**.
 
-## 9. Release Handoff
+## Release Handoff
 
 After a GO decision:
 
