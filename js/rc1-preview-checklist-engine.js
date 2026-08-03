@@ -1,0 +1,20 @@
+const REQUIRED_IDS=Object.freeze(['learner-study','learner-exam','learner-analytics','operator-import','operator-author','operator-review','operator-publish','quality-validation','quality-release']);
+
+export function normalizeChecklist(input={}){
+  const source=input&&typeof input==='object'?input:{};
+  return REQUIRED_IDS.reduce((result,id)=>{result[id]=Boolean(source[id]);return result;},{});
+}
+
+export function summarizeChecklist(input={}){
+  const checklist=normalizeChecklist(input);
+  const total=REQUIRED_IDS.length;
+  const complete=REQUIRED_IDS.filter(id=>checklist[id]).length;
+  return {checklist,total,complete,remaining:total-complete,percent:Math.round((complete/total)*100),ready:complete===total};
+}
+
+export function toggleChecklistItem(input,id,checked){
+  if(!REQUIRED_IDS.includes(id))return normalizeChecklist(input);
+  return {...normalizeChecklist(input),[id]:Boolean(checked)};
+}
+
+export {REQUIRED_IDS};
