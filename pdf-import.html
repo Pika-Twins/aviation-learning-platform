@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/pdf-import.css" />
+  <title>ALP PDF Import</title>
+</head>
+<body>
+<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>PDF Import <span>MVP</span></h1></div><nav class="header-actions"><a class="btn btn-secondary" href="import.html">JSON Import</a><a class="btn btn-secondary" href="content-studio.html">Content Studio</a><a class="btn btn-secondary" href="rc-status.html">Release Status</a></nav></header>
+<main class="pdf-import-shell">
+  <section class="panel pdf-intake-hero"><div><p class="eyebrow dark">SOURCE INTAKE</p><h2>PDF를 검수 가능한 Draft Batch로 준비합니다</h2><p class="muted">파일은 브라우저 밖으로 전송되지 않습니다. 체크섬과 출처 메타데이터를 생성한 뒤 Content Studio용 Draft JSON을 만듭니다.</p></div><label class="btn btn-primary" for="pdfFile">PDF 선택</label><input id="pdfFile" class="visually-hidden" type="file" accept="application/pdf,.pdf" /></section>
+  <section class="pdf-import-grid">
+    <form id="pdfIntakeForm" class="panel" novalidate>
+      <div class="section-head"><div><p class="eyebrow dark">IMPORT MANIFEST</p><h2>출처 정보</h2></div><span id="pdfState" class="pdf-state">파일 대기</span></div>
+      <div class="pdf-form-grid">
+        <label class="span-2">파일명<input id="pdfFileName" readonly /></label>
+        <label>문제은행 ID<input id="pdfBankId" value="FAA-ATP" required /></label>
+        <label>예상 문항 수<input id="pdfQuestionCount" type="number" min="1" value="10" /></label>
+        <label class="span-2">자료 제목<input id="pdfTitle" /></label>
+        <label>출판사<input id="pdfPublisher" /></label>
+        <label>판본<input id="pdfEdition" /></label>
+        <label>시작 페이지<input id="pdfPageStart" type="number" min="1" value="1" /></label>
+        <label>종료 페이지<input id="pdfPageEnd" type="number" min="1" value="1" /></label>
+        <label class="span-2">SHA-256 체크섬<input id="pdfChecksum" readonly /></label>
+      </div>
+      <div id="pdfMessages" class="pdf-messages" role="status"></div>
+      <div class="pdf-actions"><button id="buildIntake" class="btn btn-primary" type="submit">Intake 생성</button><button id="downloadIntake" class="btn btn-secondary" type="button" disabled>Intake JSON</button><button id="downloadDraft" class="btn btn-secondary" type="button" disabled>Draft Batch JSON</button></div>
+    </form>
+    <aside class="panel pdf-preview-panel">
+      <div class="section-head"><div><p class="eyebrow dark">LOCAL PREVIEW</p><h2>PDF 미리보기</h2></div><span id="pdfFileSize">0 MB</span></div>
+      <object id="pdfPreview" type="application/pdf"><div class="empty-state">PDF를 선택하면 브라우저에서 미리볼 수 있습니다.</div></object>
+    </aside>
+  </section>
+  <section class="panel"><div class="section-head"><div><p class="eyebrow dark">PIPELINE STATUS</p><h2>Draft 생성 결과</h2></div><a id="openContentStudio" class="btn btn-secondary hidden" href="content-studio.html">Content Studio 열기</a></div><div id="pdfSummary" class="pdf-summary"><div class="empty-state">아직 생성된 Intake가 없습니다.</div></div></section>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="js/platform-shell.js"></script>
+<script type="module" src="js/pdf-import.js"></script>
+</body>
+</html>
