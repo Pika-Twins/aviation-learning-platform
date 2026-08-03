@@ -21,9 +21,11 @@
     "docs/TECHNICAL_DEBT.md"
   ],
   "entryPoints": [
+    "rc1-preview.html",
     "platform.html",
     "index.html",
     "exam.html",
+    "pdf-import.html",
     "golden-dashboard.html",
     "content-studio.html",
     "review.html",

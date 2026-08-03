@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <title>ALP RC1 Preview</title>
+  <style>
+    .launch-shell{width:min(1180px,100%);margin:0 auto;padding:24px;display:grid;gap:18px}.launch-hero{display:flex;justify-content:space-between;gap:20px;align-items:center}.launch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.launch-card{display:grid;gap:14px}.launch-actions{display:flex;gap:10px;flex-wrap:wrap}.launch-actions a{flex:1 1 180px;text-align:center}.release-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.release-flow article{padding:14px;border:1px solid var(--border);border-radius:12px;text-align:center}.release-flow strong{display:block}.release-flow span{color:var(--muted);font-size:.85rem}@media(max-width:780px){.launch-shell{padding:14px}.launch-hero{align-items:flex-start;flex-direction:column}.launch-grid{grid-template-columns:1fr}.release-flow{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>RC1 Preview <span>0.42</span></h1></div><nav class="header-actions"><a class="btn btn-secondary" href="platform.html">플랫폼</a><a class="btn btn-secondary" href="rc-status.html">릴리즈 상태</a></nav></header>
+<main class="launch-shell">
+  <section class="panel launch-hero"><div><p class="eyebrow dark">RELEASE CANDIDATE</p><h2>학습자 흐름과 운영자 흐름을 한 화면에서 점검합니다</h2><p class="muted">이번 주 RC1 결과물 검증을 위한 통합 진입점입니다.</p></div><a class="btn btn-primary" href="index.html?source=golden-airspace">SU6 학습 시작</a></section>
+  <section class="launch-grid">
+    <article class="panel launch-card"><div><p class="eyebrow dark">LEARNER FLOW</p><h2>학습자 기능</h2><p class="muted">학습, 시험, 결과 분석, 복습 기능을 순서대로 확인합니다.</p></div><div class="launch-actions"><a class="btn btn-primary" href="index.html?source=golden-airspace">학습 모드</a><a class="btn btn-secondary" href="exam.html">모의시험</a><a class="btn btn-secondary" href="dashboard.html">학습 분석</a><a class="btn btn-secondary" href="adaptive.html">맞춤 학습</a></div></article>
+    <article class="panel launch-card"><div><p class="eyebrow dark">OPERATOR FLOW</p><h2>콘텐츠 운영</h2><p class="muted">PDF Intake부터 검수·승인·배포까지 운영 흐름을 확인합니다.</p></div><div class="launch-actions"><a class="btn btn-primary" href="pdf-import.html">PDF Intake</a><a class="btn btn-secondary" href="content-studio.html">Content Studio</a><a class="btn btn-secondary" href="figure-library.html">Figure Library</a><a class="btn btn-secondary" href="publish.html">Publish</a></div></article>
+  </section>
+  <section class="panel"><div><p class="eyebrow dark">RELEASE FLOW</p><h2>RC1 검증 순서</h2></div><div class="release-flow"><article><strong>1. Import</strong><span>PDF·JSON</span></article><article><strong>2. Author</strong><span>영문·한글</span></article><article><strong>3. Review</strong><span>Evidence·Figure</span></article><article><strong>4. Publish</strong><span>Dataset</span></article><article><strong>5. Verify</strong><span>GO / NO-GO</span></article></div></section>
+  <section class="panel launch-card"><div><p class="eyebrow dark">QUALITY GATES</p><h2>출시 전 점검</h2></div><div class="launch-actions"><a class="btn btn-secondary" href="validation.html">콘텐츠 검증</a><a class="btn btn-secondary" href="qa-dashboard.html">QA Dashboard</a><a class="btn btn-secondary" href="golden-dashboard.html">Golden 진행률</a><a class="btn btn-primary" href="rc-status.html">최종 GO/NO-GO</a></div></section>
+</main>
+<script type="module" src="js/platform-shell.js"></script>
+</body>
+</html>
