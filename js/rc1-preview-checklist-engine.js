@@ -17,4 +17,18 @@ export function toggleChecklistItem(input,id,checked){
   return {...normalizeChecklist(input),[id]:Boolean(checked)};
 }
 
+export function buildAcceptanceEvidence(input={},metadata={}){
+  const summary=summarizeChecklist(input);
+  const generatedAt=metadata.generatedAt||new Date().toISOString();
+  return {
+    schemaVersion:1,
+    releaseCandidate:String(metadata.releaseCandidate||'RC1'),
+    packageVersion:String(metadata.packageVersion||'0.42.0-rc.2'),
+    generatedAt,
+    decision:summary.ready?'GO':'NO-GO',
+    summary:{total:summary.total,complete:summary.complete,remaining:summary.remaining,percent:summary.percent,ready:summary.ready},
+    checklist:summary.checklist
+  };
+}
+
 export {REQUIRED_IDS};
