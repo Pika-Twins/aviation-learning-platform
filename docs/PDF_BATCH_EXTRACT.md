@@ -2,12 +2,12 @@
 
 ## 목적
 
-PDF Page Renderer에서 탐지한 Figure, 표, 다중 패널 또는 개별 패널을 여러 PDF 페이지에 걸쳐 하나의 작업 단위로 검수하고 추출한다. 자동 탐지는 후보 제안이며, 자산 승인이나 게시를 자동 수행하지 않는다.
+PDF Page Renderer에서 탐지한 Figure, 표, 다중 패널, 개별 패널 또는 차트를 여러 PDF 페이지에 걸쳐 하나의 작업 단위로 검수하고 추출한다. 자동 탐지와 차트 분류는 후보 제안이며, 자산 승인이나 게시를 자동 수행하지 않는다.
 
 ## 작업 흐름
 
 1. `pdf-page-render.html`에서 첫 PDF 페이지를 렌더링한다.
-2. Layout Assist, Caption Link, Structure Assist를 필요한 순서로 실행한다.
+2. Layout Assist, Caption Link, Structure Assist와 Chart Assist를 필요한 순서로 실행한다.
 3. Cross-Page Batch에서 현재 페이지 후보를 선택하거나 모두 추가한다.
 4. 다른 PDF 페이지로 이동해 같은 절차를 반복한다.
 5. 최대 20개 항목과 12개 페이지까지 큐에 누적한다.
@@ -15,7 +15,7 @@ PDF Page Renderer에서 탐지한 Figure, 표, 다중 패널 또는 개별 패�
 7. `pdf-batch-extract.html`에서 페이지별 원본 Crop, Asset ID, 영문·한국어 제목, 대체텍스트, 저장 경로를 검수한다.
 8. `PNG·Evidence ZIP 생성`으로 결과 패키지를 보관한다.
 9. `Figure Library 초안 등록`으로 브라우저 편집본에 draft 메타데이터를 등록한다.
-10. Figure Editor에서 원본, 저작권·사용 허가, 제목, 대체텍스트와 Crop 경계를 최종 검수한다.
+10. Figure Editor에서 원본, 저작권·사용 허가, 제목, 대체텍스트, Crop 경계와 차트 유형을 최종 검수한다.
 
 ## 페이지 스냅샷
 
@@ -52,10 +52,23 @@ Local Storage에는 작업공간의 텍스트 메타데이터만 저장하며, �
 - 선 교차 기반 표 후보
 - 다중 패널 Figure 전체
 - 다중 패널 안의 개별 패널
+- 막대·선·산점·원형·계기형 차트 후보
 
 Caption Link 결과가 있으면 Figure 번호와 캡션 문구를 큐 메타데이터에 상속한다. 표와 패널은 구조 유형, 예상 행·열, 패널 위치와 라벨 근거를 보존한다.
 
-동일한 후보 ID가 서로 다른 페이지에 존재하는 것은 허용한다. 동일 페이지의 동일 후보는 배율이 달라도 중복 추가하지 않는다.
+차트는 다음 분석 근거를 보존한다.
+
+- 자동 제안 유형 `proposedType`
+- 운영자 검수 유형 `finalType`
+- `operatorOverride`
+- 유형별 점수
+- 플롯 영역
+- 가로축과 세로축
+- 범례 후보 영역
+- 단위 문자열
+- 구조 특징
+
+동일한 후보 ID가 서로 다른 페이지에 존재하는 것은 허용한다. 동일 페이지의 동일 후보는 배율이 달라도 중복 추가하지 않는다. 한 Figure 후보와 그 안의 차트 분류 결과는 서로 다른 검수 대상으로 큐에 추가할 수 있다.
 
 ## 제한
 
@@ -103,6 +116,7 @@ media-assets-draft.json
 - 항목별 페이지 번호와 `pageKey`
 - 추출 순서와 Crop 좌표
 - 탐지 후보와 draft 자산 요약
+- 차트 후보의 유형·플롯·축·범례·단위 Evidence
 
 단일 페이지 handoff의 기존 `pageImageFileName`과 `pageImageChecksum` 필드도 하위 호환을 위해 유지한다.
 
@@ -110,7 +124,7 @@ media-assets-draft.json
 
 Figure Library 초안 등록은 `alp-media-assets-editor-v1` 편집본에 메타데이터를 upsert한다. PNG 바이너리를 Local Storage에 저장하지 않는다. 따라서 운영자는 반드시 ZIP을 별도로 보관하고 실제 배포 자산 경로에 PNG를 반영해야 한다.
 
-각 draft 자산에는 해당 항목이 위치한 PDF 페이지 번호, 페이지 PNG 파일명, 페이지별 PNG SHA-256과 원본 해상도가 기록된다.
+각 draft 자산에는 해당 항목이 위치한 PDF 페이지 번호, 페이지 PNG 파일명, 페이지별 PNG SHA-256과 원본 해상도가 기록된다. 차트 항목의 자산 유형은 `chart`이며 `source.extractionAssist.chartAssist`에 분류 근거가 기록된다.
 
 동일 Asset ID가 이미 있으면 편집본의 해당 자산을 교체한다. 큐 안에서 중복 Asset ID는 등록 전에 차단한다.
 
@@ -123,6 +137,7 @@ Figure Library 초안 등록은 `alp-media-assets-editor-v1` 편집본에 메타
 - Automatic layout assist verification required
 - 자동 캡션 연계 사용 시 Automatic caption linkage verification required
 - 표·패널 구조 사용 시 Automatic table or panel structure verification required
+- 차트 분류 사용 시 Automatic chart classification verification required
 - 대체텍스트 미완성 시 alt-text-incomplete
 
 일괄 등록 결과의 상태는 항상 `draft`이며 자동 게시되지 않는다.
@@ -133,6 +148,8 @@ Figure Library 초안 등록은 `alp-media-assets-editor-v1` 편집본에 메타
 - PDF를 닫은 뒤 24시간이 지나면 저장된 스냅샷과 큐가 만료된다.
 - 병합 셀과 테두리 없는 표를 구조화하지 않는다.
 - 다중 패널의 의미 관계나 읽기 순서를 자동 판정하지 않는다.
+- 복합 차트, 항공 성능 도표와 계기 그림의 의미를 자동 확정하지 않는다.
+- 차트 데이터 포인트를 숫자로 디지털화하지 않는다.
 - PNG를 Git 저장소나 배포 서버에 자동 업로드하지 않는다.
 - 브라우저가 파일 다운로드를 차단하면 ZIP 저장 권한을 사용자가 허용해야 한다.
 - ZIP은 호환성과 구현 단순성을 위해 압축하지 않으므로 파일 크기가 PNG 합계와 비슷하다.
