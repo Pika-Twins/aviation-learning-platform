@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Blob} from 'node:buffer';
-import {PDFJS_VERSION,buildPdfRenderHandoff,calculatePdfRenderPlan,isPdfRenderHandoffExpired,normalizePdfPageNumber,normalizePdfRotation,pdfRenderFileName} from '../js/pdf-page-render-engine.js';
+import {PDFJS_VERSION,buildPdfRenderHandoff,buildPdfRenderIntakeState,calculatePdfRenderPlan,isPdfRenderHandoffExpired,normalizePdfPageNumber,normalizePdfRotation,pdfRenderFileName} from '../js/pdf-page-render-engine.js';
 
 test('PDF.js version is pinned',()=>assert.equal(PDFJS_VERSION,'6.1.200'));
 
@@ -32,6 +32,24 @@ test('render plan keeps requested scale when within limit',()=>{
   assert.equal(plan.outputWidth,1200);
   assert.equal(plan.outputHeight,1600);
   assert.equal(plan.limited,false);
+});
+
+test('same PDF preserves Intake metadata while updating rendered page',()=>{
+  const state={intake:{intakeId:'INTAKE-1',source:{fileName:'source.pdf',checksum:'sha256:abc',publisher:'Publisher',edition:'2026',pageRange:{start:1,end:10}},target:{bankId:'FAA-ATP'}}};
+  const next=buildPdfRenderIntakeState(state,{pdfFileName:'source.pdf',pdfChecksum:'sha256:abc',pageNumber:7,pageCount:10});
+  assert.equal(next.intake.intakeId,'INTAKE-1');
+  assert.equal(next.intake.source.publisher,'Publisher');
+  assert.deepEqual(next.intake.source.pageRange,{start:7,end:7});
+  assert.equal(next.intake.target.bankId,'FAA-ATP');
+});
+
+test('different PDF creates a clean render Intake and drops stale source metadata',()=>{
+  const state={intake:{intakeId:'OLD',source:{fileName:'old.pdf',checksum:'sha256:old',publisher:'Old Publisher'},target:{bankId:'FAA-ATP'}}};
+  const next=buildPdfRenderIntakeState(state,{pdfFileName:'new.pdf',pdfChecksum:'sha256:abcdef1234567890',pageNumber:2,pageCount:4});
+  assert.equal(next.intake.intakeId,'PDF-RENDER-ABCDEF123456');
+  assert.equal(next.intake.source.fileName,'new.pdf');
+  assert.equal(next.intake.source.publisher,undefined);
+  assert.equal(next.intake.target.bankId,'FAA-ATP');
 });
 
 test('handoff records preserve source and crop context',()=>{
