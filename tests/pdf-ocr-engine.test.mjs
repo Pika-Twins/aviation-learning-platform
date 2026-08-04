@@ -43,6 +43,8 @@ test('summarizes completion, errors, skips, and review requirements',()=>{
   assert.equal(summary.skipped,1);
   assert.equal(summary.reviewRemaining,1);
   assert.equal(summary.usable,2);
+  assert.equal(summary.readyForParser,false);
+  assert.throws(()=>buildOcrParserHandoff(workspace),/Parser 전달 조건/);
 });
 
 test('composes parser text with stable page evidence markers',()=>{
@@ -53,6 +55,7 @@ test('composes parser text with stable page evidence markers',()=>{
   assert.equal(composeOcrParserText(workspace),'--- Page 1 ---\nQ1. First\n\n--- Page 3 ---\nQ2. Second');
   const handoff=buildOcrParserHandoff(workspace,'2026-08-04T00:00:00.000Z');
   assert.equal(handoff.source.checksum,'sha256:abc');
+  assert.equal(handoff.summary.readyForParser,true);
   assert.equal(isOcrHandoffExpired(handoff,new Date(handoff.expiresAt).getTime()-1),false);
   assert.equal(isOcrHandoffExpired(handoff,new Date(handoff.expiresAt).getTime()),true);
 });
@@ -68,5 +71,5 @@ test('preserves matching intake metadata and clears stale source metadata',()=>{
   assert.ok(reset.intake.intakeId.startsWith('PDF-OCR-'));
   assert.equal(reset.intake.source.publisher,'');
   assert.equal(reset.intake.source.title,'new');
-  assert.equal(reset.intake.target.bankId,'FAA-ATP');
+  assert.equal(reset.intake.target.bankId,'ATPL');
 });
