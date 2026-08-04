@@ -11,6 +11,7 @@ test('PDF OCR page exposes source, queue, review, and parser controls',()=>{
 test('Tesseract loader is pinned and local-first',()=>{
   const source=fs.readFileSync(new URL('../js/tesseract-loader.js',import.meta.url),'utf8');
   assert.ok(source.includes("TESSERACT_LOCAL_MODULE='../vendor/tesseract/tesseract.esm.min.js'"));
+  for(const token of ["TESSERACT_LOCAL_WORKER='./vendor/tesseract/worker.min.js'","TESSERACT_LOCAL_CORE='./vendor/tesseract/core'","TESSERACT_LOCAL_LANG='./vendor/tesseract/lang-data'","TESSERACT_LOCAL_MANIFEST='./vendor/tesseract/manifest.json'"])assert.ok(source.includes(token),token);
   assert.ok(source.includes('tesseract.js@${TESSERACT_VERSION}/dist/tesseract.esm.min.js'));
   assert.ok(source.includes('tesseract.js-core@${TESSERACT_CORE_VERSION}'));
   assert.ok(source.indexOf('localManifestSupports')<source.indexOf('import(TESSERACT_CDN_MODULE)'));
