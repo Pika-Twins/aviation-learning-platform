@@ -9,7 +9,7 @@ export const PDF_RENDER_HANDOFF_TTL_MS=24*60*60*1000;
 
 export function normalizePdfPageNumber(value,pageCount=1){
   const count=Math.max(1,Math.floor(finite(pageCount)||1));
-  return Math.min(count,Math.max(1,Math.floor(finite(value)||1));
+  return Math.min(count,Math.max(1,Math.floor(finite(value)||1)));
 }
 
 export function normalizePdfRotation(value=0){
