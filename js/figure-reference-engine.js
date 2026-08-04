@@ -82,6 +82,6 @@ export function figureCropUrl(reference={},questionId=''){
   const params=new URLSearchParams();
   if(reference.number)params.set('figure',`${reference.number}${reference.suffix||''}`);
   if(clean(questionId))params.set('question',clean(questionId));
-  params.set('return',`content-studio.html?question=${encodeURIComponent(clean(questionId))}`);
+  params.set('return',`content-studio.html?question=${clean(questionId)}`);
   return `figure-crop.html?${params.toString()}`;
 }
