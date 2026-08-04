@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1f3a">
+  <link rel="manifest" href="manifest.json"><link rel="stylesheet" href="css/styles.css"><link rel="stylesheet" href="css/theme.css"><link rel="stylesheet" href="css/pdf-review.css">
+  <title>ALP PDF Parsed Draft Review</title>
+</head>
+<body>
+<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>PDF Parsed Draft <span>Review</span></h1><p id="reviewStatus">검수 데이터를 불러오는 중입니다.</p></div><nav class="header-actions"><a class="btn btn-secondary" href="pdf-import.html">PDF Import</a><a class="btn btn-secondary" href="import.html">Import Preview</a><a class="btn btn-secondary" href="content-studio.html">Content Studio</a></nav></header>
+<main class="pdf-review-shell">
+  <section id="emptyReview" class="panel hidden"><h2>Parsed Draft가 없습니다</h2><p>PDF Import에서 텍스트를 분석한 뒤 이 화면을 다시 여세요.</p><a class="btn btn-primary" href="pdf-import.html">PDF Import 열기</a></section>
+  <div id="reviewWorkspace">
+    <section id="sourceSummary" class="source-summary"></section>
+    <section class="review-stats"><article><span>전체</span><strong id="reviewTotal">0</strong></article><article><span>준비 완료</span><strong id="reviewReady">0</strong></article><article><span>검수 필요</span><strong id="reviewNeeds">0</strong></article><article><span>페이지 미해결</span><strong id="reviewPages">0</strong></article></section>
+    <section class="panel batch-defaults"><div class="section-head"><div><p class="eyebrow dark">IMPORT DEFAULTS</p><h2>배치 분류 설정</h2></div><span id="saveState">저장 대기</span></div><div class="defaults-grid"><label>과목 ID<input id="batchSubject" data-default placeholder="LAW"></label><label>챕터 ID<input id="batchChapter" data-default placeholder="LAW-AIRSPACE"></label><label>Authority<input id="batchAuthority" data-default></label><label>학습목표 Prefix<input id="batchObjectivePrefix" data-default placeholder="FAA-ATP.SU6"></label><label>난이도<select id="batchDifficulty" data-default><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><label>Tags<input id="batchTags" data-default placeholder="airspace, regulation"></label><label class="wide">Reference Prefix<input id="batchReference" data-default></label></div></section>
+    <section class="review-layout">
+      <aside class="panel review-list-panel"><div class="section-head"><div><p class="eyebrow dark">CANDIDATES</p><h2>문항 목록</h2></div><span id="questionCount">0개</span></div><label>검색<input id="reviewSearch" type="search" placeholder="ID 또는 질문"></label><label>상태<select id="reviewFilter"><option value="all">전체</option><option value="review">검수 필요</option><option value="ready">준비 완료</option></select></label><div id="questionList" class="question-list"></div></aside>
+      <form id="questionEditor" class="panel question-editor" onsubmit="return false">
+        <div class="section-head"><div><p class="eyebrow dark">QUESTION REVIEW</p><h2>문항 수정</h2></div><button id="addChoice" class="btn btn-secondary" type="button">선택지 추가</button></div>
+        <div class="editor-grid"><label>문제 ID<input id="activeId" data-path="id"></label><label>원문 번호<input id="sourceNumber" type="number" data-path="sourceNumber"></label><label>PDF 페이지<input id="sourcePage" type="number" min="1" data-path="source.page"></label><label>정답<select id="answerSelect" data-path="answer"></select></label><label class="wide">English Question<textarea id="questionEn" rows="4" data-path="question.en"></textarea></label></div>
+        <div id="choiceList" class="choice-editor"></div>
+        <label>English Explanation<textarea id="explanationEn" rows="4" data-path="explanation.en"></textarea></label>
+        <div id="validationIssues" class="validation-issues"></div>
+      </form>
+    </section>
+    <section class="panel handoff-panel"><div><p class="eyebrow dark">HANDOFF</p><h2>Import Preview 전달</h2><p id="handoffState" data-ready="false">검수 상태를 계산 중입니다.</p></div><div class="header-actions"><button id="resetReview" class="btn btn-secondary" type="button">파서 원본으로 초기화</button><button id="saveReview" class="btn btn-secondary" type="button">검수 저장</button><button id="downloadImport" class="btn btn-secondary" type="button" disabled>Import JSON 다운로드</button><button id="sendImport" class="btn btn-primary" type="button" disabled>Import Preview로 전달</button></div></section>
+  </div>
+</main>
+<div id="toast" class="toast" role="status"></div><script type="module" src="js/platform-shell.js"></script><script type="module" src="js/pdf-review.js"></script>
+</body></html>
