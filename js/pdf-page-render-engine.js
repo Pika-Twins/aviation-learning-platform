@@ -68,11 +68,13 @@ function normalizeAssistCrop(value={},width=1,height=1){
   return {x,y,width:right-x,height:bottom-y};
 }
 
+function normalizedAssistCrop(crop,width,height){return {x:Number((crop.x/width).toFixed(6)),y:Number((crop.y/height).toFixed(6)),width:Number((crop.width/width).toFixed(6)),height:Number((crop.height/height).toFixed(6))};}
+
 export function normalizePdfLayoutAssist(input={},renderedWidth=1,renderedHeight=1){
   if(!input||typeof input!=='object')return null;
   const candidate=input.selectedCandidate||input.suggestedCrop||null;
   const crop=candidate?.crop?normalizeAssistCrop(candidate.crop,renderedWidth,renderedHeight):candidate?.width?normalizeAssistCrop(candidate,renderedWidth,renderedHeight):null;
-  const normalized=crop?{x:Number((crop.x/renderedWidth).toFixed(6)),y:Number((crop.y/renderedHeight).toFixed(6)),width:Number((crop.width/renderedWidth).toFixed(6)),height:Number((crop.height/renderedHeight).toFixed(6))}:null;
+  const normalized=crop?normalizedAssistCrop(crop,renderedWidth,renderedHeight):null;
   const deskewAngle=clamp(finite(input.deskew?.angle??input.deskewAngle),-5,5);
   if(!crop&&!deskewAngle&&!input.candidateCount)return null;
   return {
@@ -85,13 +87,40 @@ export function normalizePdfLayoutAssist(input={},renderedWidth=1,renderedHeight
   };
 }
 
+export function normalizePdfCaptionAssist(input={},renderedWidth=1,renderedHeight=1){
+  if(!input||typeof input!=='object'||!input.selectedLink)return null;
+  const selected=input.selectedLink,crop=selected.captionCrop?normalizeAssistCrop(selected.captionCrop,renderedWidth,renderedHeight):null;
+  const reference=clean(selected.reference).toUpperCase();
+  if(!reference||!clean(selected.candidateId))return null;
+  return {
+    schemaVersion:'1.0',
+    type:'alp-pdf-caption-link-assist',
+    sourceMode:clean(input.sourceMode)||clean(selected.captionSource)||'unknown',
+    pageLayout:{
+      lineCount:Math.max(0,Math.floor(finite(input.pageLayout?.lineCount))),
+      blockCount:Math.max(0,Math.floor(finite(input.pageLayout?.blockCount))),
+      bodyBlockCount:Math.max(0,Math.floor(finite(input.pageLayout?.bodyBlockCount))),
+      captionBlockCount:Math.max(0,Math.floor(finite(input.pageLayout?.captionBlockCount)))
+    },
+    captionCount:Math.max(0,Math.floor(finite(input.captionCount))),
+    linkCount:Math.max(0,Math.floor(finite(input.linkCount))),
+    selectedLink:{
+      id:clean(selected.id),reference,figureNumber:Math.max(0,Math.floor(finite(selected.figureNumber))),suffix:clean(selected.suffix).toUpperCase(),canonical:clean(selected.canonical)||`Figure ${reference}`,
+      captionText:clean(selected.captionText),captionSource:clean(selected.captionSource),captionConfidence:Number.isFinite(Number(selected.captionConfidence))?clamp(finite(selected.captionConfidence),0,100):null,
+      candidateId:clean(selected.candidateId),score:clamp(finite(selected.score),0,100),relation:clean(selected.relation),gap:Math.max(0,finite(selected.gap)),overlap:clamp(finite(selected.overlap),0,1),
+      captionCrop:crop,candidateReviewRequired:true
+    },
+    reviewRequired:true
+  };
+}
+
 export function buildPdfRenderHandoff(input={}){
   if(!(input.blob instanceof Blob))throw new Error('rendered-page-blob-missing');
   const pageNumber=normalizePdfPageNumber(input.pageNumber,input.pageCount||input.pageNumber||1);
   const createdAt=input.createdAt||new Date().toISOString();
   const id=clean(input.id)||`pdf-page-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
   const renderedWidth=Math.max(1,Math.floor(finite(input.renderedWidth)||1)),renderedHeight=Math.max(1,Math.floor(finite(input.renderedHeight)||1));
-  const assist=normalizePdfLayoutAssist(input.layoutAssist,renderedWidth,renderedHeight);
+  const assist=normalizePdfLayoutAssist(input.layoutAssist,renderedWidth,renderedHeight),captionAssist=normalizePdfCaptionAssist(input.captionAssist,renderedWidth,renderedHeight);
   return {
     id,
     schemaVersion:'1.0',
@@ -118,7 +147,8 @@ export function buildPdfRenderHandoff(input={}){
       questionId:clean(input.questionId),
       returnUrl:clean(input.returnUrl)
     },
-    assist
+    assist,
+    captionAssist
   };
 }
 
