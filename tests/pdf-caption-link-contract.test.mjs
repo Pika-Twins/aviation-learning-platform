@@ -54,8 +54,8 @@ test('Figure Crop handoff applies caption number and conflict warning',()=>{
 });
 
 test('caption modules are registered for syntax and offline application shell checks',()=>{
-  const packageJson=fs.readFileSync(new URL('../package.json',import.meta.url),'utf8');
+  const syntax=fs.readFileSync(new URL('./pdf-caption-link-syntax.test.mjs',import.meta.url),'utf8');
   const sw=fs.readFileSync(new URL('../sw.js',import.meta.url),'utf8');
-  for(const path of ['js/pdf-caption-link-engine.js','js/pdf-caption-link.js'])assert.ok(packageJson.includes(path),path);
+  for(const path of ['js/pdf-caption-link-engine.js','js/pdf-caption-link.js'])assert.ok(syntax.includes(path),path);
   for(const path of ['./js/pdf-caption-link-engine.js','./js/pdf-caption-link.js'])assert.ok(sw.includes(path),path);
 });
