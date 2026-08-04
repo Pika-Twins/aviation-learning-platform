@@ -31,9 +31,13 @@ The highest-scoring asset is shown as the primary recommendation. Up to three ca
 2. The Figure Evidence panel scans the bilingual question and explanation.
 3. Choose a recommended asset or use **추천 Figure 모두 연결**.
 4. Use **연결 해제** to remove an incorrect relationship.
-5. When no matching asset exists, open Figure Crop from the missing-reference row.
-6. Figure Crop receives the Figure number and question ID through the URL.
-7. Register the cropped draft in Figure Editor and return to the question.
+5. When no matching asset exists, choose **PDF 페이지 렌더링**.
+6. PDF Page Renderer receives the Figure number, question ID, source PDF page, and Content Studio return URL.
+7. Select the source PDF again, render the page, and send it to Figure Crop.
+8. Figure Crop loads the page automatically and retains the Figure and question context.
+9. Register the cropped draft in Figure Editor and return to the question.
+
+For an existing screenshot or exported page image, choose **이미지 직접 선택** to bypass PDF rendering and open Figure Crop directly.
 
 ## Review gate
 
