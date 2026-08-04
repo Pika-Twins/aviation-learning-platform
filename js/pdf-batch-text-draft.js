@@ -3,7 +3,6 @@ import {applyFigureTextDraft,assessFigureTextDraft,buildFigureTextDraft} from '.
 const SESSION_PREFIX='alp-pdf-batch-extract-v1:';
 const $=selector=>document.querySelector(selector);
 const clean=value=>String(value??'').replace(/\s+/g,' ').trim();
-const escapeHtml=value=>String(value??'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
 
 function latestSession(){
   const sessions=[];
@@ -47,7 +46,7 @@ function enhanceCard(card){
   if(card.dataset.textDraftEnhanced==='true')return;
   const queueId=card.dataset.queueId,item=itemFor(queueId);if(!item)return;
   card.dataset.textDraftEnhanced='true';
-  const toolbar=document.createElement('div');toolbar.className='batch-text-draft-toolbar';toolbar.innerHTML=`<button type="button" class="btn btn-secondary" data-text-draft-action="generate">제목·대체텍스트 초안 적용</button><span class="batch-text-draft-state" data-text-draft-state></span>`;
+  const toolbar=document.createElement('div');toolbar.className='batch-text-draft-toolbar';toolbar.innerHTML='<button type="button" class="btn btn-secondary" data-text-draft-action="generate">제목·대체텍스트 초안 적용</button><span class="batch-text-draft-state" data-text-draft-state></span>';
   const form=card.querySelector('.batch-form-grid');card.insertBefore(toolbar,form||null);
   toolbar.querySelector('[data-text-draft-action="generate"]').addEventListener('click',()=>{const currentItem=itemFor(queueId)||item;applyToCard(card,currentItem,'replace');dispatchEvent(new CustomEvent('alp:toast',{detail:{message:`${currentItem.assetId||'항목'} 텍스트 초안을 적용했습니다.`,tone:'success'}}));});
   card.querySelectorAll('[data-field="titleEn"],[data-field="titleKo"],[data-field="altEn"],[data-field="altKo"]').forEach(control=>control.addEventListener('input',()=>renderState(card,itemFor(queueId)||item)));
@@ -61,7 +60,8 @@ function applyAllSafe(){
 function init(){
   const list=$('#batchItemList');if(!list)return;
   const bulk=$('#generateAllTextDrafts');bulk?.addEventListener('click',applyAllSafe);
-  const observer=new MutationObserver(enhanceAll);observer.observe(list,{childList:true,subtree:true});enhanceAll();
+  const observer=new MutationObserver(enhanceAll);observer.observe(list,{childList:true,subtree:true});
+  enhanceAll();setTimeout(enhanceAll,100);setTimeout(enhanceAll,500);setTimeout(enhanceAll,1200);
 }
 
 document.addEventListener('DOMContentLoaded',init);
