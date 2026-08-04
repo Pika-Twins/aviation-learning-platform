@@ -12,8 +12,10 @@
 10. Download an ALP Import Contract JSON or send it directly to `import.html`.
 11. Review classifications and merge only approved staged questions into the browser-local bank.
 12. For questions requiring a Figure, open `pdf-page-render.html`, select the source PDF again, and render the relevant page.
-13. Send the rendered page directly to `figure-crop.html` through the IndexedDB handoff.
-14. Select the Figure region, download the cropped PNG and evidence JSON, then register the draft asset in Figure Editor.
+13. Run Layout Assist to review a proposed small-angle correction and up to six Figure candidates.
+14. Optionally apply the correction and select one candidate. Leave candidates unselected to transfer the full page.
+15. Send the page through the IndexedDB handoff to `figure-crop.html`.
+16. Compare the suggested region with the original source, adjust the crop manually, download the PNG and evidence JSON, and register the draft asset in Figure Editor.
 
 ## Supported text conventions
 
@@ -34,6 +36,16 @@
 - Every usable page must be marked reviewed, or explicitly excluded, before parser handoff.
 - OCR text retains `--- Page N ---` markers for source evidence.
 
+## Layout Assist rules
+
+- Analysis runs on a reduced page image with a maximum 1,000-pixel longest side.
+- Deskew proposals are limited to -3 through +3 degrees in 0.25-degree increments.
+- Candidate regions are ranked heuristically and limited to six.
+- A confidence score is comparative and is not a probability.
+- Applying deskew rotates the full rendered page and triggers another analysis pass.
+- A selected candidate becomes the initial Figure Crop selection only; the operator can and must adjust it.
+- Layout Assist does not determine a Figure number, associate captions, or approve an asset.
+
 ## Review and handoff rules
 
 - Question ID, English question, at least two complete choices, resolved answer, and PDF page are required before import handoff.
@@ -43,6 +55,7 @@
 - Import Preview remains a staging step; handoff does not automatically merge or publish questions.
 - PDF Page Renderer limits a canvas to 16 million pixels and stores one rendered page for up to 24 hours.
 - The rendered page record is deleted only after Figure Crop confirms successful image loading.
-- Figure Crop stores reproducible pixel and normalized crop coordinates but does not publish or approve assets automatically.
+- Figure Crop stores reproducible pixel and normalized crop coordinates.
+- Assisted crops retain deskew and candidate evidence under `source.extractionAssist` and require explicit automatic-assist verification.
 
-The question parser remains deterministic and does not infer answers, translate text, or approve content. OCR only supplies reviewed page text to that parser. Source verification and permitted-use review remain mandatory.
+The question parser remains deterministic and does not infer answers, translate text, or approve content. OCR and Layout Assist only supply reviewed text and suggested geometry. Source verification and permitted-use review remain mandatory.
