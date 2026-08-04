@@ -6,10 +6,11 @@ import {spawnSync} from 'node:child_process';
 const read=path=>fs.readFileSync(new URL(`../${path}`,import.meta.url),'utf8');
 
 test('renderer keeps a checksum-scoped queue while pages change',()=>{
-  const source=read('js/pdf-batch-queue.js'),html=read('pdf-page-render.html');
+  const source=read('js/pdf-batch-queue.js'),renderer=read('js/pdf-page-render.js'),html=read('pdf-page-render.html');
   for(const token of ['crossPageSessionId','readCrossPageBatchSession','saveCrossPageBatchSession','ensureCurrentPageSnapshot','pageKey','PDF_BATCH_PAGE_LIMIT'])assert.ok(source.includes(token),token);
   assert.ok(source.includes("addEventListener('alp:pdf-page-rendered'"));
   assert.ok(!source.includes('state={available:[],queue:[],source:'));
+  for(const token of ['pageCount:pdfDocument.numPages','pdfFileName:pdfFile?.name','pdfChecksum','renderedWidth:canvas.width','renderedHeight:canvas.height'])assert.ok(renderer.includes(token),token);
   for(const text of ['다중 페이지 추출 큐','페이지를 이동해도 큐가 유지','12개 페이지'])assert.ok(html.includes(text),text);
 });
 
