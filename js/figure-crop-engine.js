@@ -36,14 +36,29 @@ export function validateFigureCrop(input={}){
   return {valid:errors.length===0,errors,warnings,crop};
 }
 
+function normalizeLayoutAssist(value={}){
+  if(!value||typeof value!=='object')return null;
+  const selected=value.selectedCandidate||null,deskew=value.deskew||{};
+  if(!selected&&!Number(deskew.angle))return null;
+  return {
+    schemaVersion:clean(value.schemaVersion)||'1.0',
+    type:clean(value.type)||'alp-pdf-layout-assist',
+    deskew:{angle:Number(deskew.angle)||0,confidence:Number(deskew.confidence)||0,applied:Boolean(deskew.applied),method:clean(deskew.method)},
+    candidateCount:Math.max(0,Number(value.candidateCount)||0),
+    selectedCandidate:selected?{id:clean(selected.id),score:Number(selected.score)||0,crop:clone(selected.crop),normalized:clone(selected.normalized),method:clean(selected.method)}:null,
+    reviewRequired:true
+  };
+}
+
 export function buildFigureAssetFromCrop(input={}){
   const validation=validateFigureCrop(input);
   if(!validation.valid)throw new Error(validation.errors.join(', '));
   const intake=input.intake||{};const source=intake.source||{};
-  const questionIds=list(input.questionIds).map(clean).filter(Boolean),conceptIds=list(input.conceptIds).map(clean).filter(Boolean);
+  const questionIds=list(input.questionIds).map(clean).filter(Boolean),conceptIds=list(input.conceptIds).map(clean).filter(Boolean),layoutAssist=normalizeLayoutAssist(input.layoutAssist);
   const reviewReasons=[
     'Source crop verification required',
     'Copyright and permitted-use review required',
+    ...(layoutAssist?['Automatic layout assist verification required']:[]),
     ...validation.warnings
   ];
   return {
@@ -53,7 +68,8 @@ export function buildFigureAssetFromCrop(input={}){
       publisher:clean(source.publisher),edition:clean(source.edition),figure:Number(input.figureNumber)||undefined,
       pdfPage:Number(input.sourcePage),intakeId:clean(intake.intakeId),pdfChecksum:clean(source.checksum),
       pageImage:{fileName:clean(input.pageImageFileName),checksum:clean(input.pageImageChecksum),width:Number(input.imageWidth),height:Number(input.imageHeight)},
-      crop:validation.crop
+      crop:validation.crop,
+      extractionAssist:layoutAssist||undefined
     },
     usage:{questionIds,conceptIds},
     delivery:{path:clean(input.deliveryPath),zoom:true,fullscreen:true,alt:{en:clean(input.altEn),ko:clean(input.altKo)}},
