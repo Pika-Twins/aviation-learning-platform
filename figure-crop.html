@@ -19,7 +19,7 @@
     <section class="panel crop-canvas-panel"><div class="section-head"><div><p class="eyebrow dark">CROP CANVAS</p><h2>영역 선택</h2></div><div class="header-actions"><button id="resetSelection" class="btn btn-secondary" type="button">선택 초기화</button><span id="imageInfo" class="crop-state">이미지 대기</span></div></div><div class="canvas-stage"><canvas id="sourceCanvas" aria-label="Figure crop source image"></canvas><div id="canvasEmpty" class="empty-state">페이지 이미지를 선택하면 여기에 표시됩니다.</div></div><p class="muted">마우스 또는 손가락으로 Figure의 왼쪽 위에서 오른쪽 아래까지 드래그하세요. 반대 방향 드래그도 지원합니다.</p></section>
     <aside class="panel crop-preview-panel"><div class="section-head"><div><p class="eyebrow dark">CROP PREVIEW</p><h2>추출 미리보기</h2></div><span id="cropInfo" class="crop-state">영역 대기</span></div><div class="preview-stage"><canvas id="previewCanvas"></canvas><div id="previewEmpty" class="empty-state">영역을 선택하면 Crop 결과가 표시됩니다.</div></div><div class="crop-actions"><button id="downloadCrop" class="btn btn-primary" type="button" disabled>PNG 다운로드</button><button id="downloadEvidence" class="btn btn-secondary" type="button" disabled>Evidence JSON</button></div></aside>
   </section>
-  <section class="panel crop-metadata-panel"><div class="section-head"><div><p class="eyebrow dark">FIGURE METADATA</p><h2>Figure Library 등록 정보</h2></div><span id="assetState" class="crop-state">입력 대기</span></div><form id="cropForm" class="crop-form-grid" novalidate>
+  <section class="panel crop-metadata-panel"><div class="section-head"><div><p class="eyebrow dark">FIGURE METADATA</p><h2>Figure Library 등록 정보</h2></div><div class="crop-text-draft-actions"><button id="generateTextDraft" class="btn btn-secondary" type="button">제목·대체텍스트 초안 적용</button><span id="textDraftState" class="crop-state">초안 대기</span><span id="assetState" class="crop-state">입력 대기</span></div></div><form id="cropForm" class="crop-form-grid" novalidate>
     <label>Asset ID<div class="inline-field"><input id="assetId" required placeholder="figure-127-airspace" /><button id="suggestAssetId" class="btn btn-secondary" type="button">자동 생성</button></div></label>
     <label>유형<select id="assetType"><option value="figure">figure</option><option value="table">table</option><option value="chart">chart</option></select></label>
     <label>PDF 페이지<input id="sourcePage" type="number" min="1" required /></label>
@@ -29,6 +29,8 @@
     <label class="span-2">저장 경로<input id="deliveryPath" required placeholder="assets/figures/figure-127-airspace.png" /></label>
     <label class="span-2">영문 대체텍스트<textarea id="altEn" rows="2"></textarea></label>
     <label class="span-2">한국어 대체텍스트<textarea id="altKo" rows="2"></textarea></label>
+    <label class="span-2 text-draft-review"><input id="textDraftReviewed" type="checkbox" /> <span>제목·대체텍스트를 원문 Figure와 비교해 검수 완료</span></label>
+    <div id="textDraftEvidence" class="text-draft-evidence span-2" role="status">캡션·구조·차트 Evidence를 바탕으로 초안을 만들 수 있습니다.</div>
     <label class="span-2">관련 문제 ID<input id="questionIds" placeholder="FAA-ATP-SU6-001, FAA-ATP-SU6-002" /></label>
     <label class="span-2">관련 Concept ID<input id="conceptIds" placeholder="FAA-AIRSPACE-CLASSIFICATION" /></label>
     <div id="cropErrors" class="crop-errors span-2" role="status"></div>

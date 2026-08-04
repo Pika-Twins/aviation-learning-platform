@@ -17,11 +17,12 @@
   <section id="batchSummary" class="batch-summary"><article><span>PDF</span><strong>—</strong></article><article><span>페이지</span><strong>—</strong></article><article><span>추출 항목</span><strong>—</strong></article><article><span>Crop 픽셀</span><strong>—</strong></article></section>
   <section class="batch-layout">
     <aside class="panel batch-preview-panel"><div class="section-head"><div><p class="eyebrow dark">SOURCE PREVIEW</p><h2>페이지별 원본·선택 Crop</h2></div></div><div class="batch-canvas-stage"><canvas id="batchSourceCanvas" aria-label="Batch extraction source page"></canvas></div><p id="batchPreviewState" class="muted">항목 대기</p><div class="batch-action-stack"><button id="downloadBatchZip" class="btn btn-primary" type="button" disabled>PNG·Evidence ZIP 생성</button><button id="registerBatchAssets" class="btn btn-secondary" type="button" disabled>Figure Library 초안 등록</button><button id="downloadBatchManifest" class="btn btn-secondary" type="button" disabled>Manifest JSON 다운로드</button></div><div id="batchValidation" class="batch-validation" role="status"></div><p class="muted">최대 20개 항목·12개 페이지, 총 4천만 Crop 픽셀과 1억2천만 페이지 스냅샷 픽셀까지 처리합니다. 페이지 이미지는 필요할 때 하나씩 로딩하며 자동 탐지 결과는 게시 승인으로 간주되지 않습니다.</p></aside>
-    <section class="panel batch-editor-panel"><div class="section-head"><div><p class="eyebrow dark">CROSS-PAGE EXTRACTION QUEUE</p><h2>페이지·순서·메타데이터 검수</h2></div></div><div id="batchItemList" class="batch-item-list"><div class="empty-state">추출 항목을 불러오는 중입니다.</div></div></section>
+    <section class="panel batch-editor-panel"><div class="section-head"><div><p class="eyebrow dark">CROSS-PAGE EXTRACTION QUEUE</p><h2>페이지·순서·메타데이터 검수</h2></div><button id="generateAllTextDrafts" class="btn btn-secondary" type="button">빈 항목 텍스트 초안 채우기</button></div><p class="muted">캡션·표·패널·차트 Evidence에서 제목과 대체텍스트를 제안합니다. 기존 운영자 문구는 일괄 적용 시 덮어쓰지 않습니다.</p><div id="batchItemList" class="batch-item-list"><div class="empty-state">추출 항목을 불러오는 중입니다.</div></div></section>
   </section>
 </main>
 <div id="toast" class="toast" role="status"></div>
 <script type="module" src="js/platform-shell.js"></script>
 <script type="module" src="js/pdf-batch-extract.js"></script>
+<script type="module" src="js/pdf-batch-text-draft.js"></script>
 </body>
 </html>
