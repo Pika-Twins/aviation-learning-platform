@@ -21,9 +21,9 @@ function transact(mode,operation){return openDatabase().then(database=>new Promi
 
 export function crossPageSessionId(pdfChecksum=''){const value=clean(pdfChecksum).replace(/[^A-Za-z0-9]/g,'').slice(-24)||'unknown';return `pdf-cross-page-session-${value}`;}
 export function buildCrossPageSession(input={}){
-  const createdAt=input.createdAt||new Date().toISOString(),updatedAt=new Date().toISOString(),id=clean(input.id)||crossPageSessionId(input.pdfChecksum),pages=[];
+  const createdAt=input.createdAt||new Date().toISOString(),updatedAt=input.updatedAt||new Date().toISOString(),id=clean(input.id)||crossPageSessionId(input.pdfChecksum),pages=[];
   for(const page of Array.isArray(input.pages)?input.pages:[]){if(!(page?.blob instanceof Blob)||!clean(page.pageKey)||pages.some(item=>item.pageKey===page.pageKey))continue;pages.push({...page});if(pages.length>=PDF_BATCH_PAGE_LIMIT)break;}
-  return {id,type:PDF_CROSS_PAGE_SESSION_TYPE,schemaVersion:'1.0',createdAt,updatedAt,expiresAt:new Date(Date.now()+PDF_BATCH_HANDOFF_TTL_MS).toISOString(),pdfChecksum:clean(input.pdfChecksum),pdfFileName:clean(input.pdfFileName),pageCount:Math.max(1,Number(input.pageCount)||1),pages,queue:reindexBatchQueue(input.queue||[]),currentPageNumber:Math.max(1,Number(input.currentPageNumber)||1)};
+  return {id,type:PDF_CROSS_PAGE_SESSION_TYPE,schemaVersion:'1.0',createdAt,updatedAt,expiresAt:new Date(new Date(createdAt).getTime()+PDF_BATCH_HANDOFF_TTL_MS).toISOString(),pdfChecksum:clean(input.pdfChecksum),pdfFileName:clean(input.pdfFileName),pageCount:Math.max(1,Number(input.pageCount)||1),pages,queue:reindexBatchQueue(input.queue||[]),currentPageNumber:Math.max(1,Number(input.currentPageNumber)||1)};
 }
 export function isCrossPageSessionExpired(record={},now=Date.now()){const expiresAt=new Date(record.expiresAt||0).getTime();return !expiresAt||expiresAt<=Number(now);}
 export async function saveCrossPageBatchSession(input={}){const record=buildCrossPageSession(input);await purgeExpiredCrossPageBatchSessions();await transact('readwrite',store=>store.put(record));return record;}
