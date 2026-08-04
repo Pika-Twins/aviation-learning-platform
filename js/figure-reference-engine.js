@@ -78,10 +78,19 @@ export function buildFigureLinkState({question={},assets=[],selectedMedia=questi
   };
 }
 
-export function figureCropUrl(reference={},questionId=''){
+function figureContextParams(reference={},questionId='',pageNumber=''){
   const params=new URLSearchParams();
   if(reference.number)params.set('figure',`${reference.number}${reference.suffix||''}`);
   if(clean(questionId))params.set('question',clean(questionId));
+  if(Number(pageNumber)>0)params.set('page',String(Math.floor(Number(pageNumber))));
   params.set('return',`content-studio.html?question=${clean(questionId)}`);
-  return `figure-crop.html?${params.toString()}`;
+  return params;
+}
+
+export function figureCropUrl(reference={},questionId=''){
+  return `figure-crop.html?${figureContextParams(reference,questionId).toString()}`;
+}
+
+export function pdfPageRenderUrl(reference={},questionId='',pageNumber=''){
+  return `pdf-page-render.html?${figureContextParams(reference,questionId,pageNumber).toString()}`;
 }
