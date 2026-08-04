@@ -18,7 +18,22 @@ function setStatus(message,state=''){ $('renderStatus').textContent=message;$('c
 function escapeHtml(value){return String(value??'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));}
 async function digest(buffer){const hash=await crypto.subtle.digest('SHA-256',buffer.slice(0));return `sha256:${[...new Uint8Array(hash)].map(byte=>byte.toString(16).padStart(2,'0')).join('')}`;}
 function contextParams(){const params=new URLSearchParams(location.search);return {figure:params.get('figure')||'',questionId:params.get('question')||'',returnUrl:params.get('return')||''};}
-function layoutAssistFromCanvas(){try{return JSON.parse($('pdfPageCanvas')?.dataset.layoutAssist||'null');}catch{return null;}}
+function datasetJson(name){try{return JSON.parse($('pdfPageCanvas')?.dataset?.[name]||'null');}catch{return null;}}
+function layoutAssistFromCanvas(){return datasetJson('layoutAssist');}
+function captionAssistFromCanvas(){return datasetJson('captionAssist');}
+
+function mapTextItems(textContent={},viewport,pageNumber=1){
+  const transform=pdfEngine?.module?.Util?.transform,items=[];
+  if(typeof transform!=='function')return {schemaVersion:'1.0',pageNumber,items};
+  for(const [index,item] of (Array.isArray(textContent.items)?textContent.items:[]).slice(0,1800).entries()){
+    const text=String(item?.str||'').replace(/\s+/g,' ').trim();if(!text||!Array.isArray(item.transform))continue;
+    const matrix=transform(viewport.transform,item.transform),fontHeight=Math.max(1,Math.hypot(matrix[2],matrix[3])||Math.abs(Number(item.height)||0)*viewport.scale||10);
+    const width=Math.max(1,Math.abs(Number(item.width)||0)*viewport.scale),x=matrix[4],y=matrix[5]-fontHeight;
+    items.push({id:`text-${index+1}`,text,x:Number(x.toFixed(2)),y:Number(y.toFixed(2)),width:Number(width.toFixed(2)),height:Number(fontHeight.toFixed(2)),hasEOL:Boolean(item.hasEOL)});
+  }
+  return {schemaVersion:'1.0',type:'alp-pdf-text-layout',pageNumber,items};
+}
+
 function renderSummary(){
   const page=pdfDocument?normalizePdfPageNumber($('pageNumber').value,pdfDocument.numPages):0;
   const engineLabel=pdfEngine?`PDF.js ${pdfEngine.version} · ${pdfEngine.source}/${pdfEngine.variant}`:'준비 전';
@@ -67,16 +82,19 @@ async function renderCurrentPage(){
   lastPlan=calculatePdfRenderPlan({pageWidth:baseViewport.width,pageHeight:baseViewport.height,requestedScale:$('renderScale').value,rotation:effectiveRotation});
   const viewport=page.getViewport({scale:lastPlan.scale,rotation:lastPlan.rotation});
   const canvas=$('pdfPageCanvas'),context=canvas.getContext('2d',{alpha:false});
-  delete canvas.dataset.layoutAssist;canvas.width=Math.round(viewport.width);canvas.height=Math.round(viewport.height);
+  for(const key of ['layoutAssist','layoutCandidates','captionAssist','pdfTextLayout'])delete canvas.dataset[key];
+  canvas.width=Math.round(viewport.width);canvas.height=Math.round(viewport.height);
+  const textContentPromise=page.getTextContent({includeMarkedContent:false,disableNormalization:false}).catch(()=>({items:[]}));
   currentRenderTask=page.render({canvasContext:context,viewport,background:'rgb(255,255,255)'});
   try{await currentRenderTask.promise;}catch(error){if(error?.name==='RenderingCancelledException')return;throw error;}finally{currentRenderTask=null;}
+  const textContent=await textContentPromise;canvas.dataset.pdfTextLayout=JSON.stringify(mapTextItems(textContent,viewport,pageNumber));
   rendered=true;$('renderEmpty').classList.add('hidden');
   const warnings=[];
   if(lastPlan.limited)warnings.push(`요청 배율 ${lastPlan.requestedScale}×가 메모리 보호를 위해 ${lastPlan.scale}×로 제한되었습니다.`);
   if(pdfEngine?.source==='cdn')warnings.push('로컬 PDF.js 자산이 없어 CDN 대체 모드로 실행 중입니다. 완전한 오프라인 배포 전 vendor 동기화 스크립트를 실행하세요.');
   if(pdfEngine?.variant==='legacy')warnings.push('현재 브라우저 호환성을 위해 PDF.js legacy build를 사용합니다.');
   showWarnings(warnings);setStatus(`페이지 ${pageNumber} 준비 완료`,'ready');renderSummary();updateControls();
-  dispatchEvent(new CustomEvent('alp:pdf-page-rendered',{detail:{pageNumber,width:canvas.width,height:canvas.height,rotation:lastPlan.rotation,scale:lastPlan.scale}}));
+  dispatchEvent(new CustomEvent('alp:pdf-page-rendered',{detail:{pageNumber,width:canvas.width,height:canvas.height,rotation:lastPlan.rotation,scale:lastPlan.scale,textItemCount:textContent.items?.length||0}}));
 }
 function canvasBlob(){return new Promise((resolve,reject)=>$('pdfPageCanvas').toBlob(blob=>blob?resolve(blob):reject(new Error('PNG 생성에 실패했습니다.')),'image/png'));}
 async function downloadPage(){
@@ -84,11 +102,11 @@ async function downloadPage(){
 }
 async function sendToCrop(){
   if(!rendered)return;
-  const blob=await canvasBlob(),context=contextParams(),pageNumber=normalizePdfPageNumber($('pageNumber').value,pdfDocument.numPages),canvas=$('pdfPageCanvas'),layoutAssist=layoutAssistFromCanvas();
+  const blob=await canvasBlob(),context=contextParams(),pageNumber=normalizePdfPageNumber($('pageNumber').value,pdfDocument.numPages),canvas=$('pdfPageCanvas'),layoutAssist=layoutAssistFromCanvas(),captionAssist=captionAssistFromCanvas();
   const intakeState=buildPdfRenderIntakeState(readJson(INTAKE_KEY)||{},{pdfFileName:pdfFile?.name,pdfChecksum,pageNumber,pageCount:pdfDocument.numPages});
   localStorage.setItem(INTAKE_KEY,JSON.stringify(intakeState));
   setStatus('Figure Crop 전달 데이터를 저장하는 중입니다.','busy');
-  const handoff=await savePdfRenderHandoff({blob,fileName:pdfRenderFileName(pdfFile?.name,pageNumber),pdfFileName:pdfFile?.name,pdfChecksum,pageNumber,pageCount:pdfDocument.numPages,rotation:lastPlan?.rotation,scale:lastPlan?.scale,renderedWidth:canvas.width,renderedHeight:canvas.height,intakeId:intakeState.intake?.intakeId,figure:context.figure,questionId:context.questionId,returnUrl:context.returnUrl||`pdf-page-render.html?page=${pageNumber}`,layoutAssist});
+  const handoff=await savePdfRenderHandoff({blob,fileName:pdfRenderFileName(pdfFile?.name,pageNumber),pdfFileName:pdfFile?.name,pdfChecksum,pageNumber,pageCount:pdfDocument.numPages,rotation:lastPlan?.rotation,scale:lastPlan?.scale,renderedWidth:canvas.width,renderedHeight:canvas.height,intakeId:intakeState.intake?.intakeId,figure:context.figure,questionId:context.questionId,returnUrl:context.returnUrl||`pdf-page-render.html?page=${pageNumber}`,layoutAssist,captionAssist});
   const params=new URLSearchParams({handoff:handoff.id,page:String(pageNumber)});if(context.figure)params.set('figure',context.figure);if(context.questionId)params.set('question',context.questionId);params.set('return',context.returnUrl||`pdf-page-render.html?page=${pageNumber}`);
   location.href=`figure-crop.html?${params.toString()}`;
 }
