@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+test('PDF Page Renderer exposes file, navigation, render, and crop handoff controls',()=>{
+  const html=fs.readFileSync(new URL('../pdf-page-render.html',import.meta.url),'utf8');
+  for(const token of ['id="pdfRenderFile"','id="pageNumber"','id="renderScale"','id="renderRotation"','id="pdfPageCanvas"','id="sendToFigureCrop"','js/pdf-page-render.js','css/pdf-page-render.css'])assert.ok(html.includes(token),token);
+});
+
+test('PDF.js loader is local-first with one pinned CDN fallback',()=>{
+  const source=fs.readFileSync(new URL('../js/pdfjs-loader.js',import.meta.url),'utf8');
+  assert.ok(source.includes("PDFJS_LOCAL_MODULE='./vendor/pdfjs/pdf.mjs'"));
+  assert.ok(source.includes('pdfjs-dist@${PDFJS_VERSION}/build/pdf.min.mjs'));
+  assert.ok(source.indexOf('importLocal()')<source.indexOf('importCdn(localError)'));
+  assert.equal((source.match(/cdn\.jsdelivr\.net/g)||[]).length,2);
+});
+
+test('Figure Crop consumes rendered page handoff after its existing modules',()=>{
+  const html=fs.readFileSync(new URL('../figure-crop.html',import.meta.url),'utf8');
+  const crop=html.indexOf('js/figure-crop.js');
+  const deepLink=html.indexOf('js/figure-crop-deeplink.js');
+  const handoff=html.indexOf('js/figure-crop-render-handoff.js');
+  assert.ok(crop>=0&&deepLink>crop&&handoff>deepLink);
+  assert.ok(html.includes('pdf-page-render.html'));
+});
+
+test('PDF.js vendor sync pins version and license',()=>{
+  const source=fs.readFileSync(new URL('../scripts/sync-pdfjs-assets.mjs',import.meta.url),'utf8');
+  assert.ok(source.includes("const VERSION='6.1.200'"));
+  assert.ok(source.includes("target:'LICENSE'"));
+  assert.ok(source.includes("license:'Apache-2.0'"));
+});
