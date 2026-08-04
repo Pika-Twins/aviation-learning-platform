@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/figure-crop.css" />
+  <title>ALP Figure Crop</title>
+</head>
+<body>
+<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Figure Crop <span>MVP</span></h1><p id="cropStatus">PDF 페이지 이미지를 선택하세요.</p></div><nav class="header-actions"><a class="btn btn-secondary" href="pdf-import.html">PDF Import</a><a class="btn btn-secondary" href="figure-library.html">Figure Library</a><a class="btn btn-secondary" href="figure-editor.html">Figure Editor</a></nav></header>
+<main class="figure-crop-shell">
+  <section class="panel crop-intro"><div><p class="eyebrow dark">SOURCE PAGE IMAGE</p><h2>PDF 페이지 이미지에서 Figure 영역을 선택합니다</h2><p class="muted">현재 MVP는 PDF 뷰어에서 저장하거나 캡처한 페이지 이미지(PNG·JPEG·WebP)를 사용합니다. 원본 PDF와 페이지 정보는 Intake Manifest에 연결됩니다.</p></div><label class="btn btn-primary" for="pageImageInput">페이지 이미지 선택</label><input id="pageImageInput" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" /></section>
+  <section id="sourceSummary" class="crop-summary"><article><span>Intake</span><strong>확인 중</strong></article></section>
+  <section class="crop-layout">
+    <section class="panel crop-canvas-panel"><div class="section-head"><div><p class="eyebrow dark">CROP CANVAS</p><h2>영역 선택</h2></div><div class="header-actions"><button id="resetSelection" class="btn btn-secondary" type="button">선택 초기화</button><span id="imageInfo" class="crop-state">이미지 대기</span></div></div><div class="canvas-stage"><canvas id="sourceCanvas" aria-label="Figure crop source image"></canvas><div id="canvasEmpty" class="empty-state">페이지 이미지를 선택하면 여기에 표시됩니다.</div></div><p class="muted">마우스 또는 손가락으로 Figure의 왼쪽 위에서 오른쪽 아래까지 드래그하세요. 반대 방향 드래그도 지원합니다.</p></section>
+    <aside class="panel crop-preview-panel"><div class="section-head"><div><p class="eyebrow dark">CROP PREVIEW</p><h2>추출 미리보기</h2></div><span id="cropInfo" class="crop-state">영역 대기</span></div><div class="preview-stage"><canvas id="previewCanvas"></canvas><div id="previewEmpty" class="empty-state">영역을 선택하면 Crop 결과가 표시됩니다.</div></div><div class="crop-actions"><button id="downloadCrop" class="btn btn-primary" type="button" disabled>PNG 다운로드</button><button id="downloadEvidence" class="btn btn-secondary" type="button" disabled>Evidence JSON</button></div></aside>
+  </section>
+  <section class="panel crop-metadata-panel"><div class="section-head"><div><p class="eyebrow dark">FIGURE METADATA</p><h2>Figure Library 등록 정보</h2></div><span id="assetState" class="crop-state">입력 대기</span></div><form id="cropForm" class="crop-form-grid" novalidate>
+    <label>Asset ID<div class="inline-field"><input id="assetId" required placeholder="figure-127-airspace" /><button id="suggestAssetId" class="btn btn-secondary" type="button">자동 생성</button></div></label>
+    <label>유형<select id="assetType"><option value="figure">figure</option><option value="table">table</option><option value="chart">chart</option></select></label>
+    <label>PDF 페이지<input id="sourcePage" type="number" min="1" required /></label>
+    <label>Figure 번호<input id="figureNumber" type="number" min="0" /></label>
+    <label>영문 제목<input id="titleEn" required /></label>
+    <label>한국어 제목<input id="titleKo" required /></label>
+    <label class="span-2">저장 경로<input id="deliveryPath" required placeholder="assets/figures/figure-127-airspace.png" /></label>
+    <label class="span-2">영문 대체텍스트<textarea id="altEn" rows="2"></textarea></label>
+    <label class="span-2">한국어 대체텍스트<textarea id="altKo" rows="2"></textarea></label>
+    <label class="span-2">관련 문제 ID<input id="questionIds" placeholder="FAA-ATP-SU6-001, FAA-ATP-SU6-002" /></label>
+    <label class="span-2">관련 Concept ID<input id="conceptIds" placeholder="FAA-AIRSPACE-CLASSIFICATION" /></label>
+    <div id="cropErrors" class="crop-errors span-2" role="status"></div>
+    <div class="crop-actions span-2"><button id="saveAsset" class="btn btn-primary" type="submit">Figure Editor에 등록</button><a id="openFigureEditor" class="btn btn-secondary hidden" href="figure-editor.html">등록 자산 열기</a></div>
+  </form></section>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="js/platform-shell.js"></script>
+<script type="module" src="js/figure-crop.js"></script>
+</body>
+</html>
