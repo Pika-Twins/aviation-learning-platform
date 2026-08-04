@@ -6,6 +6,8 @@ const INTAKE_KEY='alp-pdf-intake-v1';
 const $=id=>document.getElementById(id);
 function readJson(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
 function toast(message,tone='info'){dispatchEvent(new CustomEvent('alp:toast',{detail:{message,tone}}));const element=$('toast');if(!element)return;element.textContent=message;element.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>element.classList.remove('show'),2600);}
+function parserReady(){const summary=summarizeOcrWorkspace(readJson(OCR_WORKSPACE_KEY)||{});return summary.total>0&&!summary.error&&!summary.pending&&!summary.running&&!summary.reviewRemaining&&summary.usable>0;}
+function syncGate(){const button=$('sendOcrToParser');if(button)button.disabled=!parserReady();}
 
 function createParsedReview(){
   const workspace=readJson(OCR_WORKSPACE_KEY),summary=summarizeOcrWorkspace(workspace||{});
@@ -27,13 +29,16 @@ function createParsedReview(){
 }
 
 function bind(){
-  const previous=readJson(INTAKE_KEY);
-  if(previous?.intake?.target?.bankId&&$('ocrBankId'))$('ocrBankId').value=previous.intake.target.bankId;
+  const previous=readJson(INTAKE_KEY),bank=$('ocrBankId');
+  if(bank){bank.disabled=false;if(previous?.intake?.target?.bankId)bank.value=previous.intake.target.bankId;}
   $('sendOcrToParser')?.addEventListener('click',event=>{
     event.preventDefault();event.stopImmediatePropagation();
     try{const count=createParsedReview();toast(`${count}개 문항 후보를 생성했습니다.`,'success');location.href='pdf-review.html?from=ocr';}
-    catch(error){toast(error.message||'문항 후보 생성에 실패했습니다.','warning');}
+    catch(error){toast(error.message||'문항 후보 생성에 실패했습니다.','warning');syncGate();}
   },true);
+  const root=$('ocrSummary');if(root)new MutationObserver(syncGate).observe(root,{childList:true,subtree:true});
+  addEventListener('storage',event=>{if(event.key===OCR_WORKSPACE_KEY)syncGate();});
+  syncGate();
 }
 
 document.addEventListener('DOMContentLoaded',bind);
