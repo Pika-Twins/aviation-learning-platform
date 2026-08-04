@@ -41,6 +41,13 @@ function applyMetadata(record){
   $('cropForm').dispatchEvent(new Event('input',{bubbles:true}));
 }
 
+function applyLayoutAssist(record){
+  const assist=record.assist,selected=assist?.selectedCandidate;
+  if(!selected?.crop)return false;
+  dispatchEvent(new CustomEvent('alp:figure-crop-apply-selection',{detail:{crop:selected.crop,assist}}));
+  return true;
+}
+
 async function consumeRenderedPage(){
   const handoffId=new URLSearchParams(location.search).get('handoff');
   if(!handoffId)return;
@@ -54,8 +61,10 @@ async function consumeRenderedPage(){
   if(!assignInputFile(input,file))throw new Error('브라우저가 렌더링 페이지 파일 전달을 지원하지 않습니다. PNG를 다운로드해 직접 선택하세요.');
   input.dispatchEvent(new Event('change',{bubbles:true}));
   if(!await waitForImageLoaded())throw new Error('렌더링 페이지를 Figure Crop에 불러오지 못했습니다. 다시 시도하세요.');
+  const suggested=applyLayoutAssist(record);
   await deletePdfRenderHandoff(handoffId);
-  $('cropStatus').textContent=`PDF ${record.source.pageNumber}페이지를 불러왔습니다. Figure 영역을 선택하세요.`;
+  const deskew=record.assist?.deskew?.applied?` · 기울기 ${record.assist.deskew.angle>0?'+':''}${Number(record.assist.deskew.angle).toFixed(2)}° 보정`:'';
+  $('cropStatus').textContent=suggested?`PDF ${record.source.pageNumber}페이지와 자동 Figure 후보를 불러왔습니다${deskew}. 최종 영역을 검수하세요.`:`PDF ${record.source.pageNumber}페이지를 불러왔습니다${deskew}. Figure 영역을 선택하세요.`;
 }
 
 if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',()=>consumeRenderedPage().catch(error=>{

@@ -1,6 +1,7 @@
 const clean=value=>String(value??'').trim();
 const finite=value=>Number.isFinite(Number(value))?Number(value):0;
 const clone=value=>JSON.parse(JSON.stringify(value??{}));
+const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
 
 export const PDFJS_VERSION='6.1.200';
 export const DEFAULT_RENDER_SCALE=2;
@@ -60,11 +61,37 @@ export function buildPdfRenderIntakeState(state={},input={}){
   return next;
 }
 
+function normalizeAssistCrop(value={},width=1,height=1){
+  const imageWidth=Math.max(1,Math.floor(finite(width)||1)),imageHeight=Math.max(1,Math.floor(finite(height)||1));
+  const x=clamp(Math.round(finite(value.x)),0,imageWidth-1),y=clamp(Math.round(finite(value.y)),0,imageHeight-1);
+  const right=clamp(Math.round(finite(value.x)+finite(value.width)),x+1,imageWidth),bottom=clamp(Math.round(finite(value.y)+finite(value.height)),y+1,imageHeight);
+  return {x,y,width:right-x,height:bottom-y};
+}
+
+export function normalizePdfLayoutAssist(input={},renderedWidth=1,renderedHeight=1){
+  if(!input||typeof input!=='object')return null;
+  const candidate=input.selectedCandidate||input.suggestedCrop||null;
+  const crop=candidate?.crop?normalizeAssistCrop(candidate.crop,renderedWidth,renderedHeight):candidate?.width?normalizeAssistCrop(candidate,renderedWidth,renderedHeight):null;
+  const normalized=crop?{x:Number((crop.x/renderedWidth).toFixed(6)),y:Number((crop.y/renderedHeight).toFixed(6)),width:Number((crop.width/renderedWidth).toFixed(6)),height:Number((crop.height/renderedHeight).toFixed(6))}:null;
+  const deskewAngle=clamp(finite(input.deskew?.angle??input.deskewAngle),-5,5);
+  if(!crop&&!deskewAngle&&!input.candidateCount)return null;
+  return {
+    schemaVersion:'1.0',
+    type:'alp-pdf-layout-assist',
+    deskew:{angle:deskewAngle,confidence:clamp(finite(input.deskew?.confidence),0,100),applied:Boolean(input.deskew?.applied),method:clean(input.deskew?.method)||'projection-profile-v1'},
+    candidateCount:Math.max(0,Math.floor(finite(input.candidateCount))),
+    selectedCandidate:crop?{id:clean(candidate?.id),score:clamp(finite(candidate?.score),0,100),crop,normalized,method:clean(candidate?.method)||'dark-region-components-v1'}:null,
+    reviewRequired:true
+  };
+}
+
 export function buildPdfRenderHandoff(input={}){
   if(!(input.blob instanceof Blob))throw new Error('rendered-page-blob-missing');
   const pageNumber=normalizePdfPageNumber(input.pageNumber,input.pageCount||input.pageNumber||1);
   const createdAt=input.createdAt||new Date().toISOString();
   const id=clean(input.id)||`pdf-page-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+  const renderedWidth=Math.max(1,Math.floor(finite(input.renderedWidth)||1)),renderedHeight=Math.max(1,Math.floor(finite(input.renderedHeight)||1));
+  const assist=normalizePdfLayoutAssist(input.layoutAssist,renderedWidth,renderedHeight);
   return {
     id,
     schemaVersion:'1.0',
@@ -80,16 +107,18 @@ export function buildPdfRenderHandoff(input={}){
       pageNumber,
       pageCount:Math.max(pageNumber,Math.floor(finite(input.pageCount)||pageNumber)),
       rotation:normalizePdfRotation(input.rotation),
+      deskewAngle:assist?.deskew?.applied?assist.deskew.angle:0,
       scale:finite(input.scale)||DEFAULT_RENDER_SCALE,
-      renderedWidth:Math.max(1,Math.floor(finite(input.renderedWidth)||1)),
-      renderedHeight:Math.max(1,Math.floor(finite(input.renderedHeight)||1)),
+      renderedWidth,
+      renderedHeight,
       intakeId:clean(input.intakeId)
     },
     context:{
       figure:clean(input.figure),
       questionId:clean(input.questionId),
       returnUrl:clean(input.returnUrl)
-    }
+    },
+    assist
   };
 }
 
