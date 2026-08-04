@@ -22,9 +22,9 @@ The feature proposes geometry and structure metadata. It does not approve, publi
    - a complete panel group
    - one panel inside a group
 6. When panel labels are missing from the PDF text layer, optionally run **패널 라벨 OCR**.
-7. Send the selected target to Figure Crop.
-8. Compare the proposed boundary with the original PDF and adjust it manually.
-9. Complete Figure metadata and retain the generated Evidence JSON.
+7. For Figure assets, send the selected target to Figure Crop and manually verify the boundary.
+8. For a selected ruled table, use **표 데이터 추출** to open `pdf-table-data.html` and review the cell grid before JSON or CSV export.
+9. Retain the generated Evidence JSON for either workflow.
 
 Selecting a structure target clears the existing Figure-candidate and caption-link selections. Selecting a Figure candidate or caption later clears the structure target. This prevents mismatched geometry from being transferred.
 
@@ -56,7 +56,7 @@ The detector may miss or misclassify:
 - tables split across pages
 - photographs containing repeated straight lines
 
-The row and column values are review hints, not authoritative table structure.
+The row and column values are review hints, not authoritative table structure. The Table Data workspace reanalyzes only the selected table region and can fall back to an operator-selected uniform grid.
 
 ## Multi-panel Figure detection
 
@@ -114,13 +114,15 @@ The rendered-page handoff stores selected structure evidence under:
 structureAssist
 ```
 
-The Figure asset stores it under:
+A Figure asset stores it under:
 
 ```text
 source.extractionAssist.structureAssist
 ```
 
-Evidence includes:
+The Table Data workflow stores the selected table candidate, full-resolution table crop, grid boundaries, cell source and confidence, and review completion in its JSON Evidence output.
+
+Structure evidence includes:
 
 - structure source mode
 - table, panel-group, and panel counts
@@ -144,19 +146,20 @@ Automatic table or panel structure verification required
 - Analysis runs entirely in the browser.
 - PDF text and pixels are not uploaded.
 - Structure analysis uses a page image whose longest side is at most 1,000 pixels.
+- Table Data boundary analysis uses a selected-table image whose longest side is at most 1,600 pixels.
 - Panel OCR is optional and limited to eight panels.
-- OCR uses one worker sequentially to reduce iPad memory pressure.
-- The final full-resolution crop remains under manual control in Figure Crop.
+- Cell OCR is optional, limited to 200 cells per run, and uses one worker sequentially.
+- The final full-resolution Figure crop remains under manual control in Figure Crop.
 
 ## Non-goals
 
-This increment does not provide:
+The current structure and table workflows do not provide:
 
-- semantic table extraction into rows and cells
-- spreadsheet export
-- merged-cell reconstruction
+- borderless-table recognition
+- merged-cell or row-span reconstruction
+- semantic column typing
+- formula reconstruction
 - chart data extraction
 - panel caption translation
 - automatic alt-text generation
-- automatic batch export of every panel
 - automatic approval or publication

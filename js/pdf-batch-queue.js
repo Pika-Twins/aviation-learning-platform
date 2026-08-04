@@ -1,3 +1,4 @@
+import './pdf-table-data-transfer.js';
 import {PDF_BATCH_ITEM_LIMIT,addBatchCandidate,buildAvailableBatchCandidates,moveBatchItem,removeBatchItem,validateBatchQueue} from './pdf-batch-extract-engine.js';
 import {savePdfBatchHandoff} from './pdf-batch-extract-handoff.js';
 
