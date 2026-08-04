@@ -1,4 +1,4 @@
-const CACHE_NAME='alp-v0.42.0-rc.2-figure-link';
+const CACHE_NAME='alp-v0.42.0-rc.2';
 
 const APP_SHELL = [
   './','./platform.html','./index.html','./exam.html','./dashboard.html','./adaptive.html','./admin.html','./bank.html','./import.html','./pdf-import.html','./pdf-review.html','./review.html','./publish.html','./snapshot.html','./publication-history.html','./golden-dashboard.html','./content-studio.html','./figure-library.html','./qa-dashboard.html','./developer.html','./settings.html','./media.html','./figure-editor.html','./figure-crop.html','./validation.html','./glossary.html','./airspace-preview.html','./rc-status.html','./rc1-preview.html',
