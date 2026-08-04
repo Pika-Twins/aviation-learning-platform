@@ -18,7 +18,7 @@ test('rotation is normalized to right angles',()=>{
 });
 
 test('render plan respects rotation and pixel cap',()=>{
-  const plan=calculatePdfRenderPlan({pageWidth:1000,pageHeight:2000,requestedScale:4,maxPixels:4000000,rotation:90});
+  const plan=calculatePdfRenderPlan({pageWidth:1000,pageHeight:2000,requestedScale:4,maxPixels:2000000,rotation:90});
   assert.equal(plan.rotation,90);
   assert.equal(plan.outputWidth,2000);
   assert.equal(plan.outputHeight,1000);
