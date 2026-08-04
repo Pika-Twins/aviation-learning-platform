@@ -29,9 +29,10 @@ async function waitForImageLoaded(){
 }
 
 function applyMetadata(record){
-  const source=record.source||{},context=record.context||{};
+  const source=record.source||{},context=record.context||{},caption=record.captionAssist?.selectedLink||null;
   if(source.pageNumber)$('sourcePage').value=source.pageNumber;
-  if(context.figure&&!$('figureNumber').value)$('figureNumber').value=Number.parseInt(context.figure,10)||'';
+  const contextFigure=Number.parseInt(context.figure,10)||0,captionFigure=Number(caption?.figureNumber)||0,currentFigure=Number($('figureNumber').value)||0;
+  if(!currentFigure&&(contextFigure||captionFigure))$('figureNumber').value=contextFigure||captionFigure;
   if(context.questionId){
     const ids=String($('questionIds').value||'').split(',').map(item=>item.trim()).filter(Boolean);
     if(!ids.includes(context.questionId))ids.push(context.questionId);
@@ -39,12 +40,13 @@ function applyMetadata(record){
   }
   if(context.returnUrl){const link=$('returnToQuestion');link.href=context.returnUrl;link.classList.remove('hidden');link.textContent='이전 작업으로';}
   $('cropForm').dispatchEvent(new Event('input',{bubbles:true}));
+  return {caption,conflict:Boolean(contextFigure&&captionFigure&&contextFigure!==captionFigure)};
 }
 
 function applyLayoutAssist(record){
-  const assist=record.assist,selected=assist?.selectedCandidate;
+  const assist=record.assist,selected=assist?.selectedCandidate,captionLink=record.captionAssist||null;
   if(!selected?.crop)return false;
-  dispatchEvent(new CustomEvent('alp:figure-crop-apply-selection',{detail:{crop:selected.crop,assist}}));
+  dispatchEvent(new CustomEvent('alp:figure-crop-apply-selection',{detail:{crop:selected.crop,assist:{...assist,captionLink:captionLink||undefined}}}));
   return true;
 }
 
@@ -55,7 +57,7 @@ async function consumeRenderedPage(){
   if(!ready)throw new Error('Figure Crop 초기화를 확인하지 못했습니다.');
   const record=await readPdfRenderHandoff(handoffId);
   if(!record)throw new Error('렌더링 페이지 전달 데이터가 없거나 만료되었습니다. PDF Page Renderer에서 다시 전달하세요.');
-  applyMetadata(record);
+  const metadata=applyMetadata(record);
   const file=new File([record.blob],record.fileName,{type:record.mimeType||'image/png',lastModified:Date.now()});
   const input=$('pageImageInput');
   if(!assignInputFile(input,file))throw new Error('브라우저가 렌더링 페이지 파일 전달을 지원하지 않습니다. PNG를 다운로드해 직접 선택하세요.');
@@ -64,7 +66,9 @@ async function consumeRenderedPage(){
   const suggested=applyLayoutAssist(record);
   await deletePdfRenderHandoff(handoffId);
   const deskew=record.assist?.deskew?.applied?` · 기울기 ${record.assist.deskew.angle>0?'+':''}${Number(record.assist.deskew.angle).toFixed(2)}° 보정`:'';
-  $('cropStatus').textContent=suggested?`PDF ${record.source.pageNumber}페이지와 자동 Figure 후보를 불러왔습니다${deskew}. 최종 영역을 검수하세요.`:`PDF ${record.source.pageNumber}페이지를 불러왔습니다${deskew}. Figure 영역을 선택하세요.`;
+  const caption=metadata.caption?` · ${metadata.caption.canonical} 캡션 연계`:'';
+  const conflict=metadata.conflict?' · 문제 참조 번호와 캡션 번호가 다르므로 반드시 확인하세요.':'';
+  $('cropStatus').textContent=suggested?`PDF ${record.source.pageNumber}페이지와 자동 Figure 후보를 불러왔습니다${deskew}${caption}. 최종 영역과 번호를 검수하세요${conflict}`:`PDF ${record.source.pageNumber}페이지를 불러왔습니다${deskew}${caption}. Figure 영역을 선택하세요${conflict}`;
 }
 
 if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',()=>consumeRenderedPage().catch(error=>{
