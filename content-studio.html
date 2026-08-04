@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/content-studio.css">
   <link rel="stylesheet" href="css/content-studio-worklist.css">
+  <link rel="stylesheet" href="css/content-studio-figure-assist.css">
 </head>
 <body>
 <header class="studio-header"><div><p class="eyebrow">Aviation Learning Platform</p><h1>Content Studio</h1><p id="studioStatus">Golden Dataset 문제를 불러오는 중입니다.</p></div><nav aria-label="Content Studio 메뉴"><span id="activeOperator" class="operator-chip">운영자 확인 중</span><a href="settings.html#operatorProfile">운영자 설정</a><a href="golden-dashboard.html">Golden Dashboard</a><a href="review.html">Review</a><a href="publish.html">Publish</a></nav></header>
@@ -51,6 +52,12 @@
     </section>
     <section class="panel source-grid" aria-label="출처 정보"><label>Publisher<input data-path="source.publisher"></label><label>Edition<input data-path="source.edition"></label><label>PDF Page<input type="number" data-path="source.pdfPage"></label><label>Printed Page<input type="number" data-path="source.printedPage"></label><label>원문 번호<input id="sourceOriginalNumber" data-path="source.originalNumber"></label><label class="wide">Reference<input data-path="source.reference"></label></section>
     <section class="panel picker-grid" aria-label="개념과 용어"><label>Concept<select id="conceptPicker" data-path="pedagogy.conceptId"></select></label><label>Terminology 검색<input id="termSearch" placeholder="예: VFR"></label><div id="termOptions" class="term-options"></div><div id="selectedTerms" class="selected-terms"></div></section>
+    <section id="figureAssist" class="panel figure-assist-panel" data-ready="true" aria-labelledby="figureAssistHeading">
+      <div class="panel-heading"><div><p class="eyebrow">Figure Evidence</p><h2 id="figureAssistHeading">Figure 자동 연결</h2></div><strong id="figureAssistState">분석 중</strong></div>
+      <div id="figureReferenceBadges" class="figure-reference-badges" aria-label="감지된 Figure 참조"></div>
+      <div id="figureAssistRows" class="figure-assist-rows"></div>
+      <div class="figure-assist-toolbar"><p id="figureAssistMessage" class="figure-assist-message" role="status" aria-live="polite"></p><button id="connectRecommendedFigures" type="button" class="secondary hidden">추천 Figure 모두 연결</button></div>
+    </section>
     <section class="panel media-panel"><div class="panel-heading"><div><p class="eyebrow">Media</p><h2>Figure·Media 선택</h2></div><input id="mediaSearch" type="search" aria-label="Media ID 또는 제목 검색" placeholder="ID 또는 제목 검색"></div><div id="mediaOptions" class="media-options"></div><div id="selectedMedia" class="selected-media"></div></section>
     <section class="panel collaboration-panel"><div class="panel-heading"><div><p class="eyebrow">Collaboration</p><h2>검수 토론·Release Gate</h2></div><strong id="releaseGateState">계산 중</strong></div><div id="releaseGateMetrics" class="release-gate-metrics"></div><label>댓글 작성<textarea id="commentBody" rows="3" placeholder="Reference, 번역, Concept 관련 검수 의견"></textarea></label><button id="addComment" type="button">댓글 추가</button><div id="commentList" class="comment-list"></div></section>
     <section class="panel diff-panel"><div class="panel-heading"><div><p class="eyebrow">Changes</p><h2>원본 대비 변경사항</h2></div><strong id="diffSummary">변경 없음</strong></div><div id="diffList" class="diff-list"></div></section>
@@ -59,8 +66,10 @@
 <script type="module" src="js/accessibility-shell.js"></script>
 <script type="module" src="js/operations-accessibility.js"></script>
 <script type="module" src="js/operator-profile-bootstrap.js"></script>
+<script type="module" src="js/content-studio-media-registry.js"></script>
 <script type="module" src="js/content-studio.js"></script>
 <script type="module" src="js/content-studio-evidence-gate.js"></script>
+<script type="module" src="js/content-studio-figure-assist.js"></script>
 <script type="module" src="js/content-studio-worklist-filter.js"></script>
 </body>
 </html>
