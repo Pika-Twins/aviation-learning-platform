@@ -4,9 +4,9 @@ import fs from 'node:fs';
 
 test('Figure Crop keeps the IndexedDB handoff until image loading succeeds',()=>{
   const source=fs.readFileSync(new URL('../js/figure-crop-render-handoff.js',import.meta.url),'utf8');
-  const readIndex=source.indexOf('readPdfRenderHandoff(handoffId)');
-  const loadIndex=source.indexOf('waitForImageLoaded()');
-  const deleteIndex=source.indexOf('deletePdfRenderHandoff(handoffId)');
+  const readIndex=source.indexOf('await readPdfRenderHandoff(handoffId)');
+  const loadIndex=source.indexOf('await waitForImageLoaded()');
+  const deleteIndex=source.indexOf('await deletePdfRenderHandoff(handoffId)');
   assert.ok(readIndex>=0&&loadIndex>readIndex&&deleteIndex>loadIndex);
   assert.ok(source.includes('렌더링 페이지 전달 데이터가 없거나 만료되었습니다.'));
 });
