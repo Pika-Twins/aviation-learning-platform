@@ -2,29 +2,32 @@ import {PDFJS_VERSION} from './pdf-page-render-engine.js';
 
 export const PDFJS_LOCAL_MODULE='../vendor/pdfjs/pdf.mjs';
 export const PDFJS_LOCAL_WORKER='../vendor/pdfjs/pdf.worker.mjs';
+export const PDFJS_LOCAL_LEGACY_MODULE='../vendor/pdfjs/legacy/pdf.mjs';
+export const PDFJS_LOCAL_LEGACY_WORKER='../vendor/pdfjs/legacy/pdf.worker.mjs';
 export const PDFJS_CDN_MODULE=`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/build/pdf.min.mjs`;
 export const PDFJS_CDN_WORKER=`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/build/pdf.worker.min.mjs`;
+export const PDFJS_CDN_LEGACY_MODULE=`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/legacy/build/pdf.min.mjs`;
+export const PDFJS_CDN_LEGACY_WORKER=`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/legacy/build/pdf.worker.min.mjs`;
 
-async function importLocal(){
-  const module=await import(PDFJS_LOCAL_MODULE);
-  module.GlobalWorkerOptions.workerSrc=new URL(PDFJS_LOCAL_WORKER,import.meta.url).href;
-  return {module,source:'local',version:module.version||PDFJS_VERSION};
+async function importLocal(modulePath,workerPath,source){
+  const module=await import(modulePath);
+  module.GlobalWorkerOptions.workerSrc=new URL(workerPath,import.meta.url).href;
+  return {module,source,version:module.version||PDFJS_VERSION};
 }
 
-async function importCdn(localError){
-  const module=await import(PDFJS_CDN_MODULE);
-  module.GlobalWorkerOptions.workerSrc=PDFJS_CDN_WORKER;
-  return {module,source:'cdn',version:module.version||PDFJS_VERSION,localError};
+async function importCdn(modulePath,workerPath,source,previousErrors=[]){
+  const module=await import(modulePath);
+  module.GlobalWorkerOptions.workerSrc=workerPath;
+  return {module,source,version:module.version||PDFJS_VERSION,previousErrors};
 }
 
 export async function loadPdfJs(){
-  try{return await importLocal();}
-  catch(localError){
-    try{return await importCdn(localError);}
-    catch(cdnError){
-      const error=new Error('PDF.js를 불러오지 못했습니다. 로컬 vendor 자산을 동기화하거나 네트워크 연결을 확인하세요.');
-      error.cause={localError,cdnError};
-      throw error;
-    }
-  }
+  const errors=[];
+  try{return await importLocal(PDFJS_LOCAL_MODULE,PDFJS_LOCAL_WORKER,'local-modern');}catch(error){errors.push(error);}
+  try{return await importLocal(PDFJS_LOCAL_LEGACY_MODULE,PDFJS_LOCAL_LEGACY_WORKER,'local-legacy');}catch(error){errors.push(error);}
+  try{return await importCdn(PDFJS_CDN_MODULE,PDFJS_CDN_WORKER,'cdn-modern',errors);}catch(error){errors.push(error);}
+  try{return await importCdn(PDFJS_CDN_LEGACY_MODULE,PDFJS_CDN_LEGACY_WORKER,'cdn-legacy',errors);}catch(error){errors.push(error);}
+  const failure=new Error('PDF.js를 불러오지 못했습니다. 로컬 vendor 자산을 동기화하거나 네트워크 연결을 확인하세요.');
+  failure.cause=errors;
+  throw failure;
 }
