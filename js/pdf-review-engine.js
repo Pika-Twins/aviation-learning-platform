@@ -8,7 +8,7 @@ export const IMPORT_HANDOFF_STORAGE_KEY='alp-import-handoff-v1';
 export function normalizePdfReviewQuestion(question={}){
   const next=clone(question);
   next.id=clean(next.id);
-  next.sourceNumber=next.sourceNumber??null;
+  next.sourceNumber=next.sourceNumber!==null&&next.sourceNumber!==''&&Number.isFinite(Number(next.sourceNumber))?Number(next.sourceNumber):null;
   next.question={en:clean(next.question?.en),ko:clean(next.question?.ko)};
   next.choices=list(next.choices).map(choice=>({en:clean(choice?.en??choice),ko:clean(choice?.ko)}));
   while(next.choices.length<2)next.choices.push({en:'',ko:''});
@@ -124,6 +124,9 @@ export function buildPdfImportContract({intake={},questions=[],defaults={},creat
   if(!normalized.length)throw new Error('검수할 문항이 없습니다.');
   const invalid=normalized.map((question,index)=>({index,validation:validatePdfReviewQuestion(question)})).filter(row=>!row.validation.valid);
   if(invalid.length)throw new Error(`미해결 문항 ${invalid.length}개가 있습니다.`);
+  const ids=new Set(),duplicates=new Set();
+  for(const question of normalized){if(ids.has(question.id))duplicates.add(question.id);ids.add(question.id);}
+  if(duplicates.size)throw new Error(`중복 문제 ID: ${[...duplicates].join(', ')}`);
   const source=intake.source||{};
   return {
     contractVersion:'1.0.0',
