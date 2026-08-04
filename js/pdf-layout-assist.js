@@ -11,7 +11,7 @@ function toast(message,tone='info'){dispatchEvent(new CustomEvent('alp:toast',{d
 
 function resetState(){
   state={deskew:null,candidates:[],selectedId:'',appliedAngle:0,appliedConfidence:0,busy:false};
-  const target=canvas();if(target)delete target.dataset.layoutAssist;
+  const target=canvas();if(target){delete target.dataset.layoutAssist;delete target.dataset.layoutCandidates;}
   drawOverlay();renderPanel();
 }
 
@@ -36,8 +36,11 @@ function mapCandidates(candidates,scaleX,scaleY){
 
 function syncDataset(){
   const target=canvas();if(!target)return;
-  if(!isPageRendered()||(!state.deskew&&!state.candidates.length&&!state.appliedAngle)){delete target.dataset.layoutAssist;return;}
+  if(!isPageRendered()||(!state.deskew&&!state.candidates.length&&!state.appliedAngle)){
+    delete target.dataset.layoutAssist;delete target.dataset.layoutCandidates;return;
+  }
   const deskew=state.appliedAngle?{angle:state.appliedAngle,confidence:state.appliedConfidence,applied:true,method:'projection-profile-v1'}:{...(state.deskew||{}),applied:false,method:'projection-profile-v1'};
+  target.dataset.layoutCandidates=JSON.stringify(state.candidates);
   target.dataset.layoutAssist=JSON.stringify(buildLayoutAssistResult({deskew,candidates:state.candidates,selectedId:state.selectedId,imageWidth:target.width,imageHeight:target.height}));
 }
 
@@ -68,6 +71,7 @@ function renderPanel(){
   $('selectedCandidateState').textContent=selected?`${selected.id.replace('region-','후보 ')} 선택 · Figure Crop에서 최종 조정 필요`:'후보를 선택하지 않으면 전체 페이지가 전달됩니다.';
   const send=$('sendToFigureCrop');if(send)send.textContent=selected?'선택 후보를 Figure Crop으로 전달':'Figure Crop으로 전달';
   syncDataset();drawOverlay();
+  dispatchEvent(new CustomEvent('alp:pdf-layout-state',{detail:{candidates:state.candidates,selectedId:state.selectedId,busy:state.busy}}));
 }
 
 async function analyzeLayout(){
@@ -96,11 +100,15 @@ async function applyDeskew(){
   await analyzeLayout();toast(`미세 회전 ${angle>0?'+':''}${angle.toFixed(2)}°를 적용했습니다.`,'success');
 }
 
-function selectCandidate(id){state.selectedId=state.selectedId===id?'':id;renderPanel();}
+function selectCandidate(id){
+  if(id&&!state.candidates.some(item=>item.id===id))return;
+  state.selectedId=state.selectedId===id?'':id;renderPanel();
+}
 
 function bind(){
   $('analyzeLayout').addEventListener('click',analyzeLayout);$('applyDeskew').addEventListener('click',applyDeskew);$('clearLayoutSelection').addEventListener('click',()=>{state.selectedId='';renderPanel();});
   $('layoutCandidateList').addEventListener('click',event=>{const id=event.target.closest('[data-layout-candidate]')?.dataset.layoutCandidate;if(id)selectCandidate(id);});
+  addEventListener('alp:pdf-layout-select-candidate',event=>{const id=event.detail?.candidateId;if(id&&state.selectedId!==id){state.selectedId=id;renderPanel();}});
   addEventListener('alp:pdf-page-rendered',resetState);addEventListener('resize',drawOverlay);renderPanel();
 }
 
