@@ -7,13 +7,15 @@ test('PDF Page Renderer exposes file, navigation, render, and crop handoff contr
   for(const token of ['id="pdfRenderFile"','id="pageNumber"','id="renderScale"','id="renderRotation"','id="pdfPageCanvas"','id="sendToFigureCrop"','js/pdf-page-render.js','css/pdf-page-render.css'])assert.ok(html.includes(token),token);
 });
 
-test('PDF.js loader is local-first with one pinned CDN fallback',()=>{
+test('PDF.js loader is local-first with pinned modern and legacy CDN fallbacks',()=>{
   const source=fs.readFileSync(new URL('../js/pdfjs-loader.js',import.meta.url),'utf8');
   assert.ok(source.includes("PDFJS_LOCAL_MODULE='../vendor/pdfjs/pdf.mjs'"));
-  assert.ok(source.includes("new URL(PDFJS_LOCAL_WORKER,import.meta.url).href"));
+  assert.ok(source.includes("PDFJS_LOCAL_LEGACY_MODULE='../vendor/pdfjs/legacy/pdf.mjs'"));
+  assert.ok(source.includes("new URL(workerPath,import.meta.url).href"));
   assert.ok(source.includes('pdfjs-dist@${PDFJS_VERSION}/build/pdf.min.mjs'));
-  assert.ok(source.indexOf('importLocal()')<source.indexOf('importCdn(localError)'));
-  assert.equal((source.match(/cdn\.jsdelivr\.net/g)||[]).length,2);
+  assert.ok(source.includes('pdfjs-dist@${PDFJS_VERSION}/legacy/build/pdf.min.mjs'));
+  assert.ok(source.indexOf("'local',variant")<source.indexOf("'cdn',variant"));
+  assert.equal((source.match(/cdn\.jsdelivr\.net/g)||[]).length,4);
 });
 
 test('Figure Crop consumes rendered page handoff after its existing modules',()=>{
@@ -25,9 +27,11 @@ test('Figure Crop consumes rendered page handoff after its existing modules',()=
   assert.ok(html.includes('pdf-page-render.html'));
 });
 
-test('PDF.js vendor sync pins version and license',()=>{
+test('PDF.js vendor sync pins version, legacy assets, and license',()=>{
   const source=fs.readFileSync(new URL('../scripts/sync-pdfjs-assets.mjs',import.meta.url),'utf8');
   assert.ok(source.includes("const VERSION='6.1.200'"));
+  assert.ok(source.includes("target:'legacy/pdf.mjs'"));
+  assert.ok(source.includes("target:'legacy/pdf.worker.mjs'"));
   assert.ok(source.includes("target:'LICENSE'"));
   assert.ok(source.includes("license:'Apache-2.0'"));
 });
