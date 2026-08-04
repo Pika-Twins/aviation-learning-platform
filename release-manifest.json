@@ -27,6 +27,7 @@
     "exam.html",
     "pdf-import.html",
     "pdf-review.html",
+    "pdf-ocr.html",
     "pdf-page-render.html",
     "figure-crop.html",
     "golden-dashboard.html",
