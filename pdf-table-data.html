@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/pdf-table-data.css" />
+  <title>ALP PDF Table Data</title>
+</head>
+<body>
+<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>PDF Table Data <span>JSON · CSV</span></h1><p id="tableDataStatus">표 전달 데이터를 확인하는 중입니다.</p></div><nav class="header-actions"><a id="returnToRenderer" class="btn btn-secondary" href="pdf-page-render.html">PDF Renderer</a><a class="btn btn-secondary" href="pdf-batch-extract.html">Batch Extract</a><a class="btn btn-secondary" href="figure-library.html">Figure Library</a></nav></header>
+<main class="table-data-shell">
+  <section id="handoffSummary" class="table-data-summary"><article><span>PDF</span><strong>확인 중</strong></article><article><span>페이지</span><strong>—</strong></article><article><span>표 후보</span><strong>—</strong></article><article><span>텍스트</span><strong>—</strong></article></section>
+  <section class="table-data-layout">
+    <aside class="panel table-data-controls">
+      <div><p class="eyebrow dark">TABLE WORKSPACE</p><h2>표 셀 구조 검수</h2><p class="muted">자동 경계와 셀 텍스트는 제안입니다. 원본 표와 비교해 모든 셀을 검수한 뒤 내보내세요.</p></div>
+      <label>Table ID<input id="tableId" autocomplete="off" /></label>
+      <label>표 제목<input id="tableTitle" autocomplete="off" /></label>
+      <label>헤더 행 수<input id="headerRows" type="number" min="0" max="40" value="1" /></label>
+      <div class="grid-counts"><label>행<input id="rowCount" type="number" min="1" max="40" value="1" /></label><label>열<input id="columnCount" type="number" min="1" max="30" value="1" /></label></div>
+      <div class="table-data-actions"><button id="applyDetectedGrid" class="btn btn-secondary" type="button" disabled>선 경계 다시 분석</button><button id="applyUniformGrid" class="btn btn-secondary" type="button" disabled>입력 행·열로 균등 분할</button></div>
+      <section class="ocr-card"><label>셀 OCR 언어<select id="tableOcrLanguage" disabled><option value="eng" selected>English</option><option value="eng+kor">English + 한국어</option></select></label><div class="table-data-actions"><button id="ocrBlankCells" class="btn btn-secondary" type="button" disabled>빈 셀 OCR</button><button id="ocrAllCells" class="btn btn-secondary" type="button" disabled>전체 셀 OCR</button></div><p class="muted">한 번에 최대 200개 셀을 하나의 worker로 순차 처리합니다.</p></section>
+      <button id="reviewAllCells" class="btn btn-secondary" type="button" disabled>모든 셀 검수 완료</button>
+      <div id="gridState" class="grid-state">격자 준비 전</div>
+      <div id="tableDataErrors" class="table-data-errors" role="status"></div>
+      <div class="table-data-actions export-actions"><button id="downloadTableJson" class="btn btn-primary" type="button" disabled>JSON 다운로드</button><button id="downloadTableCsv" class="btn btn-primary" type="button" disabled>CSV 다운로드</button><button id="downloadTableEvidence" class="btn btn-secondary" type="button" disabled>Evidence 다운로드</button></div>
+      <p class="muted">병합 셀은 자동 복원하지 않습니다. 현재 격자의 각 사각형을 독립 셀로 내보냅니다.</p>
+    </aside>
+    <section class="table-data-main">
+      <section class="panel table-preview-panel"><div class="section-head"><div><p class="eyebrow dark">SOURCE TABLE</p><h2>원본·셀 경계</h2></div><span id="previewState" class="render-state">대기</span></div><div class="table-canvas-stage"><div class="table-canvas-stack"><canvas id="tableSourceCanvas" aria-label="Source table crop"></canvas><canvas id="tableGridOverlay" aria-label="Detected table cell grid"></canvas></div><div id="tablePreviewEmpty" class="empty-state">표 전달 데이터가 필요합니다.</div></div></section>
+      <section class="panel table-editor-panel"><div class="section-head"><div><p class="eyebrow dark">CELL REVIEW</p><h2>셀 데이터 편집</h2></div><span id="cellReviewState" class="render-state">대기</span></div><div id="tableCellEditor" class="table-cell-editor"><div class="empty-state">셀 격자를 준비하는 중입니다.</div></div></section>
+    </section>
+  </section>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="js/platform-shell.js"></script>
+<script type="module" src="js/pdf-table-data.js"></script>
+</body>
+</html>
