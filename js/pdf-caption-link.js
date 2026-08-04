@@ -1,4 +1,4 @@
-import {buildCaptionAssistResult,createCaptionFromOcrBand,createCaptionOcrBands,selectCaptionLink} from './pdf-caption-link-engine.js';
+import {buildCaptionAssistResult,buildPageTextBlocks,createCaptionFromOcrBand,createCaptionOcrBands,groupTextItemsIntoLines,selectCaptionLink} from './pdf-caption-link-engine.js';
 import {createTesseractWorker} from './tesseract-loader.js';
 
 const $=id=>document.getElementById(id);
@@ -12,6 +12,7 @@ function toast(message,tone='info'){dispatchEvent(new CustomEvent('alp:toast',{d
 function readDataset(name){try{return JSON.parse(canvas()?.dataset?.[name]||'null');}catch{return null;}}
 function candidates(){const value=readDataset('layoutCandidates');return Array.isArray(value)?value:[];}
 function textItems(){const value=readDataset('pdfTextLayout');return Array.isArray(value?.items)?value.items:[];}
+function pageBlocks(){if(!isRendered())return [];const lines=groupTextItemsIntoLines(textItems(),{pageWidth:canvas().width,pageHeight:canvas().height});return buildPageTextBlocks(lines,{pageWidth:canvas().width,pageHeight:canvas().height});}
 
 function syncDataset(){
   const target=canvas();if(!target)return;
@@ -23,8 +24,13 @@ function drawOverlay(){
   const source=canvas(),layer=overlay();if(!source||!layer)return;
   layer.width=isRendered()?source.width:1;layer.height=isRendered()?source.height:1;
   const context=layer.getContext('2d');context.clearRect(0,0,layer.width,layer.height);
-  if(!isRendered()||!state.result?.links?.length)return;
-  const candidateMap=new Map(candidates().map(item=>[item.id,item])),lineWidth=Math.max(3,source.width/550);
+  if(!isRendered()||!state.result)return;
+  const lineWidth=Math.max(3,source.width/550);
+  for(const block of pageBlocks().filter(item=>item.type==='body')){
+    context.save();context.strokeStyle='rgba(71,85,105,.5)';context.lineWidth=Math.max(2,lineWidth*.65);context.setLineDash([lineWidth*1.5,lineWidth*1.5]);context.strokeRect(block.x,block.y,block.width,block.height);context.restore();
+  }
+  if(!state.result.links?.length)return;
+  const candidateMap=new Map(candidates().map(item=>[item.id,item]));
   context.lineWidth=lineWidth;context.font=`${Math.max(17,Math.round(source.width/60))}px sans-serif`;
   for(const link of state.result.links){
     const selected=state.result.selectedLink?.id===link.id,crop=link.captionCrop,candidate=candidateMap.get(link.candidateId);
@@ -101,12 +107,18 @@ function selectLink(id){
 
 function resetState(){state={result:null,ocrCaptions:[],selectedLinkId:'',busy:false,progress:''};const target=canvas();if(target)delete target.dataset.captionAssist;drawOverlay();renderPanel();}
 
+function handleLayoutState(event){
+  const selectedId=event.detail?.selectedId||'',captionCandidate=state.result?.selectedLink?.candidateId||'';
+  if(captionCandidate&&selectedId!==captionCandidate){state.selectedLinkId='';state.result=selectCaptionLink(state.result,'');}
+  if(state.result)analyzeCaptions({announce:false});else renderPanel();
+}
+
 function bind(){
   $('analyzeCaptions').addEventListener('click',()=>analyzeCaptions());$('scanCaptionOcr').addEventListener('click',()=>scanCaptionOcr());$('clearCaptionLinks').addEventListener('click',resetState);
   $('captionLinkList').addEventListener('click',event=>{const id=event.target.closest('[data-caption-link]')?.dataset.captionLink;if(id)selectLink(id);});
   addEventListener('alp:pdf-page-rendered',resetState);
   addEventListener('alp:pdf-layout-applied',()=>{const target=canvas();if(target)delete target.dataset.pdfTextLayout;resetState();toast('미세 회전 후 텍스트 좌표가 변경되어 캡션 OCR을 다시 실행해야 합니다.','warning');});
-  addEventListener('alp:pdf-layout-state',()=>{if(state.result)analyzeCaptions({announce:false});else renderPanel();});
+  addEventListener('alp:pdf-layout-state',handleLayoutState);
   addEventListener('resize',drawOverlay);renderPanel();
 }
 
