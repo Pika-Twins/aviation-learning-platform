@@ -11,9 +11,9 @@
   <title>ALP PDF Import</title>
 </head>
 <body>
-<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>PDF Import <span>Text Parser</span></h1></div><nav class="header-actions"><a class="btn btn-secondary" href="figure-crop.html">Figure Crop</a><a class="btn btn-secondary" href="import.html">JSON Import</a><a class="btn btn-secondary" href="content-studio.html">Content Studio</a><a class="btn btn-secondary" href="rc-status.html">Release Status</a></nav></header>
+<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>PDF Import <span>Text Parser</span></h1></div><nav class="header-actions"><a class="btn btn-secondary" href="pdf-page-render.html">PDF Page Renderer</a><a class="btn btn-secondary" href="figure-crop.html">Figure Crop</a><a class="btn btn-secondary" href="import.html">JSON Import</a><a class="btn btn-secondary" href="content-studio.html">Content Studio</a><a class="btn btn-secondary" href="rc-status.html">Release Status</a></nav></header>
 <main class="pdf-import-shell">
-  <section class="panel pdf-intake-hero"><div><p class="eyebrow dark">SOURCE INTAKE</p><h2>PDF를 검수 가능한 Draft Batch로 준비합니다</h2><p class="muted">파일은 브라우저 밖으로 전송되지 않습니다. 체크섬과 출처 메타데이터를 생성하고, PDF 텍스트 레이어를 문항 후보로 분석할 수 있습니다.</p></div><label class="btn btn-primary" for="pdfFile">PDF 선택</label><input id="pdfFile" class="visually-hidden" type="file" accept="application/pdf,.pdf" /></section>
+  <section class="panel pdf-intake-hero"><div><p class="eyebrow dark">SOURCE INTAKE</p><h2>PDF를 검수 가능한 Draft Batch로 준비합니다</h2><p class="muted">파일은 브라우저 밖으로 전송되지 않습니다. 체크섬과 출처 메타데이터를 생성하고, PDF 텍스트 레이어를 문항 후보로 분석하거나 필요한 페이지를 Figure Crop용 이미지로 직접 렌더링할 수 있습니다.</p></div><label class="btn btn-primary" for="pdfFile">PDF 선택</label><input id="pdfFile" class="visually-hidden" type="file" accept="application/pdf,.pdf" /></section>
   <section class="pdf-import-grid">
     <form id="pdfIntakeForm" class="panel" novalidate>
       <div class="section-head"><div><p class="eyebrow dark">IMPORT MANIFEST</p><h2>출처 정보</h2></div><span id="pdfState" class="pdf-state">파일 대기</span></div>
@@ -51,7 +51,7 @@
     <div id="parserCandidates" class="parser-candidates"></div>
     <p id="parserLimitNotice" class="muted hidden">성능을 위해 화면에는 처음 50개 후보만 표시되며, 다운로드 JSON에는 전체 후보가 포함됩니다.</p>
   </section>
-  <section class="panel"><div class="section-head"><div><p class="eyebrow dark">PIPELINE STATUS</p><h2>Draft 생성 결과</h2></div><div class="header-actions"><a class="btn btn-secondary" href="figure-crop.html">Figure 추출</a><a id="openContentStudio" class="btn btn-secondary hidden" href="content-studio.html">Content Studio 열기</a></div></div><div id="pdfSummary" class="pdf-summary"><div class="empty-state">아직 생성된 Intake가 없습니다.</div></div></section>
+  <section class="panel"><div class="section-head"><div><p class="eyebrow dark">PIPELINE STATUS</p><h2>Draft 생성 결과</h2></div><div class="header-actions"><a class="btn btn-secondary" href="pdf-page-render.html">PDF 페이지 렌더링</a><a class="btn btn-secondary" href="figure-crop.html">Figure 추출</a><a id="openContentStudio" class="btn btn-secondary hidden" href="content-studio.html">Content Studio 열기</a></div></div><div id="pdfSummary" class="pdf-summary"><div class="empty-state">아직 생성된 Intake가 없습니다.</div></div></section>
 </main>
 <div id="toast" class="toast" role="status"></div>
 <script type="module" src="js/platform-shell.js"></script>
