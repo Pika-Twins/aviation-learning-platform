@@ -29,6 +29,7 @@
     "pdf-review.html",
     "pdf-ocr.html",
     "pdf-page-render.html",
+    "pdf-batch-extract.html",
     "figure-crop.html",
     "golden-dashboard.html",
     "content-studio.html",

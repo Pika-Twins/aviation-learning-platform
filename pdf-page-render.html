@@ -13,7 +13,7 @@
 <body>
 <header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>PDF Page Renderer <span>PDF.js</span></h1><p id="renderStatus">로컬 PDF를 선택하세요.</p></div><nav class="header-actions"><a id="returnLink" class="btn btn-secondary hidden" href="content-studio.html">이전 작업으로</a><a class="btn btn-secondary" href="pdf-ocr.html">PDF OCR</a><a class="btn btn-secondary" href="pdf-import.html">PDF Import</a><a class="btn btn-secondary" href="figure-crop.html">Figure Crop</a></nav></header>
 <main class="pdf-render-shell">
-  <section class="panel pdf-render-intro"><div><p class="eyebrow dark">LOCAL PDF RENDERING</p><h2>PDF 페이지의 Figure·캡션·표·다중 패널 구조를 검수합니다</h2><p class="muted">PDF는 브라우저 밖으로 전송되지 않습니다. 페이지를 렌더링한 뒤 기울기, Figure 후보, 캡션 번호, 표와 다중 패널 구조를 검수하고 IndexedDB를 통해 Figure Crop으로 전달합니다.</p></div><label class="btn btn-primary" for="pdfRenderFile">PDF 선택</label><input id="pdfRenderFile" class="visually-hidden" type="file" accept="application/pdf,.pdf" /></section>
+  <section class="panel pdf-render-intro"><div><p class="eyebrow dark">LOCAL PDF RENDERING</p><h2>PDF 페이지의 Figure·캡션·표·다중 패널 구조를 검수합니다</h2><p class="muted">PDF는 브라우저 밖으로 전송되지 않습니다. 페이지를 렌더링한 뒤 기울기, Figure 후보, 캡션 번호, 표와 다중 패널 구조를 검수하고 단일 Crop 또는 일괄 추출 작업공간으로 전달합니다.</p></div><label class="btn btn-primary" for="pdfRenderFile">PDF 선택</label><input id="pdfRenderFile" class="visually-hidden" type="file" accept="application/pdf,.pdf" /></section>
   <section id="renderSummary" class="render-summary"><article><span>PDF</span><strong>파일 대기</strong></article><article><span>엔진</span><strong>준비 전</strong></article><article><span>페이지</span><strong>—</strong></article><article><span>렌더링</span><strong>—</strong></article></section>
   <section class="pdf-render-layout">
     <aside class="panel render-controls-panel">
@@ -55,6 +55,16 @@
         <p class="muted">표와 패널 경계는 휴리스틱 후보입니다. 병합 셀, 장식선, 복잡한 다중 도면은 Figure Crop에서 반드시 원문과 비교하세요.</p>
       </section>
 
+      <section class="batch-queue-controls" aria-labelledby="batchQueueTitle">
+        <div class="layout-assist-head"><div><p class="eyebrow dark">BATCH EXTRACT</p><h3 id="batchQueueTitle">다중 추출 큐</h3></div><span id="batchQueueState" class="render-state">대기</span></div>
+        <div class="batch-queue-toolbar"><button id="refreshBatchCandidates" class="btn btn-secondary" type="button" disabled>후보 새로고침</button><button id="addAllBatchCandidates" class="btn btn-secondary" type="button" disabled>모두 추가</button><button id="clearBatchQueue" class="btn btn-secondary" type="button" disabled>큐 비우기</button></div>
+        <div id="batchCandidateList" class="batch-candidate-list"><div class="empty-state compact">레이아웃·표·패널 분석 후 후보를 불러오세요.</div></div>
+        <div id="batchQueueList" class="batch-queue-list"><div class="empty-state compact">최대 20개 후보를 추가할 수 있습니다.</div></div>
+        <p id="batchQueueSummary" class="muted">후보를 추가하면 추출 순서와 자동 Asset ID가 표시됩니다.</p>
+        <button id="sendToBatchExtract" class="btn btn-primary" type="button" disabled>일괄 추출 작업공간으로 전달</button>
+        <p class="muted">페이지를 다시 렌더링하면 현재 큐가 초기화됩니다. Batch Extract에서 제목·대체텍스트·저장 경로를 최종 검수하세요.</p>
+      </section>
+
       <div class="render-actions"><button id="renderPage" class="btn btn-secondary" type="button" disabled>페이지 다시 렌더링</button><button id="downloadRenderedPage" class="btn btn-secondary" type="button" disabled>PNG 다운로드</button><button id="sendToFigureCrop" class="btn btn-primary" type="button" disabled>Figure Crop으로 전달</button></div>
       <p class="muted">iPad 메모리 보호를 위해 결과가 1,600만 픽셀을 넘으면 배율이 자동 제한되며, 레이아웃·구조 분석은 최대 1,000px 축소본에서 수행됩니다.</p>
     </aside>
@@ -67,5 +77,6 @@
 <script type="module" src="js/pdf-layout-assist.js"></script>
 <script type="module" src="js/pdf-caption-link.js"></script>
 <script type="module" src="js/pdf-structure-assist.js"></script>
+<script type="module" src="js/pdf-batch-queue.js"></script>
 </body>
 </html>
