@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {buildFigureAssetFromCrop,createFigureCropEvidence} from '../js/figure-crop-engine.js';
 
 const root=new URL('../',import.meta.url);
@@ -48,5 +49,5 @@ test('PWA and syntax contracts register Figure text draft modules',async()=>{
   for(const path of ['./js/figure-text-draft-engine.js','./js/pdf-batch-text-draft.js'])assert.match(sw,new RegExp(path.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
   assert.match(pkg,/node --check js\/figure-text-draft-engine\.js/);
   assert.match(pkg,/node --check js\/pdf-batch-text-draft\.js/);
-  for(const path of ['js/figure-text-draft-engine.js','js/pdf-batch-text-draft.js','js/figure-crop-engine.js','js/figure-crop.js'])execFileSync(process.execPath,['--check',new URL(path,root)],{stdio:'pipe'});
+  for(const path of ['js/figure-text-draft-engine.js','js/pdf-batch-text-draft.js','js/figure-crop-engine.js','js/figure-crop.js'])execFileSync(process.execPath,['--check',fileURLToPath(new URL(path,root))],{stdio:'pipe'});
 });
