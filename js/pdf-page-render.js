@@ -1,4 +1,4 @@
-import {calculatePdfRenderPlan,normalizePdfPageNumber,normalizePdfRotation,pdfRenderFileName} from './pdf-page-render-engine.js';
+import {buildPdfRenderIntakeState,calculatePdfRenderPlan,normalizePdfPageNumber,normalizePdfRotation,pdfRenderFileName} from './pdf-page-render-engine.js';
 import {savePdfRenderHandoff} from './pdf-page-render-handoff.js';
 import {loadPdfJs} from './pdfjs-loader.js';
 
@@ -20,7 +20,8 @@ async function digest(buffer){const hash=await crypto.subtle.digest('SHA-256',bu
 function contextParams(){const params=new URLSearchParams(location.search);return {figure:params.get('figure')||'',questionId:params.get('question')||'',returnUrl:params.get('return')||''};}
 function renderSummary(){
   const page=pdfDocument?normalizePdfPageNumber($('pageNumber').value,pdfDocument.numPages):0;
-  const values=[['PDF',pdfFile?.name||'파일 대기'],['엔진',pdfEngine?`PDF.js ${pdfEngine.version} · ${pdfEngine.source}`:'준비 전'],['페이지',pdfDocument?`${page} / ${pdfDocument.numPages}`:'—'],['렌더링',lastPlan?`${lastPlan.outputWidth} × ${lastPlan.outputHeight}px`:'—']];
+  const engineLabel=pdfEngine?`PDF.js ${pdfEngine.version} · ${pdfEngine.source}/${pdfEngine.variant}`:'준비 전';
+  const values=[['PDF',pdfFile?.name||'파일 대기'],['엔진',engineLabel],['페이지',pdfDocument?`${page} / ${pdfDocument.numPages}`:'—'],['렌더링',lastPlan?`${lastPlan.outputWidth} × ${lastPlan.outputHeight}px`:'—']];
   $('renderSummary').innerHTML=values.map(([label,value])=>`<article><span>${label}</span><strong>${escapeHtml(value)}</strong></article>`).join('');
 }
 function updateControls(){
@@ -36,6 +37,8 @@ function showWarnings(messages=[]){$('renderWarnings').innerHTML=messages.map(me
 async function loadPdf(file){
   if(!file)return;
   setStatus('PDF를 분석하는 중입니다.','busy');
+  if(currentRenderTask){try{currentRenderTask.cancel();}catch{}}
+  if(pdfDocument){try{await pdfDocument.destroy();}catch{}}
   rendered=false;lastPlan=null;pdfDocument=null;pdfFile=file;updateControls();renderSummary();
   const buffer=await file.arrayBuffer();
   const [engine,checksum]=await Promise.all([loadPdfJs(),digest(buffer)]);
@@ -58,7 +61,8 @@ async function renderCurrentPage(){
   setStatus(`페이지 ${pageNumber} 렌더링 중`,'busy');rendered=false;updateControls();showWarnings([]);
   const page=await pdfDocument.getPage(pageNumber);
   const baseViewport=page.getViewport({scale:1,rotation:0});
-  lastPlan=calculatePdfRenderPlan({pageWidth:baseViewport.width,pageHeight:baseViewport.height,requestedScale:$('renderScale').value,rotation:$('renderRotation').value});
+  const effectiveRotation=normalizePdfRotation((page.rotate||0)+Number($('renderRotation').value));
+  lastPlan=calculatePdfRenderPlan({pageWidth:baseViewport.width,pageHeight:baseViewport.height,requestedScale:$('renderScale').value,rotation:effectiveRotation});
   const viewport=page.getViewport({scale:lastPlan.scale,rotation:lastPlan.rotation});
   const canvas=$('pdfPageCanvas'),context=canvas.getContext('2d',{alpha:false});
   canvas.width=Math.round(viewport.width);canvas.height=Math.round(viewport.height);
@@ -67,7 +71,8 @@ async function renderCurrentPage(){
   rendered=true;$('renderEmpty').classList.add('hidden');
   const warnings=[];
   if(lastPlan.limited)warnings.push(`요청 배율 ${lastPlan.requestedScale}×가 메모리 보호를 위해 ${lastPlan.scale}×로 제한되었습니다.`);
-  if(pdfEngine?.source==='cdn')warnings.push('로컬 PDF.js 자산이 없어 CDN 대체 모드로 실행 중입니다. 완전한 오프라인 배포 전 sync:pdfjs를 실행하세요.');
+  if(pdfEngine?.source==='cdn')warnings.push('로컬 PDF.js 자산이 없어 CDN 대체 모드로 실행 중입니다. 완전한 오프라인 배포 전 vendor 동기화 스크립트를 실행하세요.');
+  if(pdfEngine?.variant==='legacy')warnings.push('현재 브라우저 호환성을 위해 PDF.js legacy build를 사용합니다.');
   showWarnings(warnings);setStatus(`페이지 ${pageNumber} 준비 완료`,'ready');renderSummary();updateControls();
 }
 function canvasBlob(){return new Promise((resolve,reject)=>$('pdfPageCanvas').toBlob(blob=>blob?resolve(blob):reject(new Error('PNG 생성에 실패했습니다.')),'image/png'));}
@@ -76,9 +81,11 @@ async function downloadPage(){
 }
 async function sendToCrop(){
   if(!rendered)return;
-  const blob=await canvasBlob(),intakeState=readJson(INTAKE_KEY),context=contextParams(),pageNumber=normalizePdfPageNumber($('pageNumber').value,pdfDocument.numPages);
+  const blob=await canvasBlob(),context=contextParams(),pageNumber=normalizePdfPageNumber($('pageNumber').value,pdfDocument.numPages);
+  const intakeState=buildPdfRenderIntakeState(readJson(INTAKE_KEY)||{},{pdfFileName:pdfFile?.name,pdfChecksum,pageNumber,pageCount:pdfDocument.numPages});
+  localStorage.setItem(INTAKE_KEY,JSON.stringify(intakeState));
   setStatus('Figure Crop 전달 데이터를 저장하는 중입니다.','busy');
-  const handoff=await savePdfRenderHandoff({blob,fileName:pdfRenderFileName(pdfFile?.name,pageNumber),pdfFileName:pdfFile?.name,pdfChecksum,pageNumber,pageCount:pdfDocument.numPages,rotation:normalizePdfRotation($('renderRotation').value),scale:lastPlan?.scale,renderedWidth:$('pdfPageCanvas').width,renderedHeight:$('pdfPageCanvas').height,intakeId:intakeState?.intake?.intakeId,figure:context.figure,questionId:context.questionId,returnUrl:context.returnUrl||`pdf-page-render.html?page=${pageNumber}`});
+  const handoff=await savePdfRenderHandoff({blob,fileName:pdfRenderFileName(pdfFile?.name,pageNumber),pdfFileName:pdfFile?.name,pdfChecksum,pageNumber,pageCount:pdfDocument.numPages,rotation:lastPlan?.rotation,scale:lastPlan?.scale,renderedWidth:$('pdfPageCanvas').width,renderedHeight:$('pdfPageCanvas').height,intakeId:intakeState.intake?.intakeId,figure:context.figure,questionId:context.questionId,returnUrl:context.returnUrl||`pdf-page-render.html?page=${pageNumber}`});
   const params=new URLSearchParams({handoff:handoff.id,page:String(pageNumber)});if(context.figure)params.set('figure',context.figure);if(context.questionId)params.set('question',context.questionId);params.set('return',context.returnUrl||`pdf-page-render.html?page=${pageNumber}`);
   location.href=`figure-crop.html?${params.toString()}`;
 }
