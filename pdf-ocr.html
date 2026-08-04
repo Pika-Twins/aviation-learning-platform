@@ -21,6 +21,7 @@
     <aside class="panel ocr-controls">
       <div><p class="eyebrow dark">OCR SETTINGS</p><h2>처리 범위</h2></div>
       <label>선택된 PDF<input id="ocrFileName" readonly placeholder="PDF를 선택하세요" /></label>
+      <label>문제은행 ID<input id="ocrBankId" value="FAA-ATP" disabled /></label>
       <div class="ocr-range-grid"><label>시작 페이지<input id="ocrPageStart" type="number" min="1" value="1" disabled /></label><label>종료 페이지<input id="ocrPageEnd" type="number" min="1" value="1" disabled /></label></div>
       <p class="muted">전체 <strong id="ocrPageCount">0</strong>페이지 · 한 작업공간당 최대 50페이지</p>
       <label>OCR 언어<select id="ocrLanguage" disabled><option value="eng" selected>English</option><option value="eng+kor">English + 한국어</option></select></label>
