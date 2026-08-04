@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/pdf-ocr.css" />
+  <title>ALP PDF OCR Intake</title>
+</head>
+<body>
+<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>PDF OCR Intake <span>Tesseract.js</span></h1><p id="ocrStatus">이미지 기반 PDF를 선택하세요.</p></div><nav class="header-actions"><a class="btn btn-secondary" href="pdf-import.html">PDF Parser</a><a class="btn btn-secondary" href="pdf-page-render.html">Page Renderer</a><a class="btn btn-secondary" href="content-studio.html">Content Studio</a></nav></header>
+<main class="ocr-shell">
+  <section class="panel ocr-intro"><div><p class="eyebrow dark">LOCAL OCR PIPELINE</p><h2>텍스트 레이어가 없는 페이지만 브라우저에서 OCR 처리합니다</h2><p class="muted">PDF와 페이지 이미지는 외부 서버로 업로드되지 않습니다. 텍스트 레이어를 먼저 사용하고, 부족한 페이지만 Tesseract.js WebAssembly로 순차 처리합니다.</p></div><label class="btn btn-primary" for="ocrFile">PDF 선택</label><input id="ocrFile" class="visually-hidden" type="file" accept="application/pdf,.pdf" /></section>
+
+  <section id="ocrSummary" class="ocr-summary"><article><span>PDF</span><strong>파일 대기</strong></article><article><span>페이지</span><strong>0</strong></article><article><span>완료</span><strong>0</strong></article><article><span>검수 필요</span><strong>0</strong></article><article><span>오류</span><strong>0</strong></article></section>
+
+  <section class="ocr-layout">
+    <aside class="panel ocr-controls">
+      <div><p class="eyebrow dark">OCR SETTINGS</p><h2>처리 범위</h2></div>
+      <label>선택된 PDF<input id="ocrFileName" readonly placeholder="PDF를 선택하세요" /></label>
+      <div class="ocr-range-grid"><label>시작 페이지<input id="ocrPageStart" type="number" min="1" value="1" disabled /></label><label>종료 페이지<input id="ocrPageEnd" type="number" min="1" value="1" disabled /></label></div>
+      <p class="muted">전체 <strong id="ocrPageCount">0</strong>페이지 · 한 작업공간당 최대 50페이지</p>
+      <label>OCR 언어<select id="ocrLanguage" disabled><option value="eng" selected>English</option><option value="eng+kor">English + 한국어</option></select></label>
+      <label>OCR 렌더링 배율<select id="ocrScale" disabled><option value="1.5">1.5× · 빠름</option><option value="2" selected>2× · 권장</option><option value="2.5">2.5× · 정밀</option><option value="3">3× · 고해상도</option></select></label>
+      <label>텍스트 레이어 처리<select id="ocrTextLayerMode" disabled><option value="auto" selected>자동 사용 · 부족한 페이지만 OCR</option><option value="force-ocr">전체 페이지 OCR 강제</option></select></label>
+      <div id="ocrWarnings" class="ocr-warnings" role="status"></div>
+      <div class="ocr-actions"><button id="startOcr" class="btn btn-primary" type="button" disabled>OCR 시작 / 이어하기</button><button id="pauseOcr" class="btn btn-secondary" type="button" disabled>현재 페이지 후 일시정지</button><button id="resetOcr" class="btn btn-secondary" type="button" disabled>작업공간 초기화</button></div>
+      <div class="ocr-progress"><div class="ocr-progress-head"><span id="ocrProgressLabel">대기</span><strong id="ocrEngineState">엔진 준비 전</strong></div><progress id="ocrProgress" max="100" value="0"></progress></div>
+      <div class="ocr-export-actions"><button id="downloadOcrText" class="btn btn-secondary" type="button" disabled>페이지 텍스트 TXT</button><button id="sendOcrToParser" class="btn btn-primary" type="button" disabled>문항 Parser로 전달</button></div>
+      <p class="muted">OCR worker는 한 번 생성해 선택 범위를 순차 처리하고 작업 종료 시 메모리에서 제거합니다.</p>
+    </aside>
+
+    <section class="panel ocr-queue-panel">
+      <div class="section-head"><div><p class="eyebrow dark">PAGE REVIEW QUEUE</p><h2>페이지별 추출 결과</h2><p class="muted">텍스트를 직접 수정하면 해당 페이지는 수동 수정 상태가 됩니다. Parser 전달 전 오류 페이지를 수정·재처리하거나 제외하세요.</p></div><span id="ocrQueueState" class="ocr-state">대기</span></div>
+      <div id="ocrQueue" class="ocr-queue"><div class="empty-state">PDF를 선택하면 페이지 검수 큐가 생성됩니다.</div></div>
+    </section>
+  </section>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="js/platform-shell.js"></script>
+<script type="module" src="js/pdf-ocr.js"></script>
+</body>
+</html>
