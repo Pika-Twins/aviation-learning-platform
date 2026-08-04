@@ -8,11 +8,12 @@ test('PDF renderer exposes layout assist controls and overlay',()=>{
   assert.ok(html.indexOf('js/pdf-layout-assist.js')>html.indexOf('js/pdf-page-render.js'));
 });
 
-test('renderer resets analysis after render and includes it in handoff',()=>{
+test('renderer resets analysis after render and includes layout and caption evidence in handoff',()=>{
   const source=fs.readFileSync(new URL('../js/pdf-page-render.js',import.meta.url),'utf8');
   assert.ok(source.includes("new CustomEvent('alp:pdf-page-rendered'"));
   assert.ok(source.includes('layoutAssistFromCanvas()'));
-  assert.ok(source.includes('layoutAssist}'));
+  assert.ok(source.includes('captionAssistFromCanvas()'));
+  assert.ok(source.includes('layoutAssist,captionAssist'));
   assert.ok(source.indexOf("dispatchEvent(new CustomEvent('alp:pdf-page-rendered'")>source.indexOf('await currentRenderTask.promise'));
 });
 
