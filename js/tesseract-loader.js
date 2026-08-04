@@ -1,10 +1,10 @@
 import {TESSERACT_CORE_VERSION,TESSERACT_VERSION,ocrLanguageCodes} from './pdf-ocr-engine.js';
 
 export const TESSERACT_LOCAL_MODULE='../vendor/tesseract/tesseract.esm.min.js';
-export const TESSERACT_LOCAL_WORKER='../vendor/tesseract/worker.min.js';
-export const TESSERACT_LOCAL_CORE='../vendor/tesseract/core';
-export const TESSERACT_LOCAL_LANG='../vendor/tesseract/lang-data';
-export const TESSERACT_LOCAL_MANIFEST='../vendor/tesseract/manifest.json';
+export const TESSERACT_LOCAL_WORKER='./vendor/tesseract/worker.min.js';
+export const TESSERACT_LOCAL_CORE='./vendor/tesseract/core';
+export const TESSERACT_LOCAL_LANG='./vendor/tesseract/lang-data';
+export const TESSERACT_LOCAL_MANIFEST='./vendor/tesseract/manifest.json';
 export const TESSERACT_CDN_MODULE=`https://cdn.jsdelivr.net/npm/tesseract.js@${TESSERACT_VERSION}/dist/tesseract.esm.min.js`;
 export const TESSERACT_CDN_WORKER=`https://cdn.jsdelivr.net/npm/tesseract.js@${TESSERACT_VERSION}/dist/worker.min.js`;
 export const TESSERACT_CDN_CORE=`https://cdn.jsdelivr.net/npm/tesseract.js-core@${TESSERACT_CORE_VERSION}`;
