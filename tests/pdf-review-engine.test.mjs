@@ -9,6 +9,7 @@ const defaults={subjectId:'LAW',chapterId:'LAW-AIRSPACE',authority:'GLEIM-2020',
 test('normalizes and validates parsed review questions',()=>{
   const normalized=normalizePdfReviewQuestion({...question,choices:['A','B']});
   assert.equal(normalized.choices[0].en,'A');
+  assert.equal(normalizePdfReviewQuestion({...question,sourceNumber:''}).sourceNumber,null);
   assert.equal(validatePdfReviewQuestion(question).valid,true);
 });
 
@@ -37,6 +38,10 @@ test('builds an ALP import contract from reviewed candidates',()=>{
 
 test('blocks contract export while review issues remain',()=>{
   assert.throws(()=>buildPdfImportContract({intake,questions:[{...question,answer:null}],defaults}),/미해결 문항/);
+});
+
+test('blocks duplicate IDs in the reviewed batch',()=>{
+  assert.throws(()=>buildPdfImportContract({intake,questions:[question,{...question}],defaults}),/중복 문제 ID/);
 });
 
 test('creates a durable import handoff envelope',()=>{
