@@ -36,16 +36,35 @@ export function validateFigureCrop(input={}){
   return {valid:errors.length===0,errors,warnings,crop};
 }
 
+function normalizeCaptionLink(value={}){
+  if(!value||typeof value!=='object'||!value.selectedLink)return null;
+  const selected=value.selectedLink;
+  if(!clean(selected.reference)||!clean(selected.candidateId))return null;
+  return {
+    schemaVersion:clean(value.schemaVersion)||'1.0',
+    type:clean(value.type)||'alp-pdf-caption-link-assist',
+    sourceMode:clean(value.sourceMode),
+    pageLayout:clone(value.pageLayout||{}),
+    captionCount:Math.max(0,Number(value.captionCount)||0),linkCount:Math.max(0,Number(value.linkCount)||0),
+    selectedLink:{
+      id:clean(selected.id),reference:clean(selected.reference),figureNumber:Math.max(0,Number(selected.figureNumber)||0),suffix:clean(selected.suffix),canonical:clean(selected.canonical),captionText:clean(selected.captionText),captionSource:clean(selected.captionSource),captionConfidence:Number.isFinite(Number(selected.captionConfidence))?Number(selected.captionConfidence):null,
+      candidateId:clean(selected.candidateId),score:Number(selected.score)||0,relation:clean(selected.relation),gap:Number(selected.gap)||0,overlap:Number(selected.overlap)||0,captionCrop:clone(selected.captionCrop),candidateReviewRequired:true
+    },
+    reviewRequired:true
+  };
+}
+
 function normalizeLayoutAssist(value={}){
   if(!value||typeof value!=='object')return null;
-  const selected=value.selectedCandidate||null,deskew=value.deskew||{};
-  if(!selected&&!Number(deskew.angle))return null;
+  const selected=value.selectedCandidate||null,deskew=value.deskew||{},captionLink=normalizeCaptionLink(value.captionLink);
+  if(!selected&&!Number(deskew.angle)&&!captionLink)return null;
   return {
     schemaVersion:clean(value.schemaVersion)||'1.0',
     type:clean(value.type)||'alp-pdf-layout-assist',
     deskew:{angle:Number(deskew.angle)||0,confidence:Number(deskew.confidence)||0,applied:Boolean(deskew.applied),method:clean(deskew.method)},
     candidateCount:Math.max(0,Number(value.candidateCount)||0),
     selectedCandidate:selected?{id:clean(selected.id),score:Number(selected.score)||0,crop:clone(selected.crop),normalized:clone(selected.normalized),method:clean(selected.method)}:null,
+    captionLink:captionLink||undefined,
     reviewRequired:true
   };
 }
@@ -59,6 +78,7 @@ export function buildFigureAssetFromCrop(input={}){
     'Source crop verification required',
     'Copyright and permitted-use review required',
     ...(layoutAssist?['Automatic layout assist verification required']:[]),
+    ...(layoutAssist?.captionLink?['Automatic caption linkage verification required']:[]),
     ...validation.warnings
   ];
   return {
