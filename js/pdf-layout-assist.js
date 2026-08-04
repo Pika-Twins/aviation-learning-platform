@@ -6,6 +6,7 @@ let state={deskew:null,candidates:[],selectedId:'',appliedAngle:0,appliedConfide
 
 function canvas(){return $('pdfPageCanvas');}
 function overlay(){return $('layoutOverlayCanvas');}
+function isPageRendered(){return Boolean(canvas()?.width&&canvas()?.height&&$('renderEmpty')?.classList.contains('hidden'));}
 function toast(message,tone='info'){dispatchEvent(new CustomEvent('alp:toast',{detail:{message,tone}}));}
 
 function resetState(){
@@ -16,7 +17,7 @@ function resetState(){
 
 function buildAnalysisImageData(){
   const source=canvas();
-  if(!source?.width||!source?.height)throw new Error('먼저 PDF 페이지를 렌더링하세요.');
+  if(!isPageRendered())throw new Error('먼저 PDF 페이지를 렌더링하세요.');
   const scale=Math.min(1,LAYOUT_ANALYSIS_MAX_DIMENSION/Math.max(source.width,source.height));
   const width=Math.max(1,Math.round(source.width*scale)),height=Math.max(1,Math.round(source.height*scale));
   const analysis=document.createElement('canvas');analysis.width=width;analysis.height=height;
@@ -35,15 +36,16 @@ function mapCandidates(candidates,scaleX,scaleY){
 
 function syncDataset(){
   const target=canvas();if(!target)return;
+  if(!isPageRendered()||(!state.deskew&&!state.candidates.length&&!state.appliedAngle)){delete target.dataset.layoutAssist;return;}
   const deskew=state.appliedAngle?{angle:state.appliedAngle,confidence:state.appliedConfidence,applied:true,method:'projection-profile-v1'}:{...(state.deskew||{}),applied:false,method:'projection-profile-v1'};
   target.dataset.layoutAssist=JSON.stringify(buildLayoutAssistResult({deskew,candidates:state.candidates,selectedId:state.selectedId,imageWidth:target.width,imageHeight:target.height}));
 }
 
 function drawOverlay(){
   const source=canvas(),layer=overlay();if(!layer||!source)return;
-  layer.width=source.width||1;layer.height=source.height||1;
+  layer.width=isPageRendered()?source.width:1;layer.height=isPageRendered()?source.height:1;
   const context=layer.getContext('2d');context.clearRect(0,0,layer.width,layer.height);
-  if(!source.width||!state.candidates.length)return;
+  if(!isPageRendered()||!state.candidates.length)return;
   const lineWidth=Math.max(3,source.width/500);context.lineWidth=lineWidth;context.font=`${Math.max(18,Math.round(source.width/55))}px sans-serif`;
   for(const candidate of state.candidates){
     const selected=candidate.id===state.selectedId;context.save();context.strokeStyle=selected?'#dc2626':'#2563eb';context.fillStyle=selected?'rgba(220,38,38,.14)':'rgba(37,99,235,.08)';context.setLineDash(selected?[]:[lineWidth*2,lineWidth*1.5]);
@@ -54,7 +56,7 @@ function drawOverlay(){
 }
 
 function renderPanel(){
-  const deskew=state.deskew,selected=state.candidates.find(item=>item.id===state.selectedId),rendered=Boolean(canvas()?.width);
+  const deskew=state.deskew,selected=state.candidates.find(item=>item.id===state.selectedId),rendered=isPageRendered();
   $('analyzeLayout').disabled=!rendered||state.busy;
   $('applyDeskew').disabled=!deskew?.recommended||state.busy;
   $('clearLayoutSelection').disabled=!selected||state.busy;
@@ -69,7 +71,7 @@ function renderPanel(){
 }
 
 async function analyzeLayout(){
-  if(state.busy)return;state.busy=true;renderPanel();
+  if(state.busy||!isPageRendered())return;state.busy=true;renderPanel();
   try{
     await new Promise(resolve=>requestAnimationFrame(resolve));
     const {imageData,scaleX,scaleY}=buildAnalysisImageData(),binary=createBinaryMap(imageData);
