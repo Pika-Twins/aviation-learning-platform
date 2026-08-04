@@ -14,8 +14,9 @@ test('Figure Crop workflow is registered for release and offline use',()=>{
   for(const path of ['./figure-crop.html','./css/figure-crop.css','./js/figure-crop-engine.js','./js/figure-crop.js'])assert.ok(sw.includes(path),path);
 });
 
-test('Figure Editor preserves crop source evidence on subsequent saves',()=>{
+test('Figure Editor preserves crop source and review evidence on subsequent saves',()=>{
   const source=fs.readFileSync(new URL('../js/figure-editor.js',import.meta.url),'utf8');
   assert.ok(source.includes('...clone(selectedSourceEvidence)'));
+  assert.ok(source.includes('selectedReviewEvidence.reasons'));
   assert.ok(source.includes('asset?.source?.crop?.width'));
 });
