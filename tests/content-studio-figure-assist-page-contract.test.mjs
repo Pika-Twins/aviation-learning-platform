@@ -14,6 +14,14 @@ test('local media registry patch loads before Content Studio data loading',()=>{
   assert.ok(patchIndex>=0&&studioIndex>patchIndex);
 });
 
+test('missing Figure assistance offers direct PDF rendering and manual image selection',()=>{
+  const source=fs.readFileSync(new URL('../js/content-studio-figure-assist.js',import.meta.url),'utf8');
+  assert.ok(source.includes('pdfPageRenderUrl'));
+  assert.ok(source.includes('PDF 페이지 렌더링'));
+  assert.ok(source.includes('이미지 직접 선택'));
+  assert.ok(source.includes("field('source.pdfPage')"));
+});
+
 test('Figure Crop exposes deep-link return navigation',()=>{
   const html=fs.readFileSync(new URL('../figure-crop.html',import.meta.url),'utf8');
   assert.ok(html.includes('id="returnToQuestion"'));
