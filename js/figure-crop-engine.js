@@ -1,0 +1,78 @@
+const clean=value=>String(value??'').trim();
+const clone=value=>JSON.parse(JSON.stringify(value??{}));
+const list=value=>Array.isArray(value)?value:[];
+const clamp=(value,min,max)=>Math.min(max,Math.max(min,Number(value)||0));
+
+export const FIGURE_CROP_STORAGE_KEY='alp-figure-crop-v1';
+export const MEDIA_EDITOR_STORAGE_KEY='alp-media-assets-editor-v1';
+
+export function normalizeCropRect(rect={},imageWidth=0,imageHeight=0){
+  const width=Math.max(0,Number(imageWidth)||0),height=Math.max(0,Number(imageHeight)||0);
+  const x1=clamp(rect.startX??rect.x,0,width),y1=clamp(rect.startY??rect.y,0,height);
+  const x2=clamp(rect.endX??((rect.x||0)+(rect.width||0)),0,width),y2=clamp(rect.endY??((rect.y||0)+(rect.height||0)),0,height);
+  const x=Math.round(Math.min(x1,x2)),y=Math.round(Math.min(y1,y2));
+  const cropWidth=Math.round(Math.abs(x2-x1)),cropHeight=Math.round(Math.abs(y2-y1));
+  return {
+    x,y,width:cropWidth,height:cropHeight,
+    normalized:{
+      x:width?Number((x/width).toFixed(6)):0,y:height?Number((y/height).toFixed(6)):0,
+      width:width?Number((cropWidth/width).toFixed(6)):0,height:height?Number((cropHeight/height).toFixed(6)):0
+    }
+  };
+}
+
+export function validateFigureCrop(input={}){
+  const crop=normalizeCropRect(input.crop,input.imageWidth,input.imageHeight);
+  const errors=[];const warnings=[];
+  if(!(Number(input.imageWidth)>0&&Number(input.imageHeight)>0))errors.push('image-missing');
+  if(crop.width<20||crop.height<20)errors.push('crop-too-small');
+  if(!clean(input.assetId))errors.push('asset-id-missing');
+  else if(!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(clean(input.assetId)))errors.push('asset-id-invalid');
+  if(!(Number(input.sourcePage)>0))errors.push('source-page-missing');
+  if(!clean(input.titleEn)||!clean(input.titleKo))errors.push('title-missing');
+  if(!clean(input.deliveryPath))errors.push('delivery-path-missing');
+  if(!clean(input.altEn)||!clean(input.altKo))warnings.push('alt-text-incomplete');
+  if(!clean(input.pageImageChecksum))warnings.push('page-image-checksum-missing');
+  return {valid:errors.length===0,errors,warnings,crop};
+}
+
+export function buildFigureAssetFromCrop(input={}){
+  const validation=validateFigureCrop(input);
+  if(!validation.valid)throw new Error(validation.errors.join(', '));
+  const intake=input.intake||{};const source=intake.source||{};
+  const questionIds=list(input.questionIds).map(clean).filter(Boolean),conceptIds=list(input.conceptIds).map(clean).filter(Boolean);
+  const reviewReasons=[
+    'Source crop verification required',
+    'Copyright and permitted-use review required',
+    ...validation.warnings
+  ];
+  return {
+    id:clean(input.assetId),type:clean(input.type)||'figure',status:'draft',
+    title:{en:clean(input.titleEn),ko:clean(input.titleKo)},
+    source:{
+      publisher:clean(source.publisher),edition:clean(source.edition),figure:Number(input.figureNumber)||undefined,
+      pdfPage:Number(input.sourcePage),intakeId:clean(intake.intakeId),pdfChecksum:clean(source.checksum),
+      pageImage:{fileName:clean(input.pageImageFileName),checksum:clean(input.pageImageChecksum),width:Number(input.imageWidth),height:Number(input.imageHeight)},
+      crop:validation.crop
+    },
+    usage:{questionIds,conceptIds},
+    delivery:{path:clean(input.deliveryPath),zoom:true,fullscreen:true,alt:{en:clean(input.altEn),ko:clean(input.altKo)}},
+    review:{required:true,reasons:[...new Set(reviewReasons)]}
+  };
+}
+
+export function upsertFigureAssetRegistry(registry={},asset={}){
+  const next=clone(registry);next.schemaVersion=next.schemaVersion||'1.0.0';next.dataset=next.dataset||{id:'alp-media-assets'};next.assets=list(next.assets);
+  const index=next.assets.findIndex(item=>item?.id===asset?.id);
+  if(index>=0)next.assets[index]=clone(asset);else next.assets.push(clone(asset));
+  next.dataset.updatedAt=new Date().toISOString().slice(0,10);
+  return next;
+}
+
+export function createFigureCropEvidence(asset={},options={}){
+  if(!asset?.id)throw new Error('Figure asset이 필요합니다.');
+  return {
+    schemaVersion:'1.0',type:'alp-figure-crop-evidence',generatedAt:options.generatedAt||new Date().toISOString(),
+    assetId:asset.id,deliveryPath:asset.delivery?.path||'',source:clone(asset.source),usage:clone(asset.usage),review:clone(asset.review)
+  };
+}
