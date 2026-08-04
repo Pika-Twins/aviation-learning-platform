@@ -26,6 +26,7 @@ function renderParser(){
     return `<article class="parser-candidate"><div class="parser-candidate-head"><div><span class="parser-index">${index+1}</span><strong>${escapeHtml(item.id)}</strong></div><div>${issueBadges}</div></div><p>${escapeHtml(item.question.en)||'<em>Question missing</em>'}</p><ol>${choices}</ol><footer><span>Page ${item.source.page??'?'}</span><span>Confidence ${item.review.confidence}%</span></footer></article>`;
   }).join('');
   $('downloadParsedDraft').disabled=!summary.total;
+  $('openParsedReview').classList.toggle('hidden',!summary.total);
   $('parserLimitNotice').classList.toggle('hidden',questions.length<=50);
 }
 async function selectFile(event){const file=event.target.files?.[0];if(!file)return;if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){toast('PDF 파일만 선택할 수 있습니다.','warning');return;}selectedFile=file;$('pdfFileName').value=file.name;$('pdfTitle').value=file.name.replace(/\.pdf$/i,'');$('pdfFileSize').textContent=`${Math.round(file.size/1024/1024*10)/10} MB`;setState('체크섬 계산 중');$('pdfChecksum').value=await digest(file);if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(file);$('pdfPreview').data=objectUrl;setState('파일 준비','ready');toast('PDF 파일을 준비했습니다.','success');}
