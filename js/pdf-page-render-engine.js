@@ -1,5 +1,6 @@
 const clean=value=>String(value??'').trim();
 const finite=value=>Number.isFinite(Number(value))?Number(value):0;
+const clone=value=>JSON.parse(JSON.stringify(value??{}));
 
 export const PDFJS_VERSION='6.1.200';
 export const DEFAULT_RENDER_SCALE=2;
@@ -8,7 +9,7 @@ export const PDF_RENDER_HANDOFF_TTL_MS=24*60*60*1000;
 
 export function normalizePdfPageNumber(value,pageCount=1){
   const count=Math.max(1,Math.floor(finite(pageCount)||1));
-  return Math.min(count,Math.max(1,Math.floor(finite(value)||1)));
+  return Math.min(count,Math.max(1,Math.floor(finite(value)||1));
 }
 
 export function normalizePdfRotation(value=0){
@@ -38,6 +39,25 @@ export function calculatePdfRenderPlan({pageWidth=0,pageHeight=0,requestedScale=
     pixels:outputWidth*outputHeight,
     limited:scale<requested-.0001
   };
+}
+
+export function buildPdfRenderIntakeState(state={},input={}){
+  const next=clone(state),existing=next.intake||{},existingSource=existing.source||{};
+  const checksum=clean(input.pdfChecksum),sameSource=Boolean(checksum&&clean(existingSource.checksum)===checksum);
+  const pageNumber=normalizePdfPageNumber(input.pageNumber,input.pageCount||input.pageNumber||1);
+  const fingerprint=checksum.replace(/^sha256:/i,'').slice(0,12).toUpperCase()||String(Date.now());
+  next.intake={
+    ...existing,
+    intakeId:sameSource&&clean(existing.intakeId)?existing.intakeId:`PDF-RENDER-${fingerprint}`,
+    source:{
+      ...(sameSource?existingSource:{}),
+      fileName:clean(input.pdfFileName),
+      checksum,
+      pageRange:{start:pageNumber,end:pageNumber}
+    },
+    target:{...(existing.target||{}),bankId:clean(existing.target?.bankId)||'UNASSIGNED'}
+  };
+  return next;
 }
 
 export function buildPdfRenderHandoff(input={}){
