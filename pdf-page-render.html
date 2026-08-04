@@ -11,9 +11,9 @@
   <title>ALP PDF Page Renderer</title>
 </head>
 <body>
-<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>PDF Page Renderer <span>PDF.js</span></h1><p id="renderStatus">로컬 PDF를 선택하세요.</p></div><nav class="header-actions"><a id="returnLink" class="btn btn-secondary hidden" href="content-studio.html">이전 작업으로</a><a class="btn btn-secondary" href="pdf-import.html">PDF Import</a><a class="btn btn-secondary" href="figure-crop.html">Figure Crop</a></nav></header>
+<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>PDF Page Renderer <span>PDF.js</span></h1><p id="renderStatus">로컬 PDF를 선택하세요.</p></div><nav class="header-actions"><a id="returnLink" class="btn btn-secondary hidden" href="content-studio.html">이전 작업으로</a><a class="btn btn-secondary" href="pdf-ocr.html">PDF OCR</a><a class="btn btn-secondary" href="pdf-import.html">PDF Import</a><a class="btn btn-secondary" href="figure-crop.html">Figure Crop</a></nav></header>
 <main class="pdf-render-shell">
-  <section class="panel pdf-render-intro"><div><p class="eyebrow dark">LOCAL PDF RENDERING</p><h2>PDF 페이지를 원본 해상도 기반 이미지로 렌더링합니다</h2><p class="muted">PDF는 브라우저 밖으로 전송되지 않습니다. 선택한 페이지를 캔버스로 렌더링하고 IndexedDB를 통해 Figure Crop으로 전달합니다.</p></div><label class="btn btn-primary" for="pdfRenderFile">PDF 선택</label><input id="pdfRenderFile" class="visually-hidden" type="file" accept="application/pdf,.pdf" /></section>
+  <section class="panel pdf-render-intro"><div><p class="eyebrow dark">LOCAL PDF RENDERING</p><h2>PDF 페이지를 원본 해상도 기반 이미지로 렌더링합니다</h2><p class="muted">PDF는 브라우저 밖으로 전송되지 않습니다. 선택한 페이지를 캔버스로 렌더링하고 IndexedDB를 통해 Figure Crop으로 전달합니다. 여러 이미지 페이지의 텍스트 추출은 PDF OCR 작업공간을 사용하세요.</p></div><label class="btn btn-primary" for="pdfRenderFile">PDF 선택</label><input id="pdfRenderFile" class="visually-hidden" type="file" accept="application/pdf,.pdf" /></section>
   <section id="renderSummary" class="render-summary"><article><span>PDF</span><strong>파일 대기</strong></article><article><span>엔진</span><strong>준비 전</strong></article><article><span>페이지</span><strong>—</strong></article><article><span>렌더링</span><strong>—</strong></article></section>
   <section class="pdf-render-layout">
     <aside class="panel render-controls-panel">
