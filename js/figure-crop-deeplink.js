@@ -29,4 +29,4 @@ function applyPrefill(){
   $('cropForm')?.dispatchEvent(new Event('input',{bubbles:true}));
 }
 
-if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',()=>{setTimeout(applyPrefill,150);});
+if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',()=>{for(const delay of [100,500,1200])setTimeout(applyPrefill,delay);});
