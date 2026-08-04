@@ -65,6 +65,8 @@ The manifest is checked before local OCR starts. If the requested language is mi
 
 Deploy the repository web root, including HTML, CSS, JavaScript, JSON data, icons, `manifest.json`, `sw.js`, and generated `vendor/pdfjs` and `vendor/tesseract` assets when offline PDF workflows are required. Preserve relative paths.
 
+PDF Layout Assist has no additional runtime dependency. Its thresholding, projection-profile deskew, connected-region grouping, and overlays run through browser Canvas APIs.
+
 ## Cache release procedure
 
 1. Update the package version.
@@ -73,7 +75,7 @@ Deploy the repository web root, including HTML, CSS, JavaScript, JSON data, icon
 4. Verify all new application-shell paths are cached when needed.
 5. Run `npm run sync:pdfjs` when the pinned PDF.js version changes.
 6. Run `npm run sync:tesseract` when the pinned OCR library, core, or language data changes.
-7. Test first load, refresh, offline navigation, PDF rendering, OCR processing, Figure Crop handoff, and update activation.
+7. Test first load, refresh, offline navigation, PDF rendering, Layout Assist, OCR processing, Figure Crop handoff, and update activation.
 
 Generated PDF.js and Tesseract vendor files are not included in `APP_SHELL` because they are deployment assets. Once present, same-origin files are stored in runtime cache on first use; Tesseract language data also uses the library's browser cache.
 
@@ -83,7 +85,9 @@ Generated PDF.js and Tesseract vendor files are not included in `APP_SHELL` beca
 - Verify Golden Dashboard data loading.
 - Verify Content Studio, Review, Publish, and History navigation.
 - Open PDF Page Renderer and confirm the engine status reports `local` for an offline-capable deployment.
-- Render a PDF page and confirm Figure Crop receives it without a manual screenshot.
+- Render a PDF page and run Layout Assist. Confirm the overlay remains aligned at desktop and iPad widths.
+- Apply a small-angle correction, select a candidate, and confirm Figure Crop receives the adjusted page and initial crop.
+- Reset or redraw the crop and confirm the final Evidence JSON retains automatic-assist verification when assistance was used.
 - Open PDF OCR Intake, process one text-layer page and one image page, and confirm PDF.js and Tesseract both report `local`.
 - Confirm an OCR queue can pause, resume, edit text, mark pages reviewed, and create a Parsed Draft.
 - Confirm the service worker activates without missing assets.
