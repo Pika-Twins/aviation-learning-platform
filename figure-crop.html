@@ -11,7 +11,7 @@
   <title>ALP Figure Crop</title>
 </head>
 <body>
-<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Figure Crop <span>MVP</span></h1><p id="cropStatus">PDF 페이지 이미지를 선택하세요.</p></div><nav class="header-actions"><a class="btn btn-secondary" href="pdf-import.html">PDF Import</a><a class="btn btn-secondary" href="figure-library.html">Figure Library</a><a class="btn btn-secondary" href="figure-editor.html">Figure Editor</a></nav></header>
+<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Figure Crop <span>MVP</span></h1><p id="cropStatus">PDF 페이지 이미지를 선택하세요.</p></div><nav class="header-actions"><a id="returnToQuestion" class="btn btn-primary hidden" href="content-studio.html">문제로 돌아가기</a><a class="btn btn-secondary" href="pdf-import.html">PDF Import</a><a class="btn btn-secondary" href="figure-library.html">Figure Library</a><a class="btn btn-secondary" href="figure-editor.html">Figure Editor</a></nav></header>
 <main class="figure-crop-shell">
   <section class="panel crop-intro"><div><p class="eyebrow dark">SOURCE PAGE IMAGE</p><h2>PDF 페이지 이미지에서 Figure 영역을 선택합니다</h2><p class="muted">현재 MVP는 PDF 뷰어에서 저장하거나 캡처한 페이지 이미지(PNG·JPEG·WebP)를 사용합니다. 원본 PDF와 페이지 정보는 Intake Manifest에 연결됩니다.</p></div><label class="btn btn-primary" for="pageImageInput">페이지 이미지 선택</label><input id="pageImageInput" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" /></section>
   <section id="sourceSummary" class="crop-summary"><article><span>Intake</span><strong>확인 중</strong></article></section>
@@ -38,5 +38,6 @@
 <div id="toast" class="toast" role="status"></div>
 <script type="module" src="js/platform-shell.js"></script>
 <script type="module" src="js/figure-crop.js"></script>
+<script type="module" src="js/figure-crop-deeplink.js"></script>
 </body>
 </html>
