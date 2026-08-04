@@ -136,6 +136,7 @@ export function summarizeOcrWorkspace(workspace={}){
     if(page.source==='manual')counts.manual+=1;
   }
   const usable=pages.filter(page=>!page.skipped&&page.status!=='error'&&countOcrCharacters(page.text)>0).length;
+  const reviewRemaining=pages.filter(page=>!page.skipped&&page.status!=='error'&&!page.reviewed).length;
   const settled=counts.pending===0&&counts.running===0&&counts.error===0;
   return {
     total:pages.length,
@@ -143,8 +144,8 @@ export function summarizeOcrWorkspace(workspace={}){
     usable,
     progress:pages.length?Math.round((counts.complete+counts.skipped)/pages.length*100):0,
     settled,
-    readyForParser:settled&&usable>0,
-    reviewRemaining:pages.filter(page=>!page.skipped&&page.status!=='error'&&!page.reviewed).length
+    readyForParser:settled&&usable>0&&reviewRemaining===0,
+    reviewRemaining
   };
 }
 
@@ -180,7 +181,7 @@ export function isOcrHandoffExpired(handoff={},now=Date.now()){
   return !expiresAt||expiresAt<=Number(now);
 }
 
-export function buildOcrIntakeState(state={},workspace={},bankId='UNASSIGNED'){
+export function buildOcrIntakeState(state={},workspace={},bankId=''){
   const next=clone(state),existing=next.intake||{},existingSource=existing.source||{};
   const source=workspace.source||{},checksum=clean(source.checksum);
   const sameSource=Boolean(checksum&&clean(existingSource.checksum)===checksum);
@@ -203,7 +204,7 @@ export function buildOcrIntakeState(state={},workspace={},bankId='UNASSIGNED'){
       checksum,
       pageRange:{start:range.start,end:range.end,count:range.count}
     },
-    target:{...(existing.target||{}),bankId:clean(existing.target?.bankId)||clean(bankId)||'UNASSIGNED',workflow:'pdf-ocr-to-parser'},
+    target:{...(existing.target||{}),bankId:clean(bankId)||clean(existing.target?.bankId)||'UNASSIGNED',workflow:'pdf-ocr-to-parser'},
     extraction:{mode:'browser-ocr-assisted',textStatus:'reviewed',figureStatus:existing.extraction?.figureStatus||'pending',ocrRequired:false},
     createdAt:sameSource&&existing.createdAt?existing.createdAt:new Date().toISOString()
   };
