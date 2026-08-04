@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildFigureLinkState,extractFigureReferences,figureCropUrl} from '../js/figure-reference-engine.js';
+import {buildFigureLinkState,extractFigureReferences,figureCropUrl,pdfPageRenderUrl} from '../js/figure-reference-engine.js';
 
 const assets=[
   {id:'figure-127-airspace-classification',status:'pending-extraction',source:{figure:127},title:{en:'Airspace Classification'},usage:{questionIds:['Q-001']}},
@@ -47,5 +47,14 @@ test('builds a Figure Crop deep link',()=>{
   const url=figureCropUrl({number:127,suffix:''},'FAA-ATP-SU6-001');
   assert.ok(url.includes('figure=127'));
   assert.ok(url.includes('question=FAA-ATP-SU6-001'));
+  assert.ok(url.includes('return='));
+});
+
+test('builds a PDF Page Renderer deep link with source page context',()=>{
+  const url=pdfPageRenderUrl({number:128,suffix:'A'},'FAA-ATP-SU6-009',443);
+  assert.ok(url.startsWith('pdf-page-render.html?'));
+  assert.ok(url.includes('figure=128A'));
+  assert.ok(url.includes('question=FAA-ATP-SU6-009'));
+  assert.ok(url.includes('page=443'));
   assert.ok(url.includes('return='));
 });
