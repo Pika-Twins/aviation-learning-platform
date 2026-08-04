@@ -42,3 +42,17 @@ test('OCR controller processes pages sequentially and releases worker memory',()
   assert.ok(source.includes('canvas.width=0;canvas.height=0'));
   assert.ok(source.includes("workspace.settings.textLayerMode==='force-ocr'"));
 });
+
+test('PDF OCR workflow is registered for release and offline navigation',()=>{
+  const release=JSON.parse(fs.readFileSync(new URL('../release-manifest.json',import.meta.url),'utf8'));
+  const sw=fs.readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+  assert.ok(release.entryPoints.includes('pdf-ocr.html'));
+  for(const path of ['./pdf-ocr.html','./css/pdf-ocr.css','./js/pdf-ocr-engine.js','./js/tesseract-loader.js','./js/pdf-ocr.js','./js/pdf-ocr-parser-bridge.js'])assert.ok(sw.includes(path),path);
+});
+
+test('existing PDF entry points link to OCR Intake',()=>{
+  for(const file of ['pdf-import.html','pdf-page-render.html']){
+    const html=fs.readFileSync(new URL(`../${file}`,import.meta.url),'utf8');
+    assert.ok(html.includes('pdf-ocr.html'),file);
+  }
+});
