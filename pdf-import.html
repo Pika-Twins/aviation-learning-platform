@@ -11,9 +11,9 @@
   <title>ALP PDF Import</title>
 </head>
 <body>
-<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>PDF Import <span>MVP</span></h1></div><nav class="header-actions"><a class="btn btn-secondary" href="import.html">JSON Import</a><a class="btn btn-secondary" href="content-studio.html">Content Studio</a><a class="btn btn-secondary" href="rc-status.html">Release Status</a></nav></header>
+<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>PDF Import <span>Text Parser</span></h1></div><nav class="header-actions"><a class="btn btn-secondary" href="import.html">JSON Import</a><a class="btn btn-secondary" href="content-studio.html">Content Studio</a><a class="btn btn-secondary" href="rc-status.html">Release Status</a></nav></header>
 <main class="pdf-import-shell">
-  <section class="panel pdf-intake-hero"><div><p class="eyebrow dark">SOURCE INTAKE</p><h2>PDF를 검수 가능한 Draft Batch로 준비합니다</h2><p class="muted">파일은 브라우저 밖으로 전송되지 않습니다. 체크섬과 출처 메타데이터를 생성한 뒤 Content Studio용 Draft JSON을 만듭니다.</p></div><label class="btn btn-primary" for="pdfFile">PDF 선택</label><input id="pdfFile" class="visually-hidden" type="file" accept="application/pdf,.pdf" /></section>
+  <section class="panel pdf-intake-hero"><div><p class="eyebrow dark">SOURCE INTAKE</p><h2>PDF를 검수 가능한 Draft Batch로 준비합니다</h2><p class="muted">파일은 브라우저 밖으로 전송되지 않습니다. 체크섬과 출처 메타데이터를 생성하고, PDF 텍스트 레이어를 문항 후보로 분석할 수 있습니다.</p></div><label class="btn btn-primary" for="pdfFile">PDF 선택</label><input id="pdfFile" class="visually-hidden" type="file" accept="application/pdf,.pdf" /></section>
   <section class="pdf-import-grid">
     <form id="pdfIntakeForm" class="panel" novalidate>
       <div class="section-head"><div><p class="eyebrow dark">IMPORT MANIFEST</p><h2>출처 정보</h2></div><span id="pdfState" class="pdf-state">파일 대기</span></div>
@@ -29,12 +29,26 @@
         <label class="span-2">SHA-256 체크섬<input id="pdfChecksum" readonly /></label>
       </div>
       <div id="pdfMessages" class="pdf-messages" role="status"></div>
-      <div class="pdf-actions"><button id="buildIntake" class="btn btn-primary" type="submit">Intake 생성</button><button id="downloadIntake" class="btn btn-secondary" type="button" disabled>Intake JSON</button><button id="downloadDraft" class="btn btn-secondary" type="button" disabled>Draft Batch JSON</button></div>
+      <div class="pdf-actions"><button id="buildIntake" class="btn btn-primary" type="submit">Intake 생성</button><button id="downloadIntake" class="btn btn-secondary" type="button" disabled>Intake JSON</button><button id="downloadDraft" class="btn btn-secondary" type="button" disabled>빈 Draft JSON</button></div>
     </form>
     <aside class="panel pdf-preview-panel">
       <div class="section-head"><div><p class="eyebrow dark">LOCAL PREVIEW</p><h2>PDF 미리보기</h2></div><span id="pdfFileSize">0 MB</span></div>
       <object id="pdfPreview" type="application/pdf"><div class="empty-state">PDF를 선택하면 브라우저에서 미리볼 수 있습니다.</div></object>
     </aside>
+  </section>
+  <section class="panel pdf-parser-panel">
+    <div class="section-head"><div><p class="eyebrow dark">TEXT-LAYER ASSISTED PARSER</p><h2>PDF 텍스트를 문항 후보로 분석</h2><p class="muted">PDF 뷰어에서 텍스트를 복사해 붙여넣거나 TXT 파일을 불러오세요. 이미지 PDF의 OCR은 아직 포함되지 않습니다.</p></div><div class="pdf-actions"><label class="btn btn-secondary" for="pdfTextFile">TXT 불러오기</label><input id="pdfTextFile" class="visually-hidden" type="file" accept="text/plain,.txt" /><button id="clearPdfText" class="btn btn-secondary" type="button">텍스트 지우기</button></div></div>
+    <div class="parser-controls">
+      <label>ID Prefix<input id="pdfParserPrefix" value="PDF" /></label>
+      <label>시작 번호<input id="pdfParserStart" type="number" min="1" value="1" /></label>
+      <button id="parsePdfText" class="btn btn-primary" type="button">문항 후보 분석</button>
+      <button id="downloadParsedDraft" class="btn btn-secondary" type="button" disabled>Parsed Draft JSON</button>
+    </div>
+    <label class="parser-text-label" for="pdfExtractedText">추출 텍스트</label>
+    <textarea id="pdfExtractedText" class="parser-textarea" spellcheck="false" placeholder="--- Page 12 ---&#10;Q1. What is the base of Class A airspace?&#10;A. 12,000 feet AGL.&#10;B. 14,500 feet MSL.&#10;C. FL 180.&#10;Answer: C&#10;Explanation: Class A begins at FL 180."></textarea>
+    <div id="parserSummary" class="pdf-summary parser-summary"></div>
+    <div id="parserCandidates" class="parser-candidates"></div>
+    <p id="parserLimitNotice" class="muted hidden">성능을 위해 화면에는 처음 50개 후보만 표시되며, 다운로드 JSON에는 전체 후보가 포함됩니다.</p>
   </section>
   <section class="panel"><div class="section-head"><div><p class="eyebrow dark">PIPELINE STATUS</p><h2>Draft 생성 결과</h2></div><a id="openContentStudio" class="btn btn-secondary hidden" href="content-studio.html">Content Studio 열기</a></div><div id="pdfSummary" class="pdf-summary"><div class="empty-state">아직 생성된 Intake가 없습니다.</div></div></section>
 </main>
