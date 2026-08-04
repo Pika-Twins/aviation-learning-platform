@@ -1,0 +1,95 @@
+import {calculatePdfRenderPlan,normalizePdfPageNumber,normalizePdfRotation,pdfRenderFileName} from './pdf-page-render-engine.js';
+import {savePdfRenderHandoff} from './pdf-page-render-handoff.js';
+import {loadPdfJs} from './pdfjs-loader.js';
+
+const INTAKE_KEY='alp-pdf-intake-v1';
+const $=id=>document.getElementById(id);
+let pdfDocument=null;
+let pdfFile=null;
+let pdfChecksum='';
+let pdfEngine=null;
+let currentRenderTask=null;
+let lastPlan=null;
+let rendered=false;
+
+function readJson(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
+function toast(message,tone='info'){dispatchEvent(new CustomEvent('alp:toast',{detail:{message,tone}}));const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2200);}
+function setStatus(message,state=''){ $('renderStatus').textContent=message;$('canvasState').textContent=message;$('canvasState').className=`render-state ${state}`.trim(); }
+function escapeHtml(value){return String(value??'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));}
+async function digest(buffer){const hash=await crypto.subtle.digest('SHA-256',buffer.slice(0));return `sha256:${[...new Uint8Array(hash)].map(byte=>byte.toString(16).padStart(2,'0')).join('')}`;}
+function contextParams(){const params=new URLSearchParams(location.search);return {figure:params.get('figure')||'',questionId:params.get('question')||'',returnUrl:params.get('return')||''};}
+function renderSummary(){
+  const page=pdfDocument?normalizePdfPageNumber($('pageNumber').value,pdfDocument.numPages):0;
+  const values=[['PDF',pdfFile?.name||'파일 대기'],['엔진',pdfEngine?`PDF.js ${pdfEngine.version} · ${pdfEngine.source}`:'준비 전'],['페이지',pdfDocument?`${page} / ${pdfDocument.numPages}`:'—'],['렌더링',lastPlan?`${lastPlan.outputWidth} × ${lastPlan.outputHeight}px`:'—']];
+  $('renderSummary').innerHTML=values.map(([label,value])=>`<article><span>${label}</span><strong>${escapeHtml(value)}</strong></article>`).join('');
+}
+function updateControls(){
+  const ready=Boolean(pdfDocument);
+  for(const id of ['pageNumber','renderScale','renderRotation','renderPage'])$(id).disabled=!ready;
+  $('previousPage').disabled=!ready||Number($('pageNumber').value)<=1;
+  $('nextPage').disabled=!ready||Number($('pageNumber').value)>=Number(pdfDocument?.numPages||0);
+  $('downloadRenderedPage').disabled=!rendered;
+  $('sendToFigureCrop').disabled=!rendered;
+  $('pageCount').textContent=`/ ${pdfDocument?.numPages||0}`;
+}
+function showWarnings(messages=[]){$('renderWarnings').innerHTML=messages.map(message=>`<p>${escapeHtml(message)}</p>`).join('');}
+async function loadPdf(file){
+  if(!file)return;
+  setStatus('PDF를 분석하는 중입니다.','busy');
+  rendered=false;lastPlan=null;pdfDocument=null;pdfFile=file;updateControls();renderSummary();
+  const buffer=await file.arrayBuffer();
+  const [engine,checksum]=await Promise.all([loadPdfJs(),digest(buffer)]);
+  pdfEngine=engine;pdfChecksum=checksum;
+  const loadingTask=engine.module.getDocument({data:new Uint8Array(buffer),isEvalSupported:false,stopAtErrors:false});
+  loadingTask.onPassword=(updatePassword,reason)=>{const password=prompt(reason===2?'PDF 암호가 올바르지 않습니다. 다시 입력하세요.':'PDF 암호를 입력하세요.');if(password===null){loadingTask.destroy();return;}updatePassword(password);};
+  loadingTask.onProgress=progress=>{if(progress?.total)$('renderStatus').textContent=`PDF 로딩 ${Math.round(progress.loaded/progress.total*100)}%`;};
+  pdfDocument=await loadingTask.promise;
+  $('pageNumber').max=pdfDocument.numPages;
+  $('pageNumber').value=normalizePdfPageNumber(new URLSearchParams(location.search).get('page')||1,pdfDocument.numPages);
+  updateControls();renderSummary();
+  await renderCurrentPage();
+  toast(`PDF ${pdfDocument.numPages}페이지를 불러왔습니다.`,'success');
+}
+async function renderCurrentPage(){
+  if(!pdfDocument)return;
+  const pageNumber=normalizePdfPageNumber($('pageNumber').value,pdfDocument.numPages);
+  $('pageNumber').value=pageNumber;
+  if(currentRenderTask){try{currentRenderTask.cancel();}catch{}}
+  setStatus(`페이지 ${pageNumber} 렌더링 중`,'busy');rendered=false;updateControls();showWarnings([]);
+  const page=await pdfDocument.getPage(pageNumber);
+  const baseViewport=page.getViewport({scale:1,rotation:0});
+  lastPlan=calculatePdfRenderPlan({pageWidth:baseViewport.width,pageHeight:baseViewport.height,requestedScale:$('renderScale').value,rotation:$('renderRotation').value});
+  const viewport=page.getViewport({scale:lastPlan.scale,rotation:lastPlan.rotation});
+  const canvas=$('pdfPageCanvas'),context=canvas.getContext('2d',{alpha:false});
+  canvas.width=Math.round(viewport.width);canvas.height=Math.round(viewport.height);
+  currentRenderTask=page.render({canvasContext:context,viewport,background:'rgb(255,255,255)'});
+  try{await currentRenderTask.promise;}catch(error){if(error?.name==='RenderingCancelledException')return;throw error;}finally{currentRenderTask=null;}
+  rendered=true;$('renderEmpty').classList.add('hidden');
+  const warnings=[];
+  if(lastPlan.limited)warnings.push(`요청 배율 ${lastPlan.requestedScale}×가 메모리 보호를 위해 ${lastPlan.scale}×로 제한되었습니다.`);
+  if(pdfEngine?.source==='cdn')warnings.push('로컬 PDF.js 자산이 없어 CDN 대체 모드로 실행 중입니다. 완전한 오프라인 배포 전 sync:pdfjs를 실행하세요.');
+  showWarnings(warnings);setStatus(`페이지 ${pageNumber} 준비 완료`,'ready');renderSummary();updateControls();
+}
+function canvasBlob(){return new Promise((resolve,reject)=>$('pdfPageCanvas').toBlob(blob=>blob?resolve(blob):reject(new Error('PNG 생성에 실패했습니다.')),'image/png'));}
+async function downloadPage(){
+  const blob=await canvasBlob(),url=URL.createObjectURL(blob),anchor=document.createElement('a');anchor.href=url;anchor.download=pdfRenderFileName(pdfFile?.name,$('pageNumber').value);anchor.click();URL.revokeObjectURL(url);toast('렌더링 페이지 PNG를 다운로드했습니다.','success');
+}
+async function sendToCrop(){
+  if(!rendered)return;
+  const blob=await canvasBlob(),intakeState=readJson(INTAKE_KEY),context=contextParams(),pageNumber=normalizePdfPageNumber($('pageNumber').value,pdfDocument.numPages);
+  setStatus('Figure Crop 전달 데이터를 저장하는 중입니다.','busy');
+  const handoff=await savePdfRenderHandoff({blob,fileName:pdfRenderFileName(pdfFile?.name,pageNumber),pdfFileName:pdfFile?.name,pdfChecksum,pageNumber,pageCount:pdfDocument.numPages,rotation:normalizePdfRotation($('renderRotation').value),scale:lastPlan?.scale,renderedWidth:$('pdfPageCanvas').width,renderedHeight:$('pdfPageCanvas').height,intakeId:intakeState?.intake?.intakeId,figure:context.figure,questionId:context.questionId,returnUrl:context.returnUrl||`pdf-page-render.html?page=${pageNumber}`});
+  const params=new URLSearchParams({handoff:handoff.id,page:String(pageNumber)});if(context.figure)params.set('figure',context.figure);if(context.questionId)params.set('question',context.questionId);params.set('return',context.returnUrl||`pdf-page-render.html?page=${pageNumber}`);
+  location.href=`figure-crop.html?${params.toString()}`;
+}
+function movePage(delta){if(!pdfDocument)return;$('pageNumber').value=normalizePdfPageNumber(Number($('pageNumber').value)+delta,pdfDocument.numPages);renderCurrentPage().catch(handleError);}
+function handleError(error){console.error(error);setStatus(error.message||'처리 중 오류가 발생했습니다.','error');toast(error.message||'처리 중 오류가 발생했습니다.','warning');}
+function bind(){
+  $('pdfRenderFile').addEventListener('change',event=>loadPdf(event.target.files?.[0]).catch(handleError));
+  $('previousPage').addEventListener('click',()=>movePage(-1));$('nextPage').addEventListener('click',()=>movePage(1));
+  $('pageNumber').addEventListener('change',()=>renderCurrentPage().catch(handleError));$('renderScale').addEventListener('change',()=>renderCurrentPage().catch(handleError));$('renderRotation').addEventListener('change',()=>renderCurrentPage().catch(handleError));$('renderPage').addEventListener('click',()=>renderCurrentPage().catch(handleError));
+  $('downloadRenderedPage').addEventListener('click',()=>downloadPage().catch(handleError));$('sendToFigureCrop').addEventListener('click',()=>sendToCrop().catch(handleError));
+  const context=contextParams();if(context.returnUrl){$('returnLink').href=context.returnUrl;$('returnLink').classList.remove('hidden');}
+  renderSummary();updateControls();
+}
+document.addEventListener('DOMContentLoaded',bind);
