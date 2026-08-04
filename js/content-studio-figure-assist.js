@@ -1,4 +1,4 @@
-import {buildFigureLinkState,figureCropUrl} from './figure-reference-engine.js';
+import {buildFigureLinkState,figureCropUrl,pdfPageRenderUrl} from './figure-reference-engine.js';
 import {MEDIA_EDITOR_STORAGE_KEY} from './content-studio-media-registry.js';
 
 const $=selector=>document.querySelector(selector);
@@ -9,12 +9,12 @@ let renderQueued=false;
 
 function field(path){return document.querySelector(`[data-path="${path}"]`)?.value??'';}
 function selectedMedia(){return [...document.querySelectorAll('#selectedMedia [data-toggle-media]')].map(node=>node.dataset.toggleMedia).filter(Boolean);}
-function activeQuestion(){return {id:$('#questionId')?.value||'',content:{en:{question:field('content.en.question'),explanation:field('content.en.explanation')},ko:{question:field('content.ko.question'),explanation:field('content.ko.explanation')}},media:selectedMedia()};}
+function activeQuestion(){return {id:$('#questionId')?.value||'',source:{pdfPage:Number(field('source.pdfPage'))||null},content:{en:{question:field('content.en.question'),explanation:field('content.en.explanation')},ko:{question:field('content.ko.question'),explanation:field('content.ko.explanation')}},media:selectedMedia()};}
 function calculate(){return buildFigureLinkState({question:activeQuestion(),assets:registry.assets||[],selectedMedia:selectedMedia()});}
 function assetLabel(asset){return `${asset.title?.ko||asset.title?.en||asset.id} · ${asset.status||asset.type||'draft'}`;}
 
-function renderRow(row,questionId){
-  if(row.status==='missing')return `<article class="figure-assist-row" data-state="missing"><div><strong>${escapeHtml(row.reference.label)}</strong><span>일치하는 Figure 자산이 없습니다.</span></div><a class="figure-assist-action" href="${escapeHtml(figureCropUrl(row.reference,questionId))}">Figure Crop 생성</a></article>`;
+function renderRow(row,question){
+  if(row.status==='missing')return `<article class="figure-assist-row" data-state="missing"><div><strong>${escapeHtml(row.reference.label)}</strong><span>일치하는 Figure 자산이 없습니다.</span></div><div class="figure-assist-actions"><a class="figure-assist-action" href="${escapeHtml(pdfPageRenderUrl(row.reference,question.id,question.source?.pdfPage))}">PDF 페이지 렌더링</a><a href="${escapeHtml(figureCropUrl(row.reference,question.id))}">이미지 직접 선택</a></div></article>`;
   if(row.status==='linked'){
     const asset=row.linked[0];
     return `<article class="figure-assist-row" data-state="linked"><div><strong>${escapeHtml(row.reference.label)}</strong><span>${escapeHtml(assetLabel(asset))}</span></div><div class="figure-assist-actions"><a href="figure-editor.html?asset=${encodeURIComponent(asset.id)}">자산 검수</a><button type="button" data-unlink-asset="${escapeHtml(asset.id)}">연결 해제</button></div></article>`;
@@ -34,11 +34,12 @@ function applyGate(state){
 function render(){
   renderQueued=false;
   const root=$('#figureAssist');if(!root)return;
+  const question=activeQuestion();
   currentState=calculate();
   root.dataset.ready=String(currentState.ready);
   $('#figureAssistState').textContent=!currentState.required?'참조 없음':currentState.ready?'Figure 연결 완료':'Figure 연결 필요';
   $('#figureReferenceBadges').innerHTML=currentState.references.map(reference=>`<span>${escapeHtml(reference.label)}</span>`).join('')||'<span>질문과 해설에서 Figure 번호가 발견되지 않았습니다.</span>';
-  $('#figureAssistRows').innerHTML=currentState.rows.map(row=>renderRow(row,activeQuestion().id)).join('')||'<p class="figure-assist-empty">Figure 참조가 있는 문항에서 자동 추천이 표시됩니다.</p>';
+  $('#figureAssistRows').innerHTML=currentState.rows.map(row=>renderRow(row,question)).join('')||'<p class="figure-assist-empty">Figure 참조가 있는 문항에서 자동 추천이 표시됩니다.</p>';
   const bulk=$('#connectRecommendedFigures');
   bulk.classList.toggle('hidden',!currentState.recommendedAssetIds.length);
   bulk.disabled=!currentState.recommendedAssetIds.length;
@@ -66,7 +67,7 @@ async function reloadRegistry(){
   render();
 }
 function bind(){
-  document.addEventListener('input',event=>{if(event.target.matches('[data-path^="content."]'))scheduleRender();});
+  document.addEventListener('input',event=>{if(event.target.matches('[data-path^="content."],[data-path="source.pdfPage"]'))scheduleRender();});
   document.addEventListener('change',event=>{if(event.target.matches('#questionSelect'))setTimeout(render,0);});
   document.addEventListener('click',event=>{
     const connect=event.target.closest('[data-connect-asset]')?.dataset.connectAsset;
