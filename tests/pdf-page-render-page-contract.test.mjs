@@ -9,7 +9,8 @@ test('PDF Page Renderer exposes file, navigation, render, and crop handoff contr
 
 test('PDF.js loader is local-first with one pinned CDN fallback',()=>{
   const source=fs.readFileSync(new URL('../js/pdfjs-loader.js',import.meta.url),'utf8');
-  assert.ok(source.includes("PDFJS_LOCAL_MODULE='./vendor/pdfjs/pdf.mjs'"));
+  assert.ok(source.includes("PDFJS_LOCAL_MODULE='../vendor/pdfjs/pdf.mjs'"));
+  assert.ok(source.includes("new URL(PDFJS_LOCAL_WORKER,import.meta.url).href"));
   assert.ok(source.includes('pdfjs-dist@${PDFJS_VERSION}/build/pdf.min.mjs'));
   assert.ok(source.indexOf('importLocal()')<source.indexOf('importCdn(localError)'));
   assert.equal((source.match(/cdn\.jsdelivr\.net/g)||[]).length,2);
@@ -29,4 +30,12 @@ test('PDF.js vendor sync pins version and license',()=>{
   assert.ok(source.includes("const VERSION='6.1.200'"));
   assert.ok(source.includes("target:'LICENSE'"));
   assert.ok(source.includes("license:'Apache-2.0'"));
+});
+
+test('PDF Page Renderer is registered for release and offline app shell',()=>{
+  const release=JSON.parse(fs.readFileSync(new URL('../release-manifest.json',import.meta.url),'utf8'));
+  assert.ok(release.entryPoints.includes('pdf-page-render.html'));
+  const sw=fs.readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+  for(const path of ['./pdf-page-render.html','./css/pdf-page-render.css','./js/pdf-page-render-engine.js','./js/pdf-page-render-handoff.js','./js/pdfjs-loader.js','./js/pdf-page-render.js','./js/figure-crop-render-handoff.js'])assert.ok(sw.includes(path),path);
+  assert.ok(!sw.includes("'./vendor/pdfjs/pdf.mjs'"),'optional vendor asset must not break app-shell installation');
 });
