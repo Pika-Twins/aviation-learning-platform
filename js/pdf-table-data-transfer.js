@@ -10,8 +10,15 @@ function toast(message,tone='info'){dispatchEvent(new CustomEvent('alp:toast',{d
 function pageBlob(){return new Promise((resolve,reject)=>$('pdfPageCanvas').toBlob(blob=>blob?resolve(blob):reject(new Error('페이지 PNG 생성에 실패했습니다.')),'image/png'));}
 function safeBase(value=''){return String(value||'pdf').replace(/\.pdf$/i,'').replace(/[^A-Za-z0-9가-힣._-]+/g,'-').replace(/^-|-$/g,'')||'pdf';}
 
+function ensureButton(){
+  let button=$('sendToTableData');if(button)return button;
+  const anchor=$('clearStructureSelection'),section=anchor?.closest('.structure-assist-controls');if(!section)return null;
+  button=document.createElement('button');button.id='sendToTableData';button.className='btn btn-primary';button.type='button';button.disabled=true;button.textContent='표를 선택해 데이터 추출';anchor.insertAdjacentElement('afterend',button);
+  button.addEventListener('click',()=>send().catch(error=>toast(error.message||'표 데이터 전달에 실패했습니다.','warning')));return button;
+}
+
 function refresh(){
-  const button=$('sendToTableData');if(!button)return;const table=selectedTable(),rendered=Boolean($('renderEmpty')?.classList.contains('hidden'));
+  const button=ensureButton();if(!button)return;const table=selectedTable(),rendered=Boolean($('renderEmpty')?.classList.contains('hidden'));
   button.disabled=!rendered||!table;button.textContent=table?`${table.label||'선택 표'} 데이터 추출`:'표를 선택해 데이터 추출';
 }
 
@@ -27,8 +34,7 @@ async function send(){
 }
 
 function bind(){
-  $('sendToTableData')?.addEventListener('click',()=>send().catch(error=>toast(error.message||'표 데이터 전달에 실패했습니다.','warning')));
-  addEventListener('alp:pdf-structure-state',refresh);addEventListener('alp:pdf-page-rendered',refresh);addEventListener('alp:pdf-layout-applied',refresh);refresh();
+  ensureButton();addEventListener('alp:pdf-structure-state',refresh);addEventListener('alp:pdf-page-rendered',refresh);addEventListener('alp:pdf-layout-applied',refresh);refresh();
 }
 
 document.addEventListener('DOMContentLoaded',bind);
