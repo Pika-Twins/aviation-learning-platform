@@ -2,9 +2,9 @@
 
 ## Purpose
 
-PDF Layout Assist reduces repetitive manual work between PDF Page Renderer and Figure Crop. It proposes a small-angle deskew correction and up to six likely Figure regions on the currently rendered page.
+PDF Layout Assist reduces repetitive manual work between PDF Page Renderer and Figure Crop. It proposes a small-angle deskew correction, up to six likely Figure regions, positioned page-text blocks, and numbered caption-to-Figure relationships.
 
-It is an assistive review tool. It does not approve a crop, identify a Figure number, or publish an asset automatically.
+It is an assistive review tool. It does not approve a crop, prove a caption relationship, or publish an asset automatically.
 
 ## Workflow
 
@@ -14,10 +14,12 @@ It is an assistive review tool. It does not approve a crop, identify a Figure nu
 4. Review the proposed correction angle and confidence.
 5. Apply the angle only when the page visibly needs correction.
 6. Review the blue Figure candidate boxes.
-7. Select one candidate, or leave all candidates unselected to transfer the full page.
-8. Send the page to Figure Crop.
-9. Compare the suggested crop with the original source and adjust the selection manually.
-10. Complete Figure metadata and retain the generated crop evidence.
+7. Select **텍스트 레이어 캡션 분석**, or use candidate-band OCR for an image PDF.
+8. Review green caption boxes and proposed Figure-number relationships.
+9. Select one relationship. Its Figure candidate is selected at the same time.
+10. Send the page to Figure Crop.
+11. Compare the suggested number and crop with the original source and adjust them manually.
+12. Complete Figure metadata and retain the generated crop evidence.
 
 ## Deskew method
 
@@ -39,25 +41,48 @@ The confidence value is a heuristic comparison score. It is not a probability an
 
 Dense paragraphs, tables, decorative borders, or multi-part diagrams may produce false positives or split candidates. The operator must choose and refine the final crop.
 
+## Page text and caption method
+
+- PDF.js positioned text items are mapped to rendered-page coordinates.
+- Items on the same baseline are grouped into text lines.
+- Nearby non-caption lines are combined into body blocks.
+- Lines containing supported `Figure`, `Fig.`, `그림`, or `도표` references become caption blocks.
+- Caption blocks are matched to candidates using distance, horizontal overlap, center alignment, and candidate score.
+- The selected relationship automatically selects the corresponding Figure candidate.
+
+For image PDFs, the operator can run sequential OCR on narrow bands above and below the top four Figure candidates. Full-page OCR is not repeated in this workflow.
+
+See `docs/PDF_CAPTION_LINK_ASSIST.md` for supported reference formats, OCR behavior, and scoring details.
+
 ## Evidence
 
-When a selected candidate is transferred to Figure Crop, the handoff retains:
+When a selected candidate and caption relationship are transferred to Figure Crop, the handoff retains:
 
 - deskew correction angle and confidence
 - whether the correction was applied
 - candidate count
 - selected candidate ID and score
-- pixel crop coordinates
-- normalized crop coordinates
+- pixel and normalized candidate coordinates
+- normalized Figure reference and number
+- complete caption text and source mode
+- caption OCR confidence when available
+- caption rectangle
+- relationship score, distance, and overlap
+- page line and block counts
 - detection method identifiers
 
-The Figure asset stores this under `source.extractionAssist`. Its review reasons include `Automatic layout assist verification required`.
+The Figure asset stores this under `source.extractionAssist`. Its review reasons include:
+
+- `Automatic layout assist verification required`
+- `Automatic caption linkage verification required`, when a caption relationship was selected
 
 ## Device and privacy model
 
 - All analysis runs in the browser.
 - No page pixels are uploaded.
-- Analysis uses a reduced image to limit CPU and memory use.
+- Figure analysis uses a reduced image to limit CPU and memory use.
+- Caption-band OCR uses one existing Tesseract worker sequentially.
+- Temporary OCR canvases are released after each band.
 - The final handoff uses the existing IndexedDB rendered-page record.
 - Page and crop evidence continue to expire or persist according to the existing PDF Page Renderer and Figure Crop rules.
 
@@ -68,9 +93,10 @@ This increment does not provide:
 - perspective correction
 - automatic page-edge detection
 - table structure recognition
-- caption-to-Figure association
-- automatic Figure number recognition
+- guaranteed caption-to-Figure association
+- captions without explicit Figure numbers
+- semantic diagram understanding
 - multiple candidate export in one action
 - automatic acceptance or publication
 
-Pages with severe perspective distortion, photographs, low contrast, or complex multi-column layouts should use manual Figure Crop review.
+Pages with severe perspective distortion, photographs, low contrast, unnumbered captions, or complex multi-column layouts should use manual Figure Crop review.
