@@ -1,8 +1,8 @@
 {
-  "name": "Aviation Learning Platform",
-  "short_name": "ALP CBT",
-  "description": "ATPL bilingual CBT learning platform v0.3",
-  "start_url": "./index.html",
+  "name": "Aviation Learning Platform Local Edition",
+  "short_name": "ALP Local",
+  "description": "Single-user offline aviation CBT and question-bank platform",
+  "start_url": "./platform.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f4f7fb",
