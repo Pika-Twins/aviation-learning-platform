@@ -28,13 +28,15 @@ Delivered or in active development:
 - Flashcards with self-rating, resume, bilingual display, and prior-rating priority
 - Weekly study-plan builder using due reviews, wrong answers, unseen questions, difficult cards, and a final mock exam
 - Flashcard analytics with period trends, active-dataset isolation, difficult-card ranking, improvement signals, and chapter breakdowns
+- Weekly plan completion and outcome analytics using study, flashcard, and mock-exam evidence
+- Adaptive next-plan regeneration with bounded workload changes and weak-chapter priority
 
 Next candidates:
 
-- Plan regeneration after mock-exam results
-- Full browser automation for the flashcard, analytics, and study-plan journeys
+- Full browser automation for the flashcard, analytics, study-plan, and adaptive-regeneration journeys
 - Improved keyboard and screen-reader acceptance rehearsal
-- Weekly plan completion and outcome analytics
+- Weekly plan history that compares multiple completed plan cycles
+- Optional learner-controlled adaptation sensitivity presets
 
 ## v1.1 Content operations
 
