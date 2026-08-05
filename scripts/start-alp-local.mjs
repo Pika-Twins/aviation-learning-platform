@@ -38,8 +38,8 @@ function parseArgs(values){
 async function checkLauncher(){
   const instance=await startLocalPcServer({root:ROOT,port:0,writeState:false});
   try{
-    const health=await waitForLocalServer(instance.origin),platform=await fetch(`${instance.origin}/platform.html`,{cache:'no-store'}),manager=await fetch(`${instance.origin}/local-bank-manager.html`,{cache:'no-store'});
-    if(health.root!==instance.root||!platform.ok||!manager.ok)throw new Error('필수 화면 상태 점검에 실패했습니다.');
+    const health=await waitForLocalServer(instance.origin),platform=await fetch(`${instance.origin}/platform.html`,{cache:'no-store'}),manager=await fetch(`${instance.origin}/local-bank-manager.html`,{cache:'no-store'}),readiness=await fetch(`${instance.origin}/pc-readiness.html`,{cache:'no-store'});
+    if(health.root!==instance.root||!platform.ok||!manager.ok||!readiness.ok)throw new Error('필수 화면 상태 점검에 실패했습니다.');
     console.log(`[ALP] PC 로컬 실행기 점검 성공 · ${instance.origin}`);
   }finally{await instance.close();}
 }

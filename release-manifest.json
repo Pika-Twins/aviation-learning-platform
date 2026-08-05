@@ -1,8 +1,8 @@
 {
   "product": "Aviation Learning Platform",
-  "release": "v1.0.0-rc.8",
+  "release": "v1.0.0-rc.9",
   "packageVersion": "0.42.0-rc.2",
-  "channel": "local-edition-daily-use-candidate",
+  "channel": "local-edition-pc-readiness-candidate",
   "featureComplete": false,
   "contentComplete": false,
   "requiredCommands": [
@@ -21,11 +21,14 @@
     "docs/TECHNICAL_DEBT.md",
     "docs/V1_DATA_CONTRACT.md",
     "docs/SCALE_VALIDATION.md",
-    "docs/LOCAL_EDITION_DAILY_USE_MODE.md"
+    "docs/LOCAL_EDITION_DAILY_USE_MODE.md",
+    "docs/V1_LOCAL_EDITION_FREEZE_CHECKLIST.md"
   ],
   "entryPoints": [
     "rc1-preview.html",
     "platform.html",
+    "pc-readiness.html",
+    "local-bank-manager.html",
     "advanced-tools.html",
     "index.html",
     "exam.html",
@@ -55,6 +58,7 @@
     "featureCompleteReport": "reports/feature-complete.json",
     "scaleValidationReport": "reports/scale-validation.json",
     "localEditionUiModeReport": "reports/local-edition-ui-mode-rehearsal.json",
+    "pcReadinessReport": "reports/local-edition-pc-readiness-rehearsal.json",
     "testedQuestionCounts": [1000, 5000, 10000]
   }
 }
