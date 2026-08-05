@@ -48,6 +48,18 @@ Supported backup inputs:
 
 Backup files larger than 25MB are rejected by the Local Edition restore flow.
 
+## Dataset contract
+
+The Local Edition CBT question-bank contract is frozen at `schemaVersion: 1.0.0`.
+
+- machine-readable schema: `data/question-schema.json`
+- runtime validator: `js/question-bank-schema.js`
+- operations guide: `docs/LOCAL_DATASET_SCALE_CONTRACT.md`
+
+Strict CBT banks require complete English and Korean content. Import drafts may temporarily contain one language, but they must pass the strict profile before they can be loaded as an active study bank.
+
+Automated tests exercise deterministic banks containing 1,000, 5,000, and 10,000 questions. The tests cover schema validation, lookup, CBT loading, search, mock-exam selection, chunking, learning-state generation, and backup serialization.
+
 ## Offline use
 
 The installed PWA starts at `platform.html`. The application shell continues to cache study and maintenance pages for offline use.
@@ -82,5 +94,7 @@ Local Edition is ready for actual question-bank use when:
 - the question schema is stable
 - synthetic large-bank performance checks pass
 - the complete import-to-study browser flow passes
+
+The question schema and synthetic 10,000-question gate are now automated. The remaining product-level gate is the complete browser import-to-study rehearsal with a representative user-supplied bank.
 
 New commercial or server features do not increase Local Edition completion and should not be prioritized before these criteria.

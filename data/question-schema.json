@@ -1,58 +1,115 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://alp.local/schemas/question-bank-1.0.0.json",
-  "title": "ALP Question Bank",
+  "title": "ALP Canonical Question Bank v1",
+  "description": "Strict bilingual question-bank contract used by ALP Local Edition CBT loading. Import drafts may be incomplete until review, but published bank files must satisfy this schema.",
   "type": "object",
   "required": ["schemaVersion", "dataset", "subjects", "chapters", "questions"],
   "properties": {
     "schemaVersion": { "const": "1.0.0" },
     "dataset": {
       "type": "object",
-      "required": ["id", "title", "updatedAt"]
+      "required": ["id", "title", "updatedAt"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "$ref": "#/$defs/localizedName" },
+        "authority": { "type": "string" },
+        "license": { "type": "string" },
+        "updatedAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+      }
     },
-    "subjects": { "type": "array" },
-    "chapters": { "type": "array" },
+    "subjects": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/subject" }
+    },
+    "chapters": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/chapter" }
+    },
     "questions": {
       "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["id", "bank", "authority", "subjectId", "chapterId", "difficulty", "type", "status", "content", "answer", "tags", "revision"],
-        "properties": {
-          "id": { "type": "string", "minLength": 3, "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
-          "bank": { "type": "string", "minLength": 1 },
-          "authority": { "type": "string", "minLength": 1 },
-          "subjectId": { "type": "string", "minLength": 1 },
-          "chapterId": { "type": "string", "minLength": 1 },
-          "difficulty": { "type": "integer", "minimum": 1, "maximum": 5 },
-          "type": { "const": "single-choice" },
-          "status": { "enum": ["active", "draft", "retired"] },
-          "tags": { "type": "array", "items": { "type": "string" } },
-          "answer": {
-            "type": "object",
-            "required": ["correctChoice"],
-            "properties": { "correctChoice": { "type": "integer", "minimum": 0, "maximum": 3 } }
-          },
-          "content": {
-            "type": "object",
-            "required": ["en", "ko"],
-            "properties": {
-              "en": { "$ref": "#/$defs/localizedContent" },
-              "ko": { "$ref": "#/$defs/localizedContent" }
-            }
-          },
-          "revision": {
-            "type": "object",
-            "required": ["version", "updatedAt"],
-            "properties": {
-              "version": { "type": "integer", "minimum": 1 },
-              "updatedAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
-            }
-          }
-        }
-      }
+      "items": { "$ref": "#/$defs/question" }
     }
   },
   "$defs": {
+    "localizedName": {
+      "type": "object",
+      "required": ["en", "ko"],
+      "properties": {
+        "en": { "type": "string", "minLength": 1 },
+        "ko": { "type": "string", "minLength": 1 }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "$ref": "#/$defs/localizedName" },
+        "order": { "type": "number" }
+      }
+    },
+    "chapter": {
+      "type": "object",
+      "required": ["id", "subjectId", "name"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "subjectId": { "type": "string", "minLength": 1 },
+        "name": { "$ref": "#/$defs/localizedName" },
+        "order": { "type": "number" }
+      }
+    },
+    "question": {
+      "type": "object",
+      "required": ["id", "bank", "authority", "subjectId", "chapterId", "difficulty", "type", "status", "content", "answer", "tags", "source", "revision"],
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+        "bank": { "type": "string", "minLength": 1 },
+        "authority": { "type": "string", "minLength": 1 },
+        "subjectId": { "type": "string", "minLength": 1 },
+        "chapterId": { "type": "string", "minLength": 1 },
+        "learningObjective": { "type": "string" },
+        "difficulty": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "type": { "const": "single-choice" },
+        "status": { "enum": ["active", "draft", "retired"] },
+        "content": {
+          "type": "object",
+          "required": ["en", "ko"],
+          "properties": {
+            "en": { "$ref": "#/$defs/localizedContent" },
+            "ko": { "$ref": "#/$defs/localizedContent" }
+          }
+        },
+        "answer": {
+          "type": "object",
+          "required": ["correctChoice"],
+          "properties": {
+            "correctChoice": { "type": "integer", "minimum": 0, "maximum": 3 }
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "source": {
+          "type": "object",
+          "required": ["reference"],
+          "properties": {
+            "type": { "type": "string" },
+            "reference": { "type": "string", "minLength": 1 }
+          }
+        },
+        "revision": {
+          "type": "object",
+          "required": ["version", "updatedAt"],
+          "properties": {
+            "version": { "type": "integer", "minimum": 1 },
+            "updatedAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+          }
+        }
+      }
+    },
     "localizedContent": {
       "type": "object",
       "required": ["question", "choices", "explanation"],
