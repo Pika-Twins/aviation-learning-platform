@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <meta name="description" content="Aviation Learning Platform Local Edition PC 준비 상태 점검" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/pc-readiness.css" />
+  <title>ALP Local Edition — PC 준비 상태</title>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">본문으로 이동</a>
+  <header class="readiness-header">
+    <a class="brand" href="platform.html"><span>ALP</span><strong>Local Edition</strong></a>
+    <nav aria-label="바로가기"><a href="platform.html#settings">설정으로 돌아가기</a><a href="local-bank-manager.html">내 문제은행 관리</a></nav>
+  </header>
+  <main id="mainContent" class="readiness-main">
+    <section class="hero">
+      <div><p class="eyebrow">WINDOWS PC ACCEPTANCE</p><h1>Local Edition 준비 상태</h1><p>현재 PC와 브라우저가 문제은행 학습, 전체 백업, 오프라인 실행을 안전하게 지원하는지 검사합니다.</p></div>
+      <div class="hero-actions"><button id="runChecks" type="button">점검 다시 실행</button><button id="exportReport" type="button" class="secondary" disabled>승인 보고서 내보내기</button></div>
+    </section>
+
+    <section id="readinessSummary" class="summary-card" aria-live="polite">
+      <div><span id="overallBadge" class="status-badge pending">점검 대기</span><h2 id="overallTitle">환경을 확인하고 있습니다</h2><p id="overallDetail">잠시 후 자동으로 기술 점검을 시작합니다.</p></div>
+      <dl class="summary-counts"><div><dt>통과</dt><dd id="passedCount">0</dd></div><div><dt>경고</dt><dd id="warningCount">0</dd></div><div><dt>실패</dt><dd id="failedCount">0</dd></div></dl>
+    </section>
+
+    <section class="panel" aria-labelledby="technicalHeading">
+      <div class="panel-head"><div><p class="eyebrow">TECHNICAL CHECKS</p><h2 id="technicalHeading">자동 기술 점검</h2></div><span id="lastRun">실행 전</span></div>
+      <div id="checkList" class="check-list"><p class="empty">점검을 준비하고 있습니다.</p></div>
+    </section>
+
+    <section class="panel" aria-labelledby="manualHeading">
+      <div class="panel-head"><div><p class="eyebrow">MANUAL WINDOWS CHECK</p><h2 id="manualHeading">Windows에서 직접 확인</h2></div><span id="manualStatus">0 / 3 완료</span></div>
+      <p class="panel-note">아래 항목은 실제 Windows 바탕화면에서만 확인할 수 있습니다. 체크 상태는 이 브라우저에 저장되고 승인 보고서에 포함됩니다.</p>
+      <div id="manualChecklist" class="manual-list"></div>
+    </section>
+
+    <section class="panel guidance" aria-labelledby="guidanceHeading">
+      <p class="eyebrow">DAILY USE RULES</p><h2 id="guidanceHeading">PC 사용 원칙</h2>
+      <div class="guidance-grid"><article><strong>항상 같은 실행기</strong><p><code>ALP-Local-Start.cmd</code>를 사용해 <code>127.0.0.1:4173</code>으로 실행합니다.</p></article><article><strong>정기적인 전체 백업</strong><p>문제은행과 학습기록을 포함한 JSON 백업을 별도 폴더에 보관합니다.</p></article><article><strong>브라우저 데이터 보호</strong><p>백업 전에는 사이트 데이터·쿠키·캐시를 삭제하지 않습니다.</p></article></div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="js/pc-readiness.js"></script>
+</body>
+</html>
