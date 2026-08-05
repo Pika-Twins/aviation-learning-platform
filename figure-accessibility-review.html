@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Figure 접근성 검수 | ALP</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/figure-accessibility-review.css">
+</head>
+<body>
+<header class="accessibility-review-header">
+  <div>
+    <p class="eyebrow">Aviation Learning Platform</p>
+    <h1>Figure 접근성 검수 큐</h1>
+    <p id="reviewWorkspaceStatus">Figure 자산을 불러오는 중입니다.</p>
+  </div>
+  <nav aria-label="Figure 접근성 검수 메뉴">
+    <a href="figure-library.html">Figure Library</a>
+    <a href="content-studio.html">Content Studio</a>
+    <a href="review.html">Review</a>
+  </nav>
+</header>
+<main class="accessibility-review-main">
+  <section class="accessibility-summary" aria-label="접근성 검수 현황">
+    <article><span>전체</span><strong id="accessibilityTotal">0</strong></article>
+    <article><span>미완성</span><strong id="accessibilityIncomplete">0</strong></article>
+    <article><span>자동 초안</span><strong id="accessibilitySuggested">0</strong></article>
+    <article><span>수정됨</span><strong id="accessibilityEdited">0</strong></article>
+    <article><span>검수 완료</span><strong id="accessibilityReviewed">0</strong></article>
+    <article><span>평균 근거 신뢰도</span><strong id="accessibilityConfidence">0%</strong></article>
+  </section>
+
+  <section class="accessibility-toolbar panel" aria-label="접근성 검수 필터">
+    <label>검색<input id="accessibilitySearch" type="search" placeholder="Asset ID, 제목, alt text, 문제 ID"></label>
+    <label>상태<select id="accessibilityStatusFilter"><option value="">전체 상태</option><option value="incomplete">미완성</option><option value="suggested">자동 초안</option><option value="edited">수정됨</option><option value="reviewed">검수 완료</option></select></label>
+    <label>유형<select id="accessibilityTypeFilter"><option value="">전체 유형</option></select></label>
+    <label>정렬<select id="accessibilitySort"><option value="status">검수 우선순위</option><option value="confidence">근거 신뢰도 낮은 순</option><option value="updated">최근 수정 순</option><option value="title">제목 순</option></select></label>
+    <button id="accessibilityClearFilters" type="button" class="secondary">필터 초기화</button>
+    <button id="exportAccessibilityReport" type="button" class="secondary">검수 리포트 JSON</button>
+  </section>
+
+  <section class="accessibility-workspace">
+    <div class="accessibility-queue-panel panel">
+      <div class="accessibility-section-heading"><div><p class="eyebrow">Review Queue</p><h2>검수 대상</h2></div><strong id="accessibilityResultCount">0개</strong></div>
+      <div id="accessibilityQueue" class="accessibility-queue" role="listbox" aria-label="Figure 접근성 검수 대상"></div>
+    </div>
+
+    <section class="accessibility-detail panel" aria-live="polite">
+      <div id="accessibilityEmpty">
+        <p class="eyebrow">Accessibility Review</p>
+        <h2>Figure를 선택하세요</h2>
+        <p>원본 이미지와 자동 제안, 현재 제목·대체텍스트, Evidence를 나란히 비교할 수 있습니다.</p>
+      </div>
+      <form id="accessibilityForm" hidden>
+        <div class="accessibility-detail-head">
+          <div><p id="accessibilityAssetId" class="eyebrow"></p><h2 id="accessibilityAssetTitle"></h2></div>
+          <span id="accessibilityState" class="accessibility-state"></span>
+        </div>
+        <div class="accessibility-detail-grid">
+          <div class="accessibility-image-column">
+            <div class="accessibility-image-stage"><img id="accessibilityImage" alt=""><p id="accessibilityImageFallback" hidden>이미지 파일을 찾지 못했습니다. Delivery 경로와 추출 ZIP을 확인하세요.</p></div>
+            <dl id="accessibilitySourceMeta" class="accessibility-meta"></dl>
+            <section class="accessibility-evidence"><h3>자동 초안 Evidence</h3><div id="accessibilityEvidence"></div></section>
+            <section class="accessibility-evidence"><h3>남아 있는 자산 검수</h3><ul id="accessibilityReviewReasons"></ul></section>
+          </div>
+          <div class="accessibility-form-column">
+            <div class="accessibility-field-grid">
+              <label>English title<input id="accessibilityTitleEn" data-accessibility-field="titleEn" autocomplete="off"><small id="suggestionTitleEn"></small></label>
+              <label>한국어 제목<input id="accessibilityTitleKo" data-accessibility-field="titleKo" autocomplete="off"><small id="suggestionTitleKo"></small></label>
+              <label>English alt text<textarea id="accessibilityAltEn" data-accessibility-field="altEn" rows="5"></textarea><small id="suggestionAltEn"></small></label>
+              <label>한국어 대체텍스트<textarea id="accessibilityAltKo" data-accessibility-field="altKo" rows="5"></textarea><small id="suggestionAltKo"></small></label>
+            </div>
+            <div id="accessibilityFieldStatus" class="accessibility-field-status"></div>
+            <button id="applyAccessibilitySuggestions" type="button" class="secondary">자동 제안 다시 적용</button>
+            <div class="accessibility-review-meta">
+              <label>검수자<input id="accessibilityReviewer" autocomplete="name" placeholder="운영자 이름 또는 식별자"></label>
+              <label>검수 메모<textarea id="accessibilityNote" rows="3" placeholder="수정 근거 또는 확인 사항"></textarea></label>
+            </div>
+            <div id="accessibilityErrors" class="accessibility-errors" role="alert"></div>
+            <div class="accessibility-actions">
+              <button id="accessibilityPrevious" type="button" class="secondary">이전</button>
+              <button id="saveAccessibilityDraft" type="button" class="secondary">수정 저장</button>
+              <button id="markAccessibilityReviewed" type="button">검수 완료</button>
+              <button id="reopenAccessibilityReview" type="button" class="secondary">검수 다시 열기</button>
+              <button id="accessibilityNext" type="button" class="secondary">다음</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+  </section>
+</main>
+<script type="module" src="js/accessibility-shell.js"></script>
+<script type="module" src="js/operations-accessibility.js"></script>
+<script type="module" src="js/figure-accessibility-review.js"></script>
+</body>
+</html>
