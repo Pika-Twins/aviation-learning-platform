@@ -11,6 +11,13 @@ test('builds a normalized Local Edition backup',()=>{
   assert.equal(payload.type,'alp-local-edition-backup');assert.equal(payload.edition,'local');assert.equal(payload.settings.dailyGoal,200);assert.equal(payload.summary.answers,1);assert.equal(payload.summary.wrong,1);assert.equal(payload.summary.favorites,1);assert.equal(payload.settings.weeklyStudyPlan.id,weeklyStudyPlan.id);assert.equal(payload.summary.weeklyPlanTasks,1);
 });
 
+test('keeps the previous settings shape when no weekly plan exists',()=>{
+  const payload=buildLocalEditionBackup({learning:{},settings:{language:'ko',mode:'all',dailyGoal:20,dark:false,ownerTools:true}});
+  assert.deepEqual(payload.settings,{language:'ko',mode:'all',dailyGoal:20,dark:false,ownerTools:true});
+  assert.equal(Object.hasOwn(payload.settings,'weeklyStudyPlan'),false);
+  assert.equal(payload.summary.weeklyPlanTasks,0);
+});
+
 test('accepts the previous platform schema 2 export as a migration source',()=>{
   const validation=validateLocalEditionBackup({schemaVersion:2,exportedAt:'2026-08-05T02:00:00.000Z',learning:{answers:{Q1:{correct:true}}},settings:{language:'en'},recent:[]});
   assert.equal(validation.valid,true);assert.equal(validation.legacy,true);assert.equal(validation.normalized.type,'alp-local-edition-backup');assert.ok(validation.warnings.some(item=>item.includes('기존 ALP v2')));
