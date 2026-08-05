@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Added a Local Edition flashcard workspace with subject, chapter, mode, count, and bilingual display controls.
+- Added active-recall reveal flow and `again`, `hard`, and `known` self-ratings.
+- Added flashcard resume and completed-session history inside the existing platform learning-state contract.
+- Added priority selection that combines wrong answers, unseen questions, favorites, flags, answer age, difficulty, and prior flashcard ratings.
+- Added Local Edition navigation, browser cache warm-up, documentation, and automated engine/page-contract tests.
+
 ## [0.3.1] - 2026-07-21
 
 ### Fixed
