@@ -3,6 +3,7 @@ import {ExamSession} from './exam-session.js';
 import {LearningEngine} from './learning-engine.js';
 import {selectExamQuestions} from './exam-selection.js';
 import {getExamPreset,normalizeExamPolicy,shouldTerminateForIntegrity} from './exam-strict-policy.js';
+import {loadQuestionBank} from './content-loader.js';
 
 const $=id=>document.getElementById(id);
 let engine,session=null,timerId=null,learning=null;
@@ -10,8 +11,7 @@ const escapeHtml=(value='')=>String(value).replaceAll('&','&amp;').replaceAll('<
 function toast(message){const node=$('toast');node.textContent=message;node.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.classList.remove('show'),2200)}
 
 async function init(){
-  const response=await fetch('data/questions.json');if(!response.ok)throw new Error('문제 데이터를 불러올 수 없습니다.');
-  engine=new QuestionEngine(await response.json());learning=new LearningEngine(localStorage);bindEvents();populateSubjects();applyPreset();
+  engine=new QuestionEngine(await loadQuestionBank({storage:localStorage}));learning=new LearningEngine(localStorage);bindEvents();populateSubjects();applyPreset();
   const restored=ExamSession.restore();
   if(restored){session=restored;if(session.policy?.strict&&!session.policy.allowResume){session.recordIntegrity('session-reload','strict exam reload');const record=session.submit({reason:'session-interrupted'});session=null;toast('실전 시험은 재개할 수 없어 자동 제출되었습니다.');renderResults(record)}else{toast('진행 중이던 시험을 복원했습니다.');showExam()}}
   if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(console.error);
