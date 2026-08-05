@@ -40,12 +40,17 @@ try{
     await page.setValue('#manifestBankId','ALP-LOCAL');
     await page.setValue('#manifestTitleInput','Local Edition Browser Rehearsal');
     await page.setValue('#manifestPublisher','ALP Synthetic Test');
-    await page.setValue('#mergeStatus','active');
     await page.setFileInput('#importPreviewInput',fixturePath);
     await page.waitFor(`document.querySelector('#importTotal')?.textContent.trim()==='1'`,{label:'one staged question'});
     assert.equal(await page.evaluate(`document.querySelector('#importNew')?.textContent.trim()`),'1');
-    await page.click('#selectImportable');await page.click('#mergeSelected');
-    await page.waitFor(`(()=>{const bank=JSON.parse(localStorage.getItem('alp-v0.3-editor-bank')||'null');return bank?.questions?.some(question=>question.id==='${IMPORTED_ID}'&&question.status==='active')})()`,{label:'active imported question in local bank'});
+    await page.setValue('#mergeStatus','active');
+    assert.equal(await page.evaluate(`document.querySelector('#mergeStatus')?.value`),'active');
+    await page.click('#selectImportable');
+    await page.waitFor(`document.querySelector('#importSelected')?.textContent.trim()==='1'`,{label:'selected import question'});
+    await page.click('#mergeSelected');
+    await page.waitFor(`(()=>{const bank=JSON.parse(localStorage.getItem('alp-v0.3-editor-bank')||'null');return bank?.questions?.some(question=>question.id==='${IMPORTED_ID}')})()`,{label:'imported question in local bank'});
+    const imported=await page.evaluate(`(()=>{const bank=JSON.parse(localStorage.getItem('alp-v0.3-editor-bank')||'null');return bank?.questions?.find(question=>question.id==='${IMPORTED_ID}')||null})()`);
+    assert.equal(imported.status,'active','Import UI did not persist the selected active merge status.');
     assert.equal(await page.evaluate(`document.querySelector('#importTotal')?.textContent.trim()`),'0');
   });
 
