@@ -20,10 +20,10 @@ function compactChapter(row={}){
 
 export function normalizeStudyPlanHistory(value=[]){
   const rows=array(value).filter(item=>item&&typeof item==='object').map(item=>({
-    id:String(item.id||item.planId||''),planId:String(item.planId||item.id||''),datasetId:String(item.datasetId||'unknown'),archivedAt:String(item.archivedAt||item.updatedAt||item.createdAt||''),createdAt:String(item.createdAt||''),updatedAt:String(item.updatedAt||''),range:{startDate:String(item.range?.startDate||item.options?.startDate||''),endDate:String(item.range?.endDate||'')},options:{startDate:String(item.options?.startDate||''),days:Math.max(0,number(item.options?.days)),dailyQuestions:Math.max(0,number(item.options?.dailyQuestions)),includeMockExam:item.options?.includeMockExam!==false,preferredChapterIds:array(item.options?.preferredChapterIds).map(String)},summary:compactSummary(item.summary),status:{id:String(item.status?.id||'archived'),label:String(item.status?.label||'보관됨')},focusChapters:array(item.focusChapters).slice(0,12).map(compactChapter),adaptation:item.adaptation?clone(item.adaptation):null
+    id:String(item.id||`${item.planId||'plan'}@${item.archivedAt||item.updatedAt||item.createdAt||'snapshot'}`),planId:String(item.planId||item.id||''),datasetId:String(item.datasetId||'unknown'),archivedAt:String(item.archivedAt||item.updatedAt||item.createdAt||''),createdAt:String(item.createdAt||''),updatedAt:String(item.updatedAt||''),range:{startDate:String(item.range?.startDate||item.options?.startDate||''),endDate:String(item.range?.endDate||'')},options:{startDate:String(item.options?.startDate||''),days:Math.max(0,number(item.options?.days)),dailyQuestions:Math.max(0,number(item.options?.dailyQuestions)),includeMockExam:item.options?.includeMockExam!==false,preferredChapterIds:array(item.options?.preferredChapterIds).map(String)},summary:compactSummary(item.summary),status:{id:String(item.status?.id||'archived'),label:String(item.status?.label||'보관됨')},focusChapters:array(item.focusChapters).slice(0,12).map(compactChapter),adaptation:item.adaptation?clone(item.adaptation):null
   })).filter(row=>row.planId);
   const deduped=new Map();
-  for(const row of rows.sort((a,b)=>timestamp(b.archivedAt)-timestamp(a.archivedAt)))if(!deduped.has(row.planId))deduped.set(row.planId,row);
+  for(const row of rows.sort((a,b)=>timestamp(b.archivedAt)-timestamp(a.archivedAt)))if(!deduped.has(row.id))deduped.set(row.id,row);
   return [...deduped.values()].slice(0,HISTORY_LIMIT);
 }
 
@@ -32,8 +32,8 @@ export function archiveStudyPlan(history=[],{plan={},state={},learningRecords={}
   if(!normalizedPlan.id)return normalizeStudyPlanHistory(history);
   const analytics=buildStudyPlanAnalytics({plan:normalizedPlan,state,learningRecords,bank,now});
   if(!analytics.hasPlan||analytics.datasetMismatch)return normalizeStudyPlanHistory(history);
-  const archivedAt=new Date(now).toISOString(),entry={id:normalizedPlan.id,planId:normalizedPlan.id,datasetId:normalizedPlan.datasetId,archivedAt,createdAt:normalizedPlan.createdAt||'',updatedAt:normalizedPlan.updatedAt||'',range:{...analytics.range},options:clone(normalizedPlan.options),summary:compactSummary(analytics.summary),status:{...analytics.status},focusChapters:analytics.chapters.slice(0,12).map(compactChapter),adaptation:normalizedPlan.adaptation?clone(normalizedPlan.adaptation):null};
-  return normalizeStudyPlanHistory([entry,...normalizeStudyPlanHistory(history).filter(row=>row.planId!==entry.planId)]);
+  const archivedAt=new Date(now).toISOString(),entry={id:`${normalizedPlan.id}@${archivedAt}`,planId:normalizedPlan.id,datasetId:normalizedPlan.datasetId,archivedAt,createdAt:normalizedPlan.createdAt||'',updatedAt:normalizedPlan.updatedAt||'',range:{...analytics.range},options:clone(normalizedPlan.options),summary:compactSummary(analytics.summary),status:{...analytics.status},focusChapters:analytics.chapters.slice(0,12).map(compactChapter),adaptation:normalizedPlan.adaptation?clone(normalizedPlan.adaptation):null};
+  return normalizeStudyPlanHistory([entry,...normalizeStudyPlanHistory(history)]);
 }
 
 function liveEntry({plan,state,learningRecords,bank,now}){
@@ -41,7 +41,7 @@ function liveEntry({plan,state,learningRecords,bank,now}){
   if(!normalizedPlan.id)return null;
   const analytics=buildStudyPlanAnalytics({plan:normalizedPlan,state,learningRecords,bank,now});
   if(!analytics.hasPlan||analytics.datasetMismatch)return null;
-  return {id:normalizedPlan.id,planId:normalizedPlan.id,datasetId:normalizedPlan.datasetId,archivedAt:null,createdAt:normalizedPlan.createdAt||'',updatedAt:normalizedPlan.updatedAt||'',range:{...analytics.range},options:clone(normalizedPlan.options),summary:compactSummary(analytics.summary),status:{...analytics.status},focusChapters:analytics.chapters.slice(0,12).map(compactChapter),adaptation:normalizedPlan.adaptation?clone(normalizedPlan.adaptation):null,current:true};
+  return {id:`current:${normalizedPlan.id}`,planId:normalizedPlan.id,datasetId:normalizedPlan.datasetId,archivedAt:null,createdAt:normalizedPlan.createdAt||'',updatedAt:normalizedPlan.updatedAt||'',range:{...analytics.range},options:clone(normalizedPlan.options),summary:compactSummary(analytics.summary),status:{...analytics.status},focusChapters:analytics.chapters.slice(0,12).map(compactChapter),adaptation:normalizedPlan.adaptation?clone(normalizedPlan.adaptation):null,current:true};
 }
 
 export function compareStudyPlanEntries(current,previous){
@@ -54,7 +54,7 @@ export function compareStudyPlanEntries(current,previous){
 
 export function buildStudyPlanHistoryReport({history=[],currentPlan={},state={},learningRecords={},bank={},now=Date.now()}={}){
   const datasetId=String(bank.dataset?.id||''),current=liveEntry({plan:currentPlan,state,learningRecords,bank,now}),archived=normalizeStudyPlanHistory(history).filter(row=>!datasetId||row.datasetId===datasetId);
-  const entries=[...(current?[current]:[]),...archived.filter(row=>row.planId!==current?.planId)].sort((a,b)=>timestamp(b.range.startDate||b.archivedAt)-timestamp(a.range.startDate||a.archivedAt));
+  const entries=[...(current?[current]:[]),...archived].sort((a,b)=>timestamp(b.range.startDate||b.archivedAt)-timestamp(a.range.startDate||a.archivedAt)||timestamp(b.archivedAt)-timestamp(a.archivedAt));
   const comparison=compareStudyPlanEntries(entries[0],entries[1]);
   const completed=entries.filter(row=>row.summary.executionRate>=80&&(!row.summary.gradedItems||row.summary.accuracy>=75)).length;
   const averageSummary={executionRate:average(entries.reduce((sum,row)=>sum+row.summary.executionRate,0),entries.length),accuracy:average(entries.reduce((sum,row)=>sum+row.summary.accuracy,0),entries.length),manualCompletionRate:average(entries.reduce((sum,row)=>sum+row.summary.manualCompletionRate,0),entries.length)};
