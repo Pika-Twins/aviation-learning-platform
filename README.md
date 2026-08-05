@@ -77,6 +77,23 @@ Local Edition은 기본적으로 학습자 모드로 시작합니다. 대시보�
 
 자세한 안내: [`docs/WEEKLY_STUDY_PLAN.md`](docs/WEEKLY_STUDY_PLAN.md)
 
+## 주간 계획 결과 분석
+
+플랫폼의 `통계` 화면은 저장된 주간 계획과 실제 학습기록을 비교합니다.
+
+- 수동 완료 체크와 실제 실행 근거 분리
+- 계획 작업 수와 목표 항목 수
+- 실제 실행률과 남은 학습량
+- 문제 정답·플래시카드 `알겠음`을 결합한 성과 성공률
+- 날짜별 계획 대비 실행량과 목표 달성일
+- 기한이 지난 미실행 작업
+- 단원별 계획 문항, 실제 풀이, 정답률과 보완 링크
+- 현재 문제은행과 다른 데이터셋 계획 자동 차단
+
+분석 결과는 따로 저장하지 않습니다. 기존 주간 계획, `alp-learning-records-v1`, 통합 시험·플래시카드 세션을 읽어 매번 다시 계산하므로 기존 Local Edition 전체 백업을 그대로 사용합니다.
+
+자세한 안내: [`docs/STUDY_PLAN_ANALYTICS.md`](docs/STUDY_PLAN_ANALYTICS.md)
+
 ## 플래시카드 학습
 
 `flashcards.html`은 현재 활성 문제은행을 카드 형식으로 복습합니다.
@@ -127,7 +144,7 @@ Local Edition은 기본적으로 학습자 모드로 시작합니다. 대시보�
 - 문제은행과 모든 학습기록 저장: `설정 → 백업 파일 내보내기`
 - PC 승인 증거 저장: `PC 준비 상태 점검 → 승인 보고서 내보내기`
 
-플래시카드 진행 위치와 완료 이력은 별도 저장소를 만들지 않고 기존 `alp.platform.state.v2`의 `resume`와 `sessions`에 포함됩니다. 주간 계획은 기존 `alp.platform.settings.v1`에 포함됩니다. 플래시카드 분석은 저장된 세션을 읽어 매번 다시 계산합니다. 따라서 모두 Local Edition 전체 백업과 복원에 함께 포함됩니다.
+플래시카드 진행 위치와 완료 이력은 별도 저장소를 만들지 않고 기존 `alp.platform.state.v2`의 `resume`와 `sessions`에 포함됩니다. 주간 계획은 기존 `alp.platform.settings.v1`에 포함됩니다. 플래시카드 분석과 주간 계획 결과 분석은 저장된 계획·문항 이력·세션을 읽어 매번 다시 계산합니다. 따라서 모두 Local Edition 전체 백업과 복원에 함께 포함됩니다.
 
 브라우저 데이터 삭제나 PC 교체 전에는 전체 백업 파일을 보관해야 합니다.
 
@@ -161,3 +178,4 @@ node scripts/rehearse-local-edition-pc-readiness.mjs
 - [`docs/FLASHCARDS.md`](docs/FLASHCARDS.md)
 - [`docs/FLASHCARD_ANALYTICS.md`](docs/FLASHCARD_ANALYTICS.md)
 - [`docs/WEEKLY_STUDY_PLAN.md`](docs/WEEKLY_STUDY_PLAN.md)
+- [`docs/STUDY_PLAN_ANALYTICS.md`](docs/STUDY_PLAN_ANALYTICS.md)
