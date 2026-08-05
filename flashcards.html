@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <meta name="description" content="Aviation Learning Platform Local Edition 플래시카드 학습" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/flashcards.css" />
+  <title>ALP Flashcards</title>
+</head>
+<body>
+  <a class="skip-link" href="#flashcardMain">본문으로 이동</a>
+  <header class="app-header no-print">
+    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Flashcards <span>Local Edition</span></h1></div>
+    <nav class="header-actions" aria-label="주요 메뉴">
+      <a class="btn btn-secondary" href="platform.html">플랫폼 홈</a>
+      <a class="btn btn-secondary" href="index.html">일반 학습</a>
+      <a class="btn btn-secondary" href="adaptive.html">맞춤 학습</a>
+      <a class="btn btn-secondary" href="exam.html">모의시험</a>
+    </nav>
+  </header>
+
+  <main id="flashcardMain" class="flashcard-shell">
+    <section id="flashcardSetup" class="flashcard-panel">
+      <p class="eyebrow dark">ACTIVE RECALL</p>
+      <h2>문제를 카드로 빠르게 복습하세요</h2>
+      <p class="muted">문제 앞면을 보고 답을 떠올린 뒤 정답과 해설을 확인합니다. 플래시카드 평가는 기존 정답률을 변경하지 않습니다.</p>
+      <div class="flashcard-settings">
+        <label>문제은행
+          <select id="contentSource"><option value="base">기본 샘플</option><option value="golden-airspace">Golden Airspace 포함</option></select>
+          <small id="contentSourceStatus"></small>
+        </label>
+        <label>과목<select id="flashcardSubject"></select></label>
+        <label>챕터<select id="flashcardChapter"></select></label>
+        <label>카드 구성
+          <select id="flashcardMode">
+            <option value="priority">취약·미학습 우선</option>
+            <option value="wrong">오답만</option>
+            <option value="favorite">즐겨찾기만</option>
+            <option value="unseen">미학습만</option>
+            <option value="all">전체 무작위</option>
+          </select>
+        </label>
+        <label>카드 수<select id="flashcardCount"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></label>
+        <label>표시 언어<select id="flashcardLanguage"><option value="both">English + 한국어</option><option value="ko">한국어</option><option value="en">English</option></select></label>
+      </div>
+      <div id="flashcardPreview" class="flashcard-preview" aria-label="플래시카드 구성 미리보기"></div>
+      <div class="setup-actions">
+        <button id="startFlashcards" class="btn btn-primary" type="button">플래시카드 시작</button>
+        <button id="resumeFlashcards" class="btn btn-secondary hidden" type="button">이전 세션 이어보기</button>
+      </div>
+    </section>
+
+    <section id="flashcardSession" class="flashcard-panel hidden" aria-live="polite">
+      <div class="flashcard-toolbar">
+        <div><strong id="flashcardProgress">1 / 1</strong><small id="flashcardHint">Space: 정답 보기 · 1/2/3: 평가</small></div>
+        <button id="exitFlashcards" class="btn btn-secondary" type="button">나중에 이어하기</button>
+      </div>
+      <div class="progress-track"><div id="flashcardProgressBar" class="progress-bar"></div></div>
+      <div class="meta-row"><span id="flashcardSubjectBadge" class="badge"></span><span id="flashcardChapterBadge" class="badge badge-muted"></span><span id="flashcardDifficultyBadge" class="badge badge-muted"></span></div>
+
+      <article id="flashcardCard" class="study-card" tabindex="0" aria-label="플래시카드">
+        <div class="card-face card-front">
+          <p class="card-label">QUESTION</p>
+          <div id="flashcardQuestion" class="card-question"></div>
+          <ol id="flashcardChoices" class="card-choices"></ol>
+        </div>
+        <div id="flashcardAnswer" class="card-face card-answer hidden">
+          <p class="card-label">ANSWER</p>
+          <strong id="flashcardCorrect" class="correct-answer"></strong>
+          <div id="flashcardExplanation" class="card-explanation"></div>
+        </div>
+      </article>
+
+      <div id="revealActions" class="card-actions"><button id="revealFlashcard" class="btn btn-primary" type="button">정답과 해설 보기</button></div>
+      <div id="ratingActions" class="rating-actions hidden" aria-label="카드 자기 평가">
+        <button type="button" data-rating="again" class="rating again"><span>1</span><strong>다시</strong><small>기억나지 않음</small></button>
+        <button type="button" data-rating="hard" class="rating hard"><span>2</span><strong>어려움</strong><small>부분적으로 기억</small></button>
+        <button type="button" data-rating="known" class="rating known"><span>3</span><strong>알겠음</strong><small>정확히 기억</small></button>
+      </div>
+    </section>
+
+    <section id="flashcardComplete" class="flashcard-panel hidden">
+      <p class="eyebrow dark">SESSION COMPLETE</p>
+      <h2>플래시카드 학습 완료</h2>
+      <div id="flashcardSummary" class="flashcard-summary"></div>
+      <p class="muted">세션 결과는 플랫폼 학습 이력에 저장되며 기존 문제 정답률에는 반영되지 않습니다.</p>
+      <div class="completion-actions"><button id="restartFlashcards" class="btn btn-primary" type="button">새 카드 구성</button><a class="btn btn-secondary" href="platform.html">플랫폼 홈</a></div>
+    </section>
+  </main>
+  <div id="toast" class="toast no-print" role="status"></div>
+  <script type="module" src="js/theme-bootstrap.js"></script>
+  <script type="module" src="js/flashcards.js"></script>
+</body>
+</html>
