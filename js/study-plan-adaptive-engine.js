@@ -31,12 +31,13 @@ function chapterPriority(rows=[],policy){
     .map(row=>({chapterId:String(row.chapterId),chapter:String(row.chapter||row.chapterId),remaining:Number(row.remaining)||0,accuracy:Number(row.accuracy)||0,planned:Number(row.planned)||0}));
 }
 
-function strategyFor(summary,base){
-  const execution=Number(summary.executionRate)||0,accuracy=Number(summary.accuracy)||0,activeDays=Number(summary.activeDays)||0;
+function strategyFor(summary,base,status,policy){
+  const execution=Number(summary.executionRate)||0,accuracy=Number(summary.accuracy)||0,activeDays=Number(summary.activeDays)||0,graded=Number(summary.gradedItems)||0;
+  if(status?.id==='upcoming'||(!activeDays&&!graded))return {id:'evidence-wait',label:'현재 설정 유지',detail:'아직 실행 근거가 부족해 기존 학습량을 유지합니다.',dailyQuestions:base.dailyQuestions,days:base.days,includeMockExam:base.includeMockExam};
   if(execution<50)return {id:'recovery',label:'회복형 계획',detail:'실행 가능한 수준으로 하루 분량을 줄이고 학습 기간을 늘립니다.',dailyQuestions:roundStep(base.dailyQuestions*.7),days:base.days+3,includeMockExam:false};
-  if(execution<75)return {id:'stabilize',label:'안정화 계획',detail:'미실행 작업을 회수할 수 있도록 하루 분량을 낮추고 기간을 소폭 늘립니다.',dailyQuestions:roundStep(base.dailyQuestions*.85),days:base.days+2,includeMockExam:accuracy>=70&&base.includeMockExam};
-  if(summary.gradedItems>0&&accuracy<70)return {id:'remediation',label:'취약 보완 계획',detail:'새 문제 확대보다 오답과 취약 단원 보완에 집중합니다.',dailyQuestions:roundStep(base.dailyQuestions*.9),days:base.days+1,includeMockExam:false};
-  if(execution>=90&&accuracy>=85&&activeDays>=Math.max(2,Math.floor(base.days*.5)))return {id:'growth',label:'점진 확장 계획',detail:'실행률과 정답률이 안정적이므로 하루 목표를 한 단계 높입니다.',dailyQuestions:roundStep(base.dailyQuestions*1.1),days:base.days,includeMockExam:base.includeMockExam};
+  if(execution<75)return {id:'stabilize',label:'안정화 계획',detail:'미실행 작업을 회수할 수 있도록 하루 분량을 낮추고 기간을 소폭 늘립니다.',dailyQuestions:roundStep(base.dailyQuestions*.85),days:base.days+2,includeMockExam:accuracy>=policy.weakAccuracy&&base.includeMockExam};
+  if(graded>0&&accuracy<70)return {id:'remediation',label:'취약 보완 계획',detail:'새 문제 확대보다 오답과 취약 단원 보완에 집중합니다.',dailyQuestions:roundStep(base.dailyQuestions*.9),days:base.days+1,includeMockExam:false};
+  if(execution>=policy.growthExecution&&accuracy>=policy.growthAccuracy&&activeDays>=Math.max(2,Math.floor(base.days*.5)))return {id:'growth',label:'점진 확장 계획',detail:'실행률과 정답률이 안정적이므로 하루 목표를 한 단계 높입니다.',dailyQuestions:roundStep(base.dailyQuestions*1.1),days:base.days,includeMockExam:base.includeMockExam};
   return {id:'balanced',label:'균형 유지 계획',detail:'현재 학습량을 유지하면서 미달 단원을 우선 배치합니다.',dailyQuestions:base.dailyQuestions,days:base.days,includeMockExam:base.includeMockExam};
 }
 
@@ -61,7 +62,7 @@ export function buildAdaptivePlanRecommendation({plan={},state={},learningRecord
   if(!analytics.hasPlan||analytics.datasetMismatch){
     return {available:false,datasetMismatch:Boolean(analytics.datasetMismatch),analytics,strategy:{id:'unavailable',label:'분석할 계획 없음',detail:analytics.status?.detail||'주간 계획을 먼저 생성하세요.'},confidence:{id:'low',label:'근거 없음'},focusChapters:[],changes:[],options:null};
   }
-  const base=normalizeStudyPlanOptions(normalizedPlan.options),strategy=strategyFor(analytics.summary,base),focusChapters=chapterPriority(analytics.chapters,normalizedPolicy);
+  const base=normalizeStudyPlanOptions(normalizedPlan.options),strategy=strategyFor(analytics.summary,base,analytics.status,normalizedPolicy),focusChapters=chapterPriority(analytics.chapters,normalizedPolicy);
   const options=normalizeStudyPlanOptions({
     startDate:nextStartDate(normalizedPlan,now),
     days:clamp(strategy.days,3,14),
