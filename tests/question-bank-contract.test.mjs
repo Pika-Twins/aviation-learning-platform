@@ -1,7 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {QUESTION_BANK_CONTRACT,assessQuestionBankCompatibility,validateFrozenQuestionBank,buildQuestionBankContractSummary} from '../js/question-bank-contract.js';
+import {readLocalQuestionBank,LOCAL_QUESTION_BANK_KEY} from '../js/content-loader.js';
+import {analyzeLocalBank} from '../js/local-bank-manager-engine.js';
+import {buildLocalEditionBackup} from '../js/local-edition-backup-engine.js';
 import {generateSyntheticQuestionBank} from '../scripts/lib/synthetic-question-bank.mjs';
+
+class MemoryStorage{constructor(){this.map=new Map()}getItem(key){return this.map.get(key)??null}setItem(key,value){this.map.set(key,String(value))}removeItem(key){this.map.delete(key)}}
 
 test('frozen v1 contract accepts a complete canonical bank',()=>{
   const bank=generateSyntheticQuestionBank({questionCount:12});
@@ -32,4 +38,18 @@ test('frozen contract rejects missing canonical provenance and revision fields',
   assert.ok(validation.errors.some(error=>error.includes('bank is required')));
   assert.ok(validation.errors.some(error=>error.includes('source.reference is required')));
   assert.ok(validation.errors.some(error=>error.includes('revision.version')));
+});
+
+test('local load, bank management, and complete backup share the frozen gate',()=>{
+  const bank=generateSyntheticQuestionBank({questionCount:5});
+  delete bank.questions[0].source.reference;
+  const storage=new MemoryStorage();storage.setItem(LOCAL_QUESTION_BANK_KEY,JSON.stringify(bank));
+  assert.equal(readLocalQuestionBank(storage),null);
+  assert.equal(analyzeLocalBank(bank).valid,false);
+  assert.throws(()=>buildLocalEditionBackup({questionBank:bank}),/문제은행 백업 형식/);
+});
+
+test('offline manager cache includes the frozen contract module',()=>{
+  const shell=fs.readFileSync(new URL('../js/local-edition-shell.js',import.meta.url),'utf8');
+  assert.match(shell,/js\/question-bank-contract\.js/);
 });
