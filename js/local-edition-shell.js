@@ -13,7 +13,7 @@ let ownerToolsSetting=null;
 let ownerToolsStatus=null;
 const SETTINGS_KEY='alp.platform.settings.v1';
 const RECENT_KEY='alp.platform.recent.v1';
-const LOCAL_BANK_MANAGER_ASSETS=['local-bank-manager.html','css/local-bank-manager.css','js/local-bank-manager.js','js/local-bank-manager-engine.js','js/question-bank-schema.js','js/question-bank-contract.js','js/content-loader.js','js/local-edition-ui-mode.js','css/local-edition-ui-mode.css','pc-readiness.html','css/pc-readiness.css','js/pc-readiness.js','js/pc-readiness-engine.js'];
+const LOCAL_BANK_MANAGER_ASSETS=['local-bank-manager.html','css/local-bank-manager.css','js/local-bank-manager.js','js/local-bank-manager-engine.js','js/question-bank-schema.js','js/question-bank-contract.js','js/content-loader.js','js/local-edition-ui-mode.js','css/local-edition-ui-mode.css','pc-readiness.html','css/pc-readiness.css','js/pc-readiness.js','js/pc-readiness-engine.js','flashcards.html','css/flashcards.css','js/flashcards.js','js/flashcard-engine.js','js/platform-learning-store.js','css/styles.css','css/theme.css','js/theme-bootstrap.js'];
 let managerReady=false;
 
 function readJson(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}}
@@ -31,6 +31,16 @@ function ensureOwnerToolsControls(){
   if(!document.getElementById('ownerToolsPreference'))settingsPanel.insertAdjacentHTML('beforeend',`<div class="settings-divider"></div><section id="ownerToolsPreference" class="owner-tools-preference" aria-labelledby="ownerToolsHeading"><div><h3 id="ownerToolsHeading">개인 문제은행 관리</h3><p class="settings-note">문제은행 교체·진단은 항상 사용할 수 있고, 제작·검수 도구는 필요할 때만 표시합니다.</p></div><div class="settings-actions"><a class="secondary-link" href="local-bank-manager.html">내 문제은행 관리</a><a class="secondary-link" href="pc-readiness.html">PC 준비 상태 점검</a></div><label class="toggle-row owner-mode-toggle" for="ownerToolsSetting"><span class="owner-mode-copy"><strong>제작·검수 도구 표시</strong><small>PDF 변환, 콘텐츠 제작, 검수와 릴리스 도구를 엽니다.</small></span><input id="ownerToolsSetting" type="checkbox" /></label><p id="ownerToolsStatus" class="settings-note" role="status"></p><div id="ownerToolsLinks" class="owner-tools-panel" data-owner-tool hidden aria-hidden="true"><a class="secondary-link" href="pdf-import.html">PDF·JSON 문제 가져오기</a><a class="secondary-link" href="advanced-tools.html">고급 제작·검수 도구</a></div></section>`);
   ownerToolsSetting=document.getElementById('ownerToolsSetting');
   ownerToolsStatus=document.getElementById('ownerToolsStatus');
+}
+
+function ensureFlashcardLinks(){
+  const learning=readPlatformLearningState(localStorage),hasResume=Boolean(learning.resume?.flashcards?.questionIds?.length&&learning.resume.flashcards.index<learning.resume.flashcards.questionIds.length),href=hasResume?'flashcards.html?resume=1':'flashcards.html',label=hasResume?'플래시카드 이어보기':'플래시카드';
+  const footer=document.querySelector('.sidebar-footer');
+  if(footer){let link=footer.querySelector('[data-flashcards-link]');if(!link){link=document.createElement('a');link.dataset.flashcardsLink='true';footer.prepend(link);}link.href=href;link.textContent=label;}
+  const header=document.querySelector('.header-actions');
+  if(header){let link=header.querySelector('[data-flashcards-link]');if(!link){link=document.createElement('a');link.className='secondary-link';link.dataset.flashcardsLink='true';header.insertBefore(link,header.querySelector('.primary-link'));}link.href=href;link.textContent=label;}
+  const hero=document.querySelector('.hero-actions');
+  if(hero&&!hero.querySelector('[data-flashcards-link]')){const link=document.createElement('a');link.className='secondary-link';link.dataset.flashcardsLink='true';link.href=href;link.textContent=label;hero.append(link);}
 }
 
 function normalizeEmptyResumeLink(){
@@ -71,8 +81,8 @@ function managerLinkMarkup(className='secondary-link'){
 
 function localBankMarkup(type,source){
   const title=escapeHtml(source.label),count=source.questionCount,signature=escapeHtml(`${source.bank.dataset?.id}|${count}|${managerReady?'manager':'basic'}`);
-  if(type==='catalog')return `<article class="catalog-card local-question-bank-card" data-local-bank-signature="${signature}"><p class="eyebrow">LOCAL EDITION</p><h3>${title}</h3><p>이 브라우저에 저장된 개인 문제은행입니다.</p><div class="bank-progress"><i style="width:0%"></i></div><footer><span>${count} questions</span><span><a class="primary-link" href="index.html?source=base">학습</a> <a class="secondary-link" href="exam.html?source=base">시험</a>${managerLinkMarkup()}</span></footer></article>`;
-  return `<article class="bank-row local-question-bank-row" data-local-bank-signature="${signature}"><span><strong>Local Edition · ${title}</strong><small>현재 브라우저에 저장된 개인 문제은행</small></span><span><a class="primary-link" href="index.html?source=base">${count}문제 학습</a>${managerLinkMarkup()}</span></article>`;
+  if(type==='catalog')return `<article class="catalog-card local-question-bank-card" data-local-bank-signature="${signature}"><p class="eyebrow">LOCAL EDITION</p><h3>${title}</h3><p>이 브라우저에 저장된 개인 문제은행입니다.</p><div class="bank-progress"><i style="width:0%"></i></div><footer><span>${count} questions</span><span><a class="primary-link" href="index.html?source=base">학습</a> <a class="secondary-link" href="flashcards.html">카드</a> <a class="secondary-link" href="exam.html?source=base">시험</a>${managerLinkMarkup()}</span></footer></article>`;
+  return `<article class="bank-row local-question-bank-row" data-local-bank-signature="${signature}"><span><strong>Local Edition · ${title}</strong><small>현재 브라우저에 저장된 개인 문제은행</small></span><span><a class="primary-link" href="index.html?source=base">${count}문제 학습</a> <a class="secondary-link" href="flashcards.html">플래시카드</a>${managerLinkMarkup()}</span></article>`;
 }
 
 function renderManagerLink(){
@@ -98,10 +108,11 @@ async function cacheManagerBeforeLinking(){
     await cache.addAll(LOCAL_BANK_MANAGER_ASSETS);
     managerReady=true;
   }catch(error){console.warn('Local bank manager offline cache unavailable:',error);managerReady=false;}
-  renderManagerLink();renderLocalBankCards();
+  renderManagerLink();renderLocalBankCards();ensureFlashcardLinks();
 }
 
 ensureOwnerToolsControls();
+ensureFlashcardLinks();
 renderManagerLink();
 syncOwnerTools();
 if(resumeContainer){new MutationObserver(normalizeEmptyResumeLink).observe(resumeContainer,{childList:true});queueMicrotask(normalizeEmptyResumeLink);setTimeout(normalizeEmptyResumeLink,500);}
@@ -109,7 +120,7 @@ exportButton?.addEventListener('click',exportLocalEdition,{capture:true});
 saveSettingsButton?.addEventListener('click',persistOwnerTools);
 const bankTargets=[document.getElementById('bankCatalog'),document.getElementById('dashboardBanks')].filter(Boolean);
 if(bankTargets.length){const observer=new MutationObserver(()=>queueMicrotask(renderLocalBankCards));bankTargets.forEach(target=>observer.observe(target,{childList:true}));queueMicrotask(renderLocalBankCards);}
-window.addEventListener('storage',()=>{renderLocalBankCards();syncOwnerTools();});
+window.addEventListener('storage',()=>{renderLocalBankCards();syncOwnerTools();ensureFlashcardLinks();});
 cacheManagerBeforeLinking();
 
 restoreInput?.addEventListener('change',async event=>{
