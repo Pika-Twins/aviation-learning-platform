@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Added
+- Added Local Edition weekly plan outcome analytics that compare saved task targets with actual study, flashcard, and mock-exam evidence.
+- Added separate manual-completion and verified-execution rates, daily goal attainment, remaining and overdue work, combined outcome success, and chapter-level gaps with direct remediation links.
+- Added active-dataset isolation, read-only reuse of existing backup data, responsive analytics styling, PWA caching, documentation, engine tests, and integration contracts without introducing a new storage key.
 - Added Local Edition flashcard analytics with 14, 28, 60, and 90-day `known`, `hard`, and `again` trend views.
 - Added active-dataset isolation, difficult-card ranking, improvement signals, chapter breakdowns, and direct priority-study links without introducing a new storage key.
 - Added responsive analytics styling, PWA caching, documentation, engine tests, and Local Edition integration contracts.
