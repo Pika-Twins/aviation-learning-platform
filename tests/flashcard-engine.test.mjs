@@ -17,8 +17,9 @@ const state={
 
 test('priority selection favors wrong and again-rated cards',()=>{
   const rows=selectFlashcardQuestions({bank,state,options:{mode:'priority',count:3},now});
-  assert.deepEqual(rows.map(row=>row.id),['q1','q2','q3']);
-  assert.ok(flashcardPriority(bank.questions[1],state,now)>flashcardPriority(bank.questions[2],state,now));
+  assert.deepEqual(rows.map(row=>row.id),['q2','q1','q3']);
+  assert.ok(flashcardPriority(bank.questions[1],state,now)>flashcardPriority(bank.questions[0],state,now));
+  assert.ok(flashcardPriority(bank.questions[0],state,now)>flashcardPriority(bank.questions[2],state,now));
 });
 
 test('filters cards by taxonomy and learning mode',()=>{
