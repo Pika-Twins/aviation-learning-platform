@@ -8,9 +8,9 @@ const exportButton=document.getElementById('exportData');
 const resumeContainer=document.getElementById('resumeSessions');
 const resumeLink=document.getElementById('primaryResumeLink');
 const toastNode=document.getElementById('platformToast');
-const ownerToolsSetting=document.getElementById('ownerToolsSetting');
-const ownerToolsStatus=document.getElementById('ownerToolsStatus');
 const saveSettingsButton=document.getElementById('saveSettings');
+let ownerToolsSetting=null;
+let ownerToolsStatus=null;
 const SETTINGS_KEY='alp.platform.settings.v1';
 const RECENT_KEY='alp.platform.recent.v1';
 const LOCAL_BANK_MANAGER_ASSETS=['local-bank-manager.html','css/local-bank-manager.css','js/local-bank-manager.js','js/local-bank-manager-engine.js','js/question-bank-schema.js','js/question-bank-contract.js','js/content-loader.js'];
@@ -19,6 +19,16 @@ let managerReady=false;
 function readJson(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}}
 function escapeHtml(value){return String(value??'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]))}
 function toast(message){if(!toastNode)return;toastNode.textContent=message;toastNode.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>toastNode.classList.remove('show'),2600);}
+
+function ensureOwnerToolsControls(){
+  for(const link of document.querySelectorAll('.sidebar-footer a[href="pdf-import.html"],.sidebar-footer a[href="advanced-tools.html"],.hero-actions a[href="pdf-import.html"]'))link.dataset.ownerTool='true';
+  const settingsPanel=document.querySelector('.settings-panel');
+  if(!settingsPanel)return;
+  settingsPanel.querySelector('a[href="advanced-tools.html"]')?.remove();
+  if(!document.getElementById('ownerToolsPreference'))settingsPanel.insertAdjacentHTML('beforeend',`<div class="settings-divider"></div><section id="ownerToolsPreference" class="owner-tools-preference" aria-labelledby="ownerToolsHeading"><div><h3 id="ownerToolsHeading">개인 문제은행 관리</h3><p class="settings-note">문제은행 교체·진단은 항상 사용할 수 있고, 제작·검수 도구는 필요할 때만 표시합니다.</p></div><div class="settings-actions"><a class="secondary-link" href="local-bank-manager.html">내 문제은행 관리</a></div><label class="toggle-row owner-mode-toggle" for="ownerToolsSetting"><span class="owner-mode-copy"><strong>제작·검수 도구 표시</strong><small>PDF 변환, 콘텐츠 제작, 검수와 릴리스 도구를 엽니다.</small></span><input id="ownerToolsSetting" type="checkbox" /></label><p id="ownerToolsStatus" class="settings-note" role="status"></p><div id="ownerToolsLinks" class="owner-tools-panel" data-owner-tool hidden aria-hidden="true"><a class="secondary-link" href="pdf-import.html">PDF·JSON 문제 가져오기</a><a class="secondary-link" href="advanced-tools.html">고급 제작·검수 도구</a></div></section>`);
+  ownerToolsSetting=document.getElementById('ownerToolsSetting');
+  ownerToolsStatus=document.getElementById('ownerToolsStatus');
+}
 
 function normalizeEmptyResumeLink(){
   if(!resumeContainer||!resumeLink||resumeContainer.children.length)return;
@@ -88,6 +98,7 @@ async function cacheManagerBeforeLinking(){
   renderManagerLink();renderLocalBankCards();
 }
 
+ensureOwnerToolsControls();
 renderManagerLink();
 syncOwnerTools();
 if(resumeContainer){new MutationObserver(normalizeEmptyResumeLink).observe(resumeContainer,{childList:true});queueMicrotask(normalizeEmptyResumeLink);setTimeout(normalizeEmptyResumeLink,500);}
