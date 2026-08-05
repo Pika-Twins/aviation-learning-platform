@@ -30,9 +30,13 @@ test('launcher runtime state is ignored and PC instructions preserve the browser
   assert.match(readme,/문제은행과 모든 학습기록/);
 });
 
-test('local bank manager assets are cached before management links are exposed',()=>{
-  const shell=read('js/local-edition-shell.js');
-  for(const asset of ['local-bank-manager.html','css/local-bank-manager.css','js/local-bank-manager.js','js/local-bank-manager-engine.js'])assert.match(shell,new RegExp(asset.replaceAll('.','\\.')));
+test('local bank manager assets are in the official app shell and cached before links are exposed',()=>{
+  const shell=read('js/local-edition-shell.js'),serviceWorker=read('sw.js');
+  for(const asset of ['local-bank-manager.html','css/local-bank-manager.css','js/local-bank-manager.js','js/local-bank-manager-engine.js']){
+    const pattern=new RegExp(asset.replaceAll('.','\\.'));
+    assert.match(shell,pattern);
+    assert.match(serviceWorker,pattern);
+  }
   assert.match(shell,/await cache\.addAll\(LOCAL_BANK_MANAGER_ASSETS\);\s*managerReady=true;/);
   assert.match(shell,/managerReady\?` <a class=/);
 });
