@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/local-bank-manager.css" />
+  <title>ALP Local Bank Manager</title>
+</head>
+<body>
+  <header class="manager-header"><div><p>AVIATION LEARNING PLATFORM · PC LOCAL EDITION</p><h1>내 문제은행 관리</h1></div><nav><a href="platform.html">플랫폼 홈</a><a href="pdf-import.html">문제 가져오기</a><a href="index.html">학습</a><a href="exam.html">시험</a></nav></header>
+  <main class="manager-shell">
+    <section class="hero"><div><p class="eyebrow">ACTIVE LOCAL DATASET</p><h2 id="bankTitle">문제은행 확인 중</h2><p id="bankMeta">브라우저에 저장된 개인 문제은행을 진단합니다.</p></div><span id="validBadge" class="badge">검사 중</span></section>
+    <section id="summaryGrid" class="summary-grid" aria-label="문제은행 요약"></section>
+    <section class="panel"><div class="panel-head"><div><p class="eyebrow">DIAGNOSTICS</p><h2>문제은행 상태</h2></div><button id="refreshBank" type="button">다시 검사</button></div><div id="diagnosticResult"></div></section>
+    <section class="panel action-grid">
+      <article><h2>문제은행 내보내기</h2><p>현재 개인 문제은행 원본 JSON만 별도 파일로 저장합니다.</p><button id="exportBank" type="button">문제은행 JSON 저장</button></article>
+      <article><h2>문제은행 교체</h2><p>새 JSON을 검증한 뒤 적용합니다. 기존 문제은행은 자동 스냅샷으로 보관됩니다.</p><label class="file-button" for="replaceBankInput">새 문제은행 선택</label><input id="replaceBankInput" type="file" accept="application/json,.json" hidden /></article>
+      <article><h2>직전 상태 복원</h2><p>마지막 교체 또는 삭제 직전 자동 스냅샷으로 되돌립니다.</p><button id="restoreSnapshot" type="button">자동 스냅샷 복원</button></article>
+      <article class="danger"><h2>개인 문제은행 삭제</h2><p>학습기록은 유지하고 문제은행만 제거합니다. 삭제 전 자동 스냅샷이 생성됩니다.</p><input id="deleteConfirm" type="text" placeholder="DELETE 입력" autocomplete="off" /><button id="deleteBank" type="button">문제은행 삭제</button></article>
+    </section>
+    <section class="panel"><p class="eyebrow">BOUNDARY</p><h2>PC 로컬 저장 방식</h2><p>문제은행과 학습기록은 현재 브라우저 프로필의 LocalStorage에 저장됩니다. 브라우저 데이터 삭제나 PC 교체 전에는 플랫폼 설정에서 전체 백업도 함께 보관하세요.</p><a class="primary-link" href="platform.html#settings">전체 백업 열기</a></section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="js/local-bank-manager.js"></script>
+</body>
+</html>
