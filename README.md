@@ -1,29 +1,71 @@
-# Aviation Learning Platform v0.3
+# Aviation Learning Platform — Local Edition
 
-ALP v0.3은 v0.2 문제 데이터 엔진에 관리자용 Question Editor를 추가한 버전입니다.
+Aviation Learning Platform(ALP)은 개인이 PC에서 문제은행을 가져오고 학습·시험·오답·통계·백업을 사용하는 브라우저 기반 CBT 플랫폼입니다.
 
-## 추가 기능
-- 문제 생성, 수정, 삭제, 복제
-- 한국어/영어 동시 입력
-- 과목·챕터·난이도·상태·태그 편집
-- 실시간 문제 미리보기
-- 중복 ID 및 필수 데이터 검증
-- 편집본 브라우저 임시 저장
-- 문제은행 JSON 가져오기/내보내기
-- iPad 반응형 관리자 화면
+현재 Local Edition의 운영 범위는 다음과 같습니다.
 
-## 실행
-```bash
-python -m http.server 8000
+- 사용자 1명
+- Windows PC 우선
+- 서버 계정·클라우드 동기화 없음
+- 브라우저 LocalStorage에 문제은행과 학습기록 저장
+- JSON·PDF 기반 문제 가져오기와 검수
+- 학습, 모의시험, 오답, 즐겨찾기, 이어풀기, 통계
+- 문제은행 관리와 전체 작업공간 백업·복원
+
+## Windows에서 실행
+
+Node.js 22 이상을 설치한 뒤 프로젝트 폴더에서 다음 파일을 더블클릭합니다.
+
+```text
+ALP-Local-Start.cmd
 ```
-학습 화면: `http://localhost:8000`  
-편집기: `http://localhost:8000/admin.html`
 
-## GitHub 반영 절차
-편집기에서 내보낸 `questions.json`을 저장소의 `data/questions.json`에 업로드하고 커밋합니다. 브라우저 보안상 웹 앱이 저장소 파일을 직접 덮어쓰지는 않습니다.
+기본 브라우저가 다음 주소로 열립니다.
 
-## v0.3.1 editor reliability update
+```text
+http://127.0.0.1:4173/platform.html
+```
 
-The editor now restores unsaved form drafts, warns before discarding changes, validates the full question bank before import/export, supports Cmd/Ctrl+S, and safely escapes preview content.
+검은 실행기 창을 닫으면 ALP 로컬 서버가 종료됩니다. 이미 실행 중일 때 파일을 다시 열면 중복 서버를 만들지 않고 기존 ALP 창을 엽니다.
 
-Development documents are located in `docs/`, and the manual editor test checklist is located in `tests/`.
+자세한 안내: [`docs/PC_LOCAL_LAUNCHER.md`](docs/PC_LOCAL_LAUNCHER.md)
+
+## 주요 화면
+
+- `platform.html` — Local Edition 홈, 문제은행, 복습, 통계, 설정
+- `index.html` — 학습
+- `exam.html` — 모의시험
+- `pdf-import.html` — 문제 가져오기
+- `local-bank-manager.html` — 현재 문제은행 진단·내보내기·교체·삭제·복원
+- `advanced-tools.html` — 고급 제작·검수 도구
+
+## 데이터 보관
+
+문제은행과 학습기록은 브라우저 프로필과 주소에 연결됩니다. 일상 사용에서는 항상 실행기가 여는 `127.0.0.1:4173` 주소를 사용하세요.
+
+- 문제은행 JSON만 저장: `내 문제은행 관리`
+- 문제은행과 모든 학습기록 저장: `설정 → 백업 파일 내보내기`
+
+브라우저 데이터 삭제나 PC 교체 전에는 전체 백업 파일을 보관해야 합니다.
+
+## 개발 검증
+
+```bash
+npm test
+npm run check
+npm run check:release
+node scripts/start-alp-local.mjs --check
+```
+
+표준 CI는 다음 순서로 실행됩니다.
+
+1. 구문·데이터·문서·단위 테스트
+2. 실제 Chrome Local Edition 리허설
+3. 엄격한 Release Readiness 검사
+
+## 범위 문서
+
+- [`docs/LOCAL_EDITION_SCOPE.md`](docs/LOCAL_EDITION_SCOPE.md)
+- [`docs/LOCAL_DATASET_SCALE_CONTRACT.md`](docs/LOCAL_DATASET_SCALE_CONTRACT.md)
+- [`docs/LOCAL_EDITION_BROWSER_REHEARSAL.md`](docs/LOCAL_EDITION_BROWSER_REHEARSAL.md)
+- [`docs/PC_LOCAL_LAUNCHER.md`](docs/PC_LOCAL_LAUNCHER.md)
