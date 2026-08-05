@@ -6,7 +6,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   theme: 'system',
   fontScale: 'medium',
   language: 'ko',
-  contentSource: 'golden-airspace',
+  contentSource: 'base',
   autoResume: true,
   reduceMotion: false,
   examDefaults: { count: 20, minutes: 30, passPercent: 70 }
