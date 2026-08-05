@@ -9,10 +9,12 @@ class MemoryStorage {
   removeItem(key){ this.map.delete(key); }
 }
 
-test('invalid settings normalize to safe defaults', () => {
+test('invalid settings normalize to safe Local Edition defaults', () => {
   const value = normalizeSettings({ theme:'neon', fontScale:'huge', examDefaults:{ count:999, minutes:0, passPercent:140 } });
   assert.equal(value.theme, DEFAULT_SETTINGS.theme);
   assert.equal(value.fontScale, DEFAULT_SETTINGS.fontScale);
+  assert.equal(value.contentSource, 'base');
+  assert.equal(DEFAULT_SETTINGS.contentSource, 'base');
   assert.equal(value.examDefaults.count, 100);
   assert.equal(value.examDefaults.minutes, DEFAULT_SETTINGS.examDefaults.minutes);
   assert.equal(value.examDefaults.passPercent, 100);
