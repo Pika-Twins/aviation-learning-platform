@@ -9,7 +9,7 @@ const read=path=>readFile(new URL(`../${path}`,import.meta.url),'utf8');
 test('Local Edition mounts the flashcard analytics workspace',async()=>{
   const shell=await read('js/local-edition-shell.js');
   assert.match(shell,/mountFlashcardAnalytics/);
-  for(const path of ['css/flashcard-analytics.css','js/platform-flashcard-analytics.js','js/platform-flashcard-analytics-ui.js'])assert.match(shell,new RegExp(path.replaceAll('.','\\.')));
+  for(const path of ['css/flashcard-analytics.css','js/platform-flashcard-analytics.js','js/platform-flashcard-analytics-ui.js'])assert.ok(shell.includes(path),`missing ${path}`);
 });
 
 test('analytics UI exposes range trend difficult-card and chapter controls',async()=>{
