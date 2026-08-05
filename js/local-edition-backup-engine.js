@@ -26,7 +26,7 @@ export function buildLocalEditionBackup({learning={},settings={},recent=[],expor
 export function validateLocalEditionBackup(value,options={}){
   const errors=[],warnings=[],payload=object(value),serialized=options.serialized??JSON.stringify(payload);
   if(new TextEncoder().encode(serialized).byteLength>LOCAL_EDITION_BACKUP_MAX_BYTES)errors.push('백업 파일이 25MB 제한을 초과합니다.');
-  const legacy=!payload.type&&Number(payload.schemaVersion)===2&&payload.learning;
+  const legacy=Boolean(!payload.type&&Number(payload.schemaVersion)===2&&payload.learning);
   if(!legacy&&payload.type!==LOCAL_EDITION_BACKUP_TYPE)errors.push('지원하지 않는 ALP 백업 파일입니다.');
   if(!legacy&&Number(payload.schemaVersion)!==LOCAL_EDITION_BACKUP_SCHEMA_VERSION)errors.push('지원하지 않는 Local Edition 백업 스키마입니다.');
   if(!payload.learning||typeof payload.learning!=='object'||Array.isArray(payload.learning))errors.push('학습 기록이 없습니다.');
