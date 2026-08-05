@@ -25,10 +25,15 @@ test('category and status filters work', () => {
   assert.ok(engine.search('', { status: 'reviewed' }).every(term => term.review.status === 'reviewed'));
 });
 
-test('links terms found in question text', () => {
+test('links and returns terms found in question text', () => {
   const engine = new TerminologyEngine(data);
-  const linked = linkTerms('Class A begins at FL 180 MSL and is controlled by ATC.', engine);
+  const source='Class A begins at FL 180 MSL and is controlled by ATC.';
+  const linked = linkTerms(source, engine);
   assert.ok(linked.includes('FL'));
   assert.ok(linked.includes('MSL'));
   assert.ok(linked.includes('ATC'));
+  const detected=engine.detectTerms(source);
+  assert.ok(detected.some(term=>term.id==='FL'));
+  assert.ok(detected.some(term=>term.id==='MSL'));
+  assert.ok(detected.some(term=>term.id==='ATC'));
 });
