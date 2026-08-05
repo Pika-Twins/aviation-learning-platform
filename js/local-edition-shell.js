@@ -1,4 +1,4 @@
-import {buildLocalEditionBackup,restoreLocalEditionBackup,validateLocalEditionBackup} from './local-edition-backup-engine.js';
+import {buildLocalEditionBackup,readLocalEditionAuxiliary,restoreLocalEditionBackup,validateLocalEditionBackup} from './local-edition-backup-engine.js';
 import {readPlatformLearningState} from './platform-learning-store.js';
 import {describeQuestionBankSource,readLocalQuestionBank} from './content-loader.js';
 
@@ -20,16 +20,16 @@ function normalizeEmptyResumeLink(){
 }
 
 function downloadJson(value,fileName){
-  const blob=new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),link=document.createElement('a');
-  link.href=URL.createObjectURL(blob);link.download=fileName;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),500);
+  const blob=new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),link=document.createElement('a'),url=URL.createObjectURL(blob);
+  link.href=url;link.download=fileName;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),500);
 }
 
 function exportLocalEdition(event){
   event.preventDefault();event.stopImmediatePropagation();
   try{
-    const questionBank=readLocalQuestionBank(localStorage),payload=buildLocalEditionBackup({learning:readPlatformLearningState(localStorage),settings:readJson(SETTINGS_KEY,{}),recent:readJson(RECENT_KEY,[]),questionBank});
+    const questionBank=readLocalQuestionBank(localStorage),payload=buildLocalEditionBackup({learning:readPlatformLearningState(localStorage),settings:readJson(SETTINGS_KEY,{}),recent:readJson(RECENT_KEY,[]),questionBank,auxiliary:readLocalEditionAuxiliary(localStorage)});
     downloadJson(payload,`alp-local-edition-backup-${new Date().toISOString().slice(0,10)}.json`);
-    toast(`문제은행 ${payload.summary.questions}문제와 학습기록을 백업했습니다.`);
+    toast(`문제은행 ${payload.summary.questions}문제 · 시험 이력 ${payload.summary.examHistory}개와 학습기록을 백업했습니다.`);
   }catch(error){toast(`백업 실패: ${error.message}`);}
 }
 
@@ -59,7 +59,7 @@ restoreInput?.addEventListener('change',async event=>{
     if(file.size>25*1024*1024)throw new Error('백업 파일이 25MB 제한을 초과합니다.');
     const serialized=await file.text(),payload=JSON.parse(serialized),validation=validateLocalEditionBackup(payload,{serialized});
     if(!validation.valid)throw new Error(validation.errors[0]);
-    const summary=validation.normalized.summary,bankText=validation.questionBankMode==='replace'?` · 문제은행 ${summary.questions}문제`: ' · 현재 문제은행 유지',message=`백업 ${summary.answers}개 풀이 · 오답 ${summary.wrong}개 · 즐겨찾기 ${summary.favorites}개${bankText}를 복원합니다. 현재 로컬 상태는 교체됩니다.`;
+    const summary=validation.normalized.summary,bankText=validation.questionBankMode==='replace'?` · 문제은행 ${summary.questions}문제`: ' · 현재 문제은행 유지',historyText=validation.auxiliaryMode==='replace'?` · 시험 이력 ${summary.examHistory}개`: ' · 현재 상세 이력 유지',message=`백업 ${summary.answers}개 풀이 · 오답 ${summary.wrong}개 · 즐겨찾기 ${summary.favorites}개${bankText}${historyText}를 복원합니다. 현재 로컬 상태는 교체됩니다.`;
     if(!globalThis.confirm(message)){event.target.value='';return;}
     restoreLocalEditionBackup(payload,localStorage);toast('Local Edition 백업을 복원했습니다. 화면을 다시 불러옵니다.');setTimeout(()=>location.reload(),450);
   }catch(error){toast(`복원 실패: ${error.message}`);event.target.value='';}
