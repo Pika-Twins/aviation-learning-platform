@@ -13,6 +13,12 @@ test('platform home is Local Edition focused and exposes backup restore',async()
   assert.doesNotMatch(html,/href="golden-dashboard\.html"/);
 });
 
+test('learner-first shell hides owner tools by default and builds a settings toggle',async()=>{
+  const [shell,mode,css]=await Promise.all([read('js/local-edition-shell.js'),read('js/local-edition-ui-mode.js'),read('css/local-edition-ui-mode.css')]);
+  for(const token of ['ownerToolsSetting','data-owner-tool','내 문제은행 관리','PDF·JSON 문제 가져오기','advanced-tools.html'])assert.match(shell,new RegExp(token));
+  assert.match(shell,/applyOwnerToolVisibility/);assert.match(shell,/writeLocalEditionUiMode/);assert.match(mode,/ownerTools:settings\.ownerTools===true/);assert.match(css,/\[data-owner-tool\]\[hidden\]/);
+});
+
 test('normal CBT navigation hides advanced production tools',async()=>{
   const html=await read('index.html');
   assert.match(html,/Local Edition/);assert.match(html,/href="pdf-import\.html"/);assert.match(html,/Backup \/ Restore/);
@@ -34,7 +40,7 @@ test('Local Edition scope explicitly defers commercial and server work',async()=
 });
 
 test('Local Edition modules pass direct syntax checks',()=>{
-  for(const path of ['js/local-edition-backup-engine.js','js/local-edition-shell.js'])execFileSync(process.execPath,['--check',fileURLToPath(new URL(path,root))]);
+  for(const path of ['js/local-edition-backup-engine.js','js/local-edition-ui-mode.js','js/local-edition-shell.js'])execFileSync(process.execPath,['--check',fileURLToPath(new URL(path,root))]);
 });
 
 test('PWA and release contracts register Local Edition assets',async()=>{
