@@ -54,7 +54,7 @@ export function compareStudyPlanEntries(current,previous){
 
 export function buildStudyPlanHistoryReport({history=[],currentPlan={},state={},learningRecords={},bank={},now=Date.now()}={}){
   const datasetId=String(bank.dataset?.id||''),current=liveEntry({plan:currentPlan,state,learningRecords,bank,now}),archived=normalizeStudyPlanHistory(history).filter(row=>!datasetId||row.datasetId===datasetId);
-  const entries=[...(current?[current]:[]),...archived].sort((a,b)=>timestamp(b.range.startDate||b.archivedAt)-timestamp(a.range.startDate||a.archivedAt)||timestamp(b.archivedAt)-timestamp(a.archivedAt));
+  const entries=[...(current?[current]:[]),...archived].sort((a,b)=>Number(Boolean(b.current))-Number(Boolean(a.current))||timestamp(b.range.startDate||b.archivedAt)-timestamp(a.range.startDate||a.archivedAt)||timestamp(b.archivedAt)-timestamp(a.archivedAt));
   const comparison=compareStudyPlanEntries(entries[0],entries[1]);
   const completed=entries.filter(row=>row.summary.executionRate>=80&&(!row.summary.gradedItems||row.summary.accuracy>=75)).length;
   const averageSummary={executionRate:average(entries.reduce((sum,row)=>sum+row.summary.executionRate,0),entries.length),accuracy:average(entries.reduce((sum,row)=>sum+row.summary.accuracy,0),entries.length),manualCompletionRate:average(entries.reduce((sum,row)=>sum+row.summary.manualCompletionRate,0),entries.length)};
