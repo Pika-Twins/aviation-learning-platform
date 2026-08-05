@@ -35,8 +35,13 @@ function exportLocalEdition(event){
 
 function localBankMarkup(type,source){
   const title=escapeHtml(source.label),count=source.questionCount;
-  if(type==='catalog')return `<article class="catalog-card local-question-bank-card" data-local-bank-signature="${escapeHtml(`${source.bank.dataset?.id}|${count}`)}"><p class="eyebrow">LOCAL EDITION</p><h3>${title}</h3><p>이 브라우저에 저장된 개인 문제은행입니다.</p><div class="bank-progress"><i style="width:0%"></i></div><footer><span>${count} questions</span><span><a class="primary-link" href="index.html?source=base">학습</a> <a class="secondary-link" href="exam.html?source=base">시험</a></span></footer></article>`;
-  return `<article class="bank-row local-question-bank-row" data-local-bank-signature="${escapeHtml(`${source.bank.dataset?.id}|${count}`)}"><span><strong>Local Edition · ${title}</strong><small>현재 브라우저에 저장된 개인 문제은행</small></span><span><a class="primary-link" href="index.html?source=base">${count}문제 학습</a></span></article>`;
+  if(type==='catalog')return `<article class="catalog-card local-question-bank-card" data-local-bank-signature="${escapeHtml(`${source.bank.dataset?.id}|${count}`)}"><p class="eyebrow">LOCAL EDITION</p><h3>${title}</h3><p>이 브라우저에 저장된 개인 문제은행입니다.</p><div class="bank-progress"><i style="width:0%"></i></div><footer><span>${count} questions</span><span><a class="primary-link" href="index.html?source=base">학습</a> <a class="secondary-link" href="exam.html?source=base">시험</a> <a class="secondary-link" href="local-bank-manager.html">관리</a></span></footer></article>`;
+  return `<article class="bank-row local-question-bank-row" data-local-bank-signature="${escapeHtml(`${source.bank.dataset?.id}|${count}`)}"><span><strong>Local Edition · ${title}</strong><small>현재 브라우저에 저장된 개인 문제은행</small></span><span><a class="primary-link" href="index.html?source=base">${count}문제 학습</a> <a class="secondary-link" href="local-bank-manager.html">관리</a></span></article>`;
+}
+
+function renderManagerLink(){
+  const footer=document.querySelector('.sidebar-footer');if(!footer||footer.querySelector('[data-local-bank-manager]'))return;
+  const link=document.createElement('a');link.href='local-bank-manager.html';link.dataset.localBankManager='true';link.textContent='내 문제은행 관리';footer.prepend(link);
 }
 
 function renderLocalBankCards(){
@@ -47,6 +52,7 @@ function renderLocalBankCards(){
   if(dashboard&&dashboard.querySelector('.local-question-bank-row')?.dataset.localBankSignature!==signature){dashboard.querySelector('.local-question-bank-row')?.remove();dashboard.insertAdjacentHTML('afterbegin',localBankMarkup('dashboard',source));}
 }
 
+renderManagerLink();
 if(resumeContainer){new MutationObserver(normalizeEmptyResumeLink).observe(resumeContainer,{childList:true});queueMicrotask(normalizeEmptyResumeLink);setTimeout(normalizeEmptyResumeLink,500);}
 exportButton?.addEventListener('click',exportLocalEdition,{capture:true});
 const bankTargets=[document.getElementById('bankCatalog'),document.getElementById('dashboardBanks')].filter(Boolean);
