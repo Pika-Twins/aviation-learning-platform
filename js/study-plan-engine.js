@@ -9,9 +9,15 @@ const clamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||min));
 const dateOnly=value=>{const date=new Date(value);if(Number.isNaN(date.getTime()))return new Date().toISOString().slice(0,10);return date.toISOString().slice(0,10)};
 const addDays=(date,days)=>dateOnly(Date.parse(`${date}T00:00:00Z`)+days*DAY);
 const unique=values=>[...new Set(values.filter(Boolean))];
+const defaultWhenBlank=(value,fallback)=>value===undefined||value===null||value===''?fallback:value;
 
 export function normalizeStudyPlanOptions(value={}){
-  return {startDate:dateOnly(value.startDate||Date.now()),days:clamp(value.days||7,3,14),dailyQuestions:clamp(value.dailyQuestions||20,5,100),includeMockExam:value.includeMockExam!==false};
+  return {
+    startDate:dateOnly(defaultWhenBlank(value.startDate,Date.now())),
+    days:clamp(defaultWhenBlank(value.days,7),3,14),
+    dailyQuestions:clamp(defaultWhenBlank(value.dailyQuestions,20),5,100),
+    includeMockExam:value.includeMockExam!==false
+  };
 }
 
 function href(path,params={}){const query=new URLSearchParams();for(const [key,value] of Object.entries(params)){if(value===undefined||value===null||value==='')continue;query.set(key,Array.isArray(value)?value.join(','):String(value));}return `${path}${query.size?`?${query.toString()}`:''}`;}
