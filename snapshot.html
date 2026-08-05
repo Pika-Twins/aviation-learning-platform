@@ -1,1 +1,43 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1f3a"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="css/styles.css"><link rel="stylesheet" href="css/theme.css"><link rel="stylesheet" href="css/snapshot.css"><title>ALP Snapshot Browser</title></head><body><header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Snapshot Browser <span>v0.40 RC</span></h1></div><nav class="header-actions"><a class="btn btn-secondary" href="publish.html">Publish Manager</a><a class="btn btn-secondary" href="admin.html">Content Studio</a><a class="btn btn-secondary" href="index.html">학습 화면</a></nav></header><main class="snapshot-shell"><section class="panel snapshot-toolbar"><div><h2>Dataset Snapshot</h2><p class="muted">승인·게시 전 저장된 문제은행 상태를 확인하고 안전하게 복원합니다.</p></div><label>검색<input id="snapshotSearch" type="search" placeholder="Snapshot, 배치, 버전"></label><label>종류<select id="snapshotType"><option value="all">전체</option><option value="publication">게시</option><option value="approval">승인</option></select></label></section><section id="snapshotSummary" class="snapshot-summary"></section><section class="panel"><div class="section-head"><h2>Snapshot 목록</h2><strong id="snapshotCount">0개</strong></div><div id="snapshotList" class="snapshot-list"></div></section><section class="panel"><div class="section-head"><h2>Rollback 이력</h2><strong id="rollbackCount">0개</strong></div><div id="rollbackHistory" class="rollback-list"></div></section></main><dialog id="rollbackDialog"><form id="rollbackForm" method="dialog" class="rollback-form"><input id="rollbackSnapshotId" type="hidden"><h2>Dataset Rollback</h2><div id="rollbackTarget" class="rollback-target"></div><label>작업자<input id="rollbackActor" required placeholder="Administrator"></label><label>복원 메모<textarea id="rollbackNote" rows="4" placeholder="복원 사유"></textarea></label><div class="dialog-actions"><button id="closeRollbackDialog" class="btn btn-secondary" type="button">취소</button><button class="btn btn-danger" type="submit">이 Snapshot으로 복원</button></div></form></dialog><div id="toast" class="toast" role="status"></div><script type="module" src="js/platform-shell.js"></script><script type="module" src="js/snapshot-browser.js"></script></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1f3a">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/snapshot.css">
+  <title>ALP 내 문제은행 운영 콘솔</title>
+</head>
+<body>
+<header class="app-header">
+  <div><p class="eyebrow">AVIATION LEARNING PLATFORM · LOCAL EDITION</p><h1>내 문제은행 운영 콘솔 <span>v1</span></h1></div>
+  <nav class="header-actions"><a class="btn btn-secondary" href="platform.html">Local Edition 홈</a><a class="btn btn-secondary" href="import.html">문제 가져오기</a><a class="btn btn-secondary" href="admin.html">문제 편집</a><a class="btn btn-secondary" href="index.html">학습 화면</a></nav>
+</header>
+<main class="snapshot-shell">
+  <section class="panel current-bank-panel">
+    <div class="section-head"><div><p class="eyebrow">CURRENT LOCAL BANK</p><h2>현재 사용 중인 문제은행</h2></div><span id="currentHealth" class="health-badge">확인 중</span></div>
+    <div id="currentBankSummary" class="current-bank-summary"></div>
+    <div class="current-actions"><button id="openSnapshotDialog" class="btn btn-primary" type="button">안전 Snapshot 만들기</button><button id="exportCurrentBank" class="btn btn-secondary" type="button">현재 문제은행 내보내기</button><label class="btn btn-secondary file-label" for="importSnapshotInput">Snapshot 가져오기</label><input id="importSnapshotInput" class="visually-hidden" type="file" accept="application/json,.json"></div>
+    <p class="muted">Snapshot은 현재 PC 브라우저에 저장됩니다. 문제은행 복원은 학습기록을 삭제하지 않으며, 대상 문제은행에 없는 문제 ID가 있으면 영향 항목으로 표시합니다.</p>
+  </section>
+  <section id="snapshotSummary" class="snapshot-summary" aria-label="Snapshot 요약"></section>
+  <section class="panel snapshot-toolbar">
+    <div><p class="eyebrow">LOCAL RECOVERY</p><h2>Snapshot 목록</h2><p class="muted">수동 Snapshot과 복원 직전 자동 백업을 관리합니다. 기존 승인·게시 Snapshot도 읽기 전용으로 함께 표시됩니다.</p></div>
+    <label>검색<input id="snapshotSearch" type="search" placeholder="이름, 작업자, 버전"></label>
+    <label>종류<select id="snapshotType"><option value="all">전체</option><option value="local">Local Snapshot</option><option value="auto-before-rollback">복원 전 자동 백업</option><option value="legacy">기존 승인·게시</option></select></label>
+  </section>
+  <section class="operations-grid">
+    <section class="panel"><div class="section-head"><h2>보관된 Snapshot</h2><strong id="snapshotCount">0개</strong></div><div id="snapshotList" class="snapshot-list"></div></section>
+    <aside id="comparisonPanel" class="panel comparison-panel"><div class="empty-state">Snapshot을 선택하면 현재 문제은행과의 차이와 학습기록 영향을 표시합니다.</div></aside>
+  </section>
+  <section class="panel"><div class="section-head"><h2>문제은행 작업 이력</h2><strong id="operationCount">0개</strong></div><div id="operationHistory" class="rollback-list"></div></section>
+</main>
+<dialog id="snapshotDialog"><form id="snapshotForm" method="dialog" class="rollback-form"><h2>안전 Snapshot 만들기</h2><label>Snapshot 이름<input id="snapshotLabel" placeholder="예: 2026-08 ATPL 1차 검수 완료"></label><label>작업자<input id="snapshotActor" required placeholder="Owner"></label><label>메모<textarea id="snapshotNote" rows="4" placeholder="현재 상태를 보관하는 이유"></textarea></label><div class="dialog-actions"><button id="closeSnapshotDialog" class="btn btn-secondary" type="button">취소</button><button class="btn btn-primary" type="submit">Snapshot 저장</button></div></form></dialog>
+<dialog id="rollbackDialog"><form id="rollbackForm" method="dialog" class="rollback-form"><input id="rollbackSnapshotId" type="hidden"><h2>문제은행 복원</h2><div id="rollbackTarget" class="rollback-target"></div><label>작업자<input id="rollbackActor" required placeholder="Owner"></label><label>복원 사유<textarea id="rollbackNote" rows="4" required placeholder="복원 사유를 기록하세요"></textarea></label><label class="danger-confirm"><input id="rollbackConfirmed" type="checkbox"><span>현재 문제은행의 자동 안전 Snapshot을 만든 뒤 선택한 상태로 교체한다는 것을 확인했습니다.</span></label><div class="dialog-actions"><button id="closeRollbackDialog" class="btn btn-secondary" type="button">취소</button><button class="btn btn-danger" type="submit">안전 Snapshot 생성 후 복원</button></div></form></dialog>
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="js/platform-shell.js"></script>
+<script type="module" src="js/snapshot-browser.js"></script>
+</body>
+</html>
