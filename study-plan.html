@@ -31,6 +31,13 @@
       <div class="plan-actions"><button id="generatePlan" class="btn btn-primary" type="button">주간 계획 생성</button><button id="resetPlan" class="btn btn-secondary" type="button">저장 계획 초기화</button></div>
     </section>
 
+    <section id="adaptivePlanPanel" class="study-plan-panel adaptive-plan-panel hidden" aria-labelledby="adaptivePlanHeading" aria-live="polite">
+      <div class="adaptive-plan-head"><div><p class="eyebrow dark">ADAPTIVE NEXT PLAN</p><h2 id="adaptivePlanHeading">다음 계획 자동 조정</h2><p id="adaptivePlanDetail" class="muted">현재 계획의 실행 결과를 분석하고 있습니다.</p></div><div class="adaptive-plan-status"><strong id="adaptivePlanStrategy">분석 중</strong><span id="adaptivePlanConfidence">근거 확인 중</span></div></div>
+      <div id="adaptivePlanMetrics" class="adaptive-plan-metrics" aria-label="현재 계획 분석 요약"></div>
+      <div class="adaptive-plan-grid"><section><h3>추천 변경</h3><div id="adaptivePlanChanges" class="adaptive-plan-changes"></div></section><section><h3>우선 단원</h3><div id="adaptivePlanFocus" class="adaptive-plan-focus"></div></section></div>
+      <div class="adaptive-plan-actions"><p>새 계획을 생성하면 현재 계획은 백업에 남지 않고 새 계획으로 교체됩니다. 필요하면 먼저 전체 백업을 저장하세요.</p><button id="generateAdaptivePlan" class="btn btn-primary" type="button">추천 설정으로 다음 계획 생성</button></div>
+    </section>
+
     <section id="planOverview" class="study-plan-panel hidden" aria-live="polite">
       <div class="overview-head"><div><p class="eyebrow dark">PLAN PROGRESS</p><h2 id="planTitle">주간 학습계획</h2><p id="planMeta" class="muted"></p></div><div class="plan-progress-ring"><strong id="planPercent">0%</strong><span>완료</span></div></div>
       <div class="progress-track"><div id="planProgressBar" class="progress-bar"></div></div>

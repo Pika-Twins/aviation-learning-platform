@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Added
+- Added adaptive next-plan generation that converts weekly execution, accuracy, active-day, overdue-task, and chapter-gap evidence into a new study plan.
+- Added recovery, stabilization, remediation, balanced, evidence-wait, and gradual-growth strategies with bounded 5-question workload changes and 3 to 14-day duration limits.
+- Added preferred-chapter ordering across due, weak, unseen, difficult-card, and general question pools, plus persisted adaptation metadata inside the existing weekly-plan backup contract.
+- Added responsive recommendation controls, offline caching, backup preservation tests, engine coverage, and workflow documentation without introducing a new storage key.
 - Added Local Edition weekly plan outcome analytics that compare saved task targets with actual study, flashcard, and mock-exam evidence.
 - Added separate manual-completion and verified-execution rates, daily goal attainment, remaining and overdue work, combined outcome success, and chapter-level gaps with direct remediation links.
 - Added active-dataset isolation, read-only reuse of existing backup data, responsive analytics styling, PWA caching, documentation, engine tests, and integration contracts without introducing a new storage key.
