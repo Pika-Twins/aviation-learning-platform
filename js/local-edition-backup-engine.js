@@ -10,6 +10,7 @@ export const LOCAL_EDITION_BACKUP_TYPE='alp-local-edition-backup';
 export const LOCAL_EDITION_BACKUP_SCHEMA_VERSION=2;
 export const LOCAL_EDITION_BACKUP_MAX_BYTES=25*1024*1024;
 export const LOCAL_EDITION_QUESTION_BANK_KEY='alp-v0.3-editor-bank';
+export const LOCAL_EDITION_AUXILIARY_KEYS=Object.freeze({study:'alp-v0.2-state',activeExam:'alp-active-exam-v1',examHistory:'alp-exam-history-v1',dashboardSettings:'alp-dashboard-settings-v1',learningRecords:'alp-learning-records-v1'});
 
 export function normalizeLocalEditionSettings(value={}){
   const settings=object(value),language=['both','en','ko'].includes(settings.language)?settings.language:'both',mode=['all','wrong','favorite'].includes(settings.mode)?settings.mode:'all';
@@ -27,10 +28,23 @@ export function normalizeLocalEditionQuestionBank(value=null){
   return clone(value);
 }
 
-export function buildLocalEditionBackup({learning={},settings={},recent=[],questionBank=null,exportedAt=new Date().toISOString()}={}){
-  const normalizedBank=normalizeLocalEditionQuestionBank(questionBank);
-  const payload={schemaVersion:LOCAL_EDITION_BACKUP_SCHEMA_VERSION,type:LOCAL_EDITION_BACKUP_TYPE,edition:'local',exportedAt,learning:normalizeLearningState(learning),settings:normalizeLocalEditionSettings(settings),recent:normalizeLocalEditionRecent(recent),questionBank:normalizedBank};
-  payload.summary={answers:Object.keys(payload.learning.answers).length,wrong:payload.learning.wrong.length,favorites:payload.learning.favorites.length,flags:payload.learning.flags.length,sessions:payload.learning.sessions.length,recent:payload.recent.length,questions:normalizedBank?.questions?.length||0,activeQuestions:(normalizedBank?.questions||[]).filter(question=>question.status==='active').length,datasetId:normalizedBank?.dataset?.id||null};
+export function normalizeLocalEditionAuxiliary(value={}){
+  const records=object(value),normalized={};
+  for(const name of Object.keys(LOCAL_EDITION_AUXILIARY_KEYS))normalized[name]=hasOwn(records,name)?clone(records[name]):null;
+  if(normalized.examHistory!=null&&!Array.isArray(normalized.examHistory))normalized.examHistory=[];
+  return normalized;
+}
+
+export function readLocalEditionAuxiliary(storage=globalThis.localStorage){
+  const records={};
+  for(const [name,key] of Object.entries(LOCAL_EDITION_AUXILIARY_KEYS)){try{records[name]=JSON.parse(storage?.getItem?.(key)||'null')}catch{records[name]=null}}
+  return normalizeLocalEditionAuxiliary(records);
+}
+
+export function buildLocalEditionBackup({learning={},settings={},recent=[],questionBank=null,auxiliary={},exportedAt=new Date().toISOString()}={}){
+  const normalizedBank=normalizeLocalEditionQuestionBank(questionBank),normalizedAuxiliary=normalizeLocalEditionAuxiliary(auxiliary);
+  const payload={schemaVersion:LOCAL_EDITION_BACKUP_SCHEMA_VERSION,type:LOCAL_EDITION_BACKUP_TYPE,edition:'local',exportedAt,learning:normalizeLearningState(learning),settings:normalizeLocalEditionSettings(settings),recent:normalizeLocalEditionRecent(recent),questionBank:normalizedBank,auxiliary:normalizedAuxiliary};
+  payload.summary={answers:Object.keys(payload.learning.answers).length,wrong:payload.learning.wrong.length,favorites:payload.learning.favorites.length,flags:payload.learning.flags.length,sessions:payload.learning.sessions.length,recent:payload.recent.length,questions:normalizedBank?.questions?.length||0,activeQuestions:(normalizedBank?.questions||[]).filter(question=>question.status==='active').length,datasetId:normalizedBank?.dataset?.id||null,examHistory:normalizedAuxiliary.examHistory?.length||0};
   return payload;
 }
 
@@ -45,18 +59,20 @@ export function validateLocalEditionBackup(value,options={}){
   if(!payload.learning||typeof payload.learning!=='object'||Array.isArray(payload.learning))errors.push('학습 기록이 없습니다.');
   if(payload.settings!=null&&(typeof payload.settings!=='object'||Array.isArray(payload.settings)))errors.push('설정 데이터 형식이 올바르지 않습니다.');
   if(payload.recent!=null&&!Array.isArray(payload.recent))errors.push('최근 학습 데이터 형식이 올바르지 않습니다.');
+  if(payload.auxiliary!=null&&(typeof payload.auxiliary!=='object'||Array.isArray(payload.auxiliary)))errors.push('보조 학습기록 형식이 올바르지 않습니다.');
   if(!clean(payload.exportedAt))warnings.push('백업 생성 시각이 없습니다.');
-  const hasQuestionBank=hasOwn(payload,'questionBank');
+  const hasQuestionBank=hasOwn(payload,'questionBank'),hasAuxiliary=hasOwn(payload,'auxiliary');
   if(localVersion===LOCAL_EDITION_BACKUP_SCHEMA_VERSION&&!hasQuestionBank)errors.push('Local Edition v2 백업에 questionBank 필드가 없습니다.');
   if(hasQuestionBank&&payload.questionBank!=null){
     const bankValidation=validateQuestionBank(payload.questionBank);
     if(!bankValidation.valid)errors.push(`문제은행 백업 형식이 올바르지 않습니다: ${bankValidation.errors[0]||'unknown error'}`);
   }
-  if(legacy)warnings.push('기존 ALP v2 학습기록 백업을 Local Edition 형식으로 변환합니다. 문제은행은 현재 상태를 유지합니다.');
-  if(localVersion===1)warnings.push('Local Edition v1 백업을 변환합니다. 문제은행은 현재 상태를 유지합니다.');
-  const questionBankMode=hasQuestionBank?'replace':'preserve';
-  const normalized=errors.length?null:buildLocalEditionBackup({learning:payload.learning,settings:payload.settings,recent:payload.recent,questionBank:hasQuestionBank?payload.questionBank:null,exportedAt:payload.exportedAt||new Date().toISOString()});
-  return {valid:errors.length===0,errors,warnings,legacy,sourceSchemaVersion:legacy?'platform-2':localVersion,questionBankMode,normalized};
+  if(legacy)warnings.push('기존 ALP v2 학습기록 백업을 Local Edition 형식으로 변환합니다. 문제은행과 상세 시험기록은 현재 상태를 유지합니다.');
+  if(localVersion===1)warnings.push('Local Edition v1 백업을 변환합니다. 문제은행과 상세 시험기록은 현재 상태를 유지합니다.');
+  if(localVersion===2&&!hasAuxiliary)warnings.push('이 v2 백업에는 상세 CBT·시험 이력이 없습니다. 현재 상세 기록을 유지합니다.');
+  const questionBankMode=hasQuestionBank?'replace':'preserve',auxiliaryMode=hasAuxiliary?'replace':'preserve';
+  const normalized=errors.length?null:buildLocalEditionBackup({learning:payload.learning,settings:payload.settings,recent:payload.recent,questionBank:hasQuestionBank?payload.questionBank:null,auxiliary:hasAuxiliary?payload.auxiliary:{},exportedAt:payload.exportedAt||new Date().toISOString()});
+  return {valid:errors.length===0,errors,warnings,legacy,sourceSchemaVersion:legacy?'platform-2':localVersion,questionBankMode,auxiliaryMode,normalized};
 }
 
 export function restoreLocalEditionBackup(value,storage,keys={}){
@@ -68,5 +84,6 @@ export function restoreLocalEditionBackup(value,storage,keys={}){
     if(payload.questionBank)storage.setItem(questionBankKey,JSON.stringify(payload.questionBank));
     else storage.removeItem?.(questionBankKey);
   }
-  return {payload,validation,questionBankRestored:validation.questionBankMode==='replace'};
+  if(validation.auxiliaryMode==='replace')for(const [name,key] of Object.entries(LOCAL_EDITION_AUXILIARY_KEYS)){const record=payload.auxiliary[name];if(record==null)storage.removeItem?.(key);else storage.setItem(key,JSON.stringify(record));}
+  return {payload,validation,questionBankRestored:validation.questionBankMode==='replace',auxiliaryRestored:validation.auxiliaryMode==='replace'};
 }
