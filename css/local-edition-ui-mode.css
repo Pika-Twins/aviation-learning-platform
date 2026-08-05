@@ -1,0 +1,8 @@
+[data-owner-tool][hidden]{display:none!important}
+.owner-tools-preference{display:grid;gap:14px}
+.owner-mode-toggle{border:1px solid var(--line);border-radius:12px;padding:14px;background:color-mix(in srgb,var(--card) 88%,var(--bg))}
+.owner-mode-copy{display:grid;gap:4px;font-weight:700}
+.owner-mode-copy small{color:var(--muted);font-weight:500;line-height:1.45}
+.owner-tools-panel{display:flex;flex-wrap:wrap;gap:10px;padding:14px;border:1px dashed var(--line);border-radius:12px;background:color-mix(in srgb,var(--blue) 5%,var(--card))}
+:root[data-owner-tools="visible"] .owner-mode-toggle{border-color:color-mix(in srgb,var(--blue) 55%,var(--line))}
+@media(max-width:680px){.owner-tools-panel{display:grid}.owner-tools-panel .secondary-link{width:100%}}
