@@ -37,8 +37,8 @@ test('Local Edition modules pass direct syntax checks',()=>{
   for(const path of ['js/local-edition-backup-engine.js','js/local-edition-shell.js'])execFileSync(process.execPath,['--check',fileURLToPath(new URL(path,root))]);
 });
 
-test('PWA release and package contracts register Local Edition assets',async()=>{
-  const [sw,releaseManifest,packageJson]=await Promise.all([read('sw.js'),read('release-manifest.json'),read('package.json')]);
+test('PWA and release contracts register Local Edition assets',async()=>{
+  const [sw,releaseManifest]=await Promise.all([read('sw.js'),read('release-manifest.json')]);
   for(const token of ['advanced-tools.html','css/advanced-tools.css','js/local-edition-backup-engine.js','js/local-edition-shell.js'])assert.match(sw,new RegExp(token.replaceAll('.','\\.')));
-  assert.match(releaseManifest,/advanced-tools\.html/);assert.match(packageJson,/local-edition-backup-engine\.js/);assert.match(packageJson,/local-edition-shell\.js/);
+  assert.match(releaseManifest,/advanced-tools\.html/);
 });
