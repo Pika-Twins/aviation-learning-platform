@@ -14,13 +14,22 @@ export function normalizeFlashcardOptions(value={}){
   return {subjectId:String(value.subjectId||'all'),chapterId:String(value.chapterId||'all'),mode,language,count:clamp(value.count||20,1,100)};
 }
 
+export function latestFlashcardRating(questionId,state={}){
+  const sessions=array(state.sessions);
+  for(let index=sessions.length-1;index>=0;index-=1){const row=sessions[index];if(row?.type==='flashcards'&&Object.values(FLASHCARD_RATINGS).includes(row.ratings?.[questionId]))return row.ratings[questionId];}
+  return null;
+}
+
 export function flashcardPriority(question,state={},now=Date.now()){
-  const answers=object(state.answers),answer=answers[question.id],wrong=new Set(array(state.wrong)),favorites=new Set(array(state.favorites)),flags=new Set(array(state.flags));
+  const answers=object(state.answers),answer=answers[question.id],wrong=new Set(array(state.wrong)),favorites=new Set(array(state.favorites)),flags=new Set(array(state.flags)),rating=latestFlashcardRating(question.id,state);
   let score=Number(question.difficulty||1)*2;
   if(!answer) score+=70;
   if(wrong.has(question.id)||answer?.correct===false) score+=100;
   if(favorites.has(question.id)) score+=24;
   if(flags.has(question.id)) score+=16;
+  if(rating===FLASHCARD_RATINGS.AGAIN)score+=60;
+  if(rating===FLASHCARD_RATINGS.HARD)score+=30;
+  if(rating===FLASHCARD_RATINGS.KNOWN)score-=20;
   if(answer?.answeredAt){const ageDays=Math.max(0,(timestamp(now)-timestamp(answer.answeredAt))/86400000);score+=Math.min(30,ageDays);}
   return Math.round(score*100)/100;
 }
@@ -87,6 +96,6 @@ export function saveFlashcardResume(state={},value={}){
 export function finalizeFlashcardSession(state={},value={},now=Date.now()){
   const session=normalizeFlashcardSession(value),summary=buildFlashcardSummary(session),resume={...object(state.resume)};delete resume.flashcards;
   const endedAt=session.completedAt||iso(timestamp(now)),durationMs=Math.max(0,timestamp(endedAt)-timestamp(session.startedAt||endedAt));
-  const record={id:session.id,type:'flashcards',mode:'flashcards',bankId:session.bankId,datasetId:session.datasetId,questionCount:summary.total,known:summary.known,hard:summary.hard,again:summary.again,questionIds:session.questionIds,startedAt:session.startedAt,endedAt,durationMs};
+  const record={id:session.id,type:'flashcards',mode:'flashcards',bankId:session.bankId,datasetId:session.datasetId,questionCount:summary.total,known:summary.known,hard:summary.hard,again:summary.again,questionIds:session.questionIds,ratings:{...session.ratings},startedAt:session.startedAt,endedAt,durationMs};
   return {state:{...object(state),resume,sessions:[...array(state.sessions),record].slice(-100)},record,summary};
 }
