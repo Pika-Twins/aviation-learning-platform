@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Added
+- Added a Local Edition weekly study-plan workspace that distributes due reviews, wrong answers, flagged questions, unseen questions, difficult flashcards, and optional mock exams across 5 to 14 days.
+- Added daily question targets, task launch links, completion checkboxes, progress summaries, and dataset-safe persisted plans inside the existing platform settings contract.
+- Added Local Edition navigation, browser cache warm-up, documentation, and automated engine/page-contract coverage for weekly planning.
 - Added a Local Edition flashcard workspace with subject, chapter, mode, count, and bilingual display controls.
 - Added active-recall reveal flow and `again`, `hard`, and `known` self-ratings.
 - Added flashcard resume and completed-session history inside the existing platform learning-state contract.
