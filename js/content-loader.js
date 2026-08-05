@@ -1,4 +1,7 @@
+import {validateQuestionBank} from './question-bank-schema.js';
+
 const CONTENT_MODE_KEY = 'alp-content-mode-v1';
+export const LOCAL_QUESTION_BANK_KEY = 'alp-v0.3-editor-bank';
 
 export const CONTENT_MODES = Object.freeze({
   BASE: 'base',
@@ -13,15 +16,38 @@ export const GOLDEN_AIRSPACE_DATASETS = Object.freeze([
   'data/golden/gleim-atp-su6-airspace-review-04b.json'
 ]);
 
-export function readContentMode(storage = localStorage) {
-  const value = storage.getItem(CONTENT_MODE_KEY);
+export function readContentMode(storage = globalThis.localStorage) {
+  const value = storage?.getItem?.(CONTENT_MODE_KEY);
   return Object.values(CONTENT_MODES).includes(value) ? value : CONTENT_MODES.BASE;
 }
 
-export function writeContentMode(mode, storage = localStorage) {
+export function writeContentMode(mode, storage = globalThis.localStorage) {
   const normalized = Object.values(CONTENT_MODES).includes(mode) ? mode : CONTENT_MODES.BASE;
-  storage.setItem(CONTENT_MODE_KEY, normalized);
+  storage?.setItem?.(CONTENT_MODE_KEY, normalized);
   return normalized;
+}
+
+export function readLocalQuestionBank(storage = globalThis.localStorage) {
+  if (!storage?.getItem) return null;
+  try {
+    const bank = JSON.parse(storage.getItem(LOCAL_QUESTION_BANK_KEY) || 'null');
+    if (!bank) return null;
+    return validateQuestionBank(bank).valid ? bank : null;
+  } catch {
+    return null;
+  }
+}
+
+export function describeQuestionBankSource(storage = globalThis.localStorage) {
+  const bank = readLocalQuestionBank(storage);
+  if (!bank) return { type: 'bundled', bank: null, questionCount: 0, label: '기본 샘플 문제은행' };
+  const questionCount = (bank.questions || []).filter(question => question.status === 'active').length;
+  return {
+    type: 'local',
+    bank,
+    questionCount,
+    label: bank.dataset?.title?.ko || bank.dataset?.title?.en || bank.dataset?.id || '내 문제은행'
+  };
 }
 
 export const getContentSource = readContentMode;
@@ -67,15 +93,16 @@ export function mergeGoldenAirspace(baseBank, goldenDatasets = []) {
   };
 }
 
-export async function loadQuestionBank({ mode = readContentMode(), fetchImpl = fetch } = {}) {
-  const baseBank = await fetchJson('data/questions.json', fetchImpl);
+export async function loadQuestionBank({ mode = readContentMode(), fetchImpl = fetch, storage = globalThis.localStorage } = {}) {
+  const bundledBank = await fetchJson('data/questions.json', fetchImpl);
+  const baseBank = readLocalQuestionBank(storage) || bundledBank;
   if (mode !== CONTENT_MODES.GOLDEN_AIRSPACE) return baseBank;
   const golden = await Promise.all(GOLDEN_AIRSPACE_DATASETS.map(path => fetchJson(path, fetchImpl)));
   return mergeGoldenAirspace(baseBank, golden);
 }
 
-export function loadQuestionContent({source,mode=source,fetchImpl=fetch}={}){
-  return loadQuestionBank({mode:mode||readContentMode(),fetchImpl});
+export function loadQuestionContent({source,mode=source,fetchImpl=fetch,storage=globalThis.localStorage}={}){
+  return loadQuestionBank({mode:mode||readContentMode(storage),fetchImpl,storage});
 }
 
-export const contentStorageKeys = Object.freeze({ mode: CONTENT_MODE_KEY });
+export const contentStorageKeys = Object.freeze({ mode: CONTENT_MODE_KEY, localQuestionBank: LOCAL_QUESTION_BANK_KEY });

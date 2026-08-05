@@ -33,6 +33,10 @@ export class TerminologyEngine {
     });
   }
 
+  detectTerms(text = '') {
+    return linkTerms(text, this).map(id => this.get(id)).filter(Boolean);
+  }
+
   categories() {
     return [...new Set(this.terms.map(term => term.category).filter(Boolean))].sort();
   }

@@ -24,7 +24,7 @@ async function runOne(count){
   const exam=await timed(()=>selectExamQuestions({questions:engine.value.questions,count:100,mode:'random',random:seededRandom}));
   const chunks=await timed(()=>chunkQuestionBank(bank,{maxQuestions:LIMITS.chunkQuestions}));
   const learning=await timed(()=>createSyntheticLearningState(bank));
-  const backup=await timed(()=>buildLocalEditionBackup({learning:learning.value,settings:{language:'both',mode:'all',dailyGoal:20},recent:[],exportedAt:'2026-08-05T00:00:00.000Z'}));
+  const backup=await timed(()=>buildLocalEditionBackup({learning:learning.value,settings:{language:'both',mode:'all',dailyGoal:20},recent:[],questionBank:bank,exportedAt:'2026-08-05T00:00:00.000Z'}));
   const bankBytes=estimateSerializedBytes(bank),backupBytes=estimateSerializedBytes(backup.value),totalMs=Number((performance.now()-totalStart).toFixed(2));
   const timings={generation:generation.ms,validation:validation.ms,lookup:lookup.ms,engine:engine.ms,searchBuild:searchBuild.ms,search:search.ms,exam:exam.ms,chunks:chunks.ms,learning:learning.ms,backup:backup.ms,total:totalMs};
   const errors=[];
@@ -37,6 +37,7 @@ async function runOne(count){
   if(exam.value.length!==100||new Set(exam.value.map(row=>row.id)).size!==100)errors.push('exam selection mismatch');
   if(chunks.value.length!==Math.ceil(count/LIMITS.chunkQuestions)||chunks.value.reduce((sum,row)=>sum+row.questions.length,0)!==count)errors.push('chunking mismatch');
   if(Object.keys(backup.value.learning.answers).length!==count)errors.push('backup answer count mismatch');
+  if(backup.value.questionBank?.questions?.length!==count)errors.push('backup question bank count mismatch');
   if(bankBytes>LIMITS.bankBytes)errors.push(`bank exceeds ${LIMITS.bankBytes} bytes`);
   if(backupBytes>LIMITS.backupBytes)errors.push(`backup exceeds ${LIMITS.backupBytes} bytes`);
   for(const [name,ms] of Object.entries(timings))if(name!=='total'&&ms>LIMITS.operationMs)errors.push(`${name} exceeded ${LIMITS.operationMs}ms`);
@@ -45,7 +46,7 @@ async function runOne(count){
 }
 
 const results=[];for(const count of COUNTS)results.push(await runOne(count));
-const report={type:'alp-local-edition-scale-report',schemaVersion:1,generatedAt:new Date().toISOString(),runtime:{node:process.version,platform:process.platform,arch:process.arch},limits:LIMITS,results,valid:results.every(row=>row.valid)};
+const report={type:'alp-local-edition-scale-report',schemaVersion:2,generatedAt:new Date().toISOString(),runtime:{node:process.version,platform:process.platform,arch:process.arch},limits:LIMITS,results,valid:results.every(row=>row.valid)};
 await mkdir('reports',{recursive:true});await writeFile('reports/local-edition-scale.json',`${JSON.stringify(report,null,2)}\n`);
-for(const row of results)console.log(`${row.count.toLocaleString()} questions · bank ${(row.bankBytes/1024/1024).toFixed(2)}MB · backup ${(row.backupBytes/1024/1024).toFixed(2)}MB · total ${row.timings.total}ms · ${row.valid?'PASS':'FAIL'}`);
+for(const row of results)console.log(`${row.count.toLocaleString()} questions · bank ${(row.bankBytes/1024/1024).toFixed(2)}MB · full backup ${(row.backupBytes/1024/1024).toFixed(2)}MB · total ${row.timings.total}ms · ${row.valid?'PASS':'FAIL'}`);
 if(CHECK&&!report.valid){for(const row of results)for(const error of row.errors)console.error(`${row.count}: ${error}`);process.exitCode=1}

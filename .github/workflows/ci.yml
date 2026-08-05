@@ -57,9 +57,44 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  browser-rehearsal:
+    name: Rehearse Local Edition in Chrome
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install project metadata
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Run complete Local Edition browser rehearsal
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          mkdir -p reports
+          set -o pipefail
+          node scripts/rehearse-local-edition-browser.mjs 2>&1 | tee reports/ci-browser-rehearsal.log
+
+      - name: Upload browser rehearsal evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alp-browser-rehearsal-${{ github.run_attempt }}
+          path: reports/
+          if-no-files-found: error
+          retention-days: 14
+
   release-readiness:
     name: Verify release readiness
-    needs: validate
+    needs: [validate, browser-rehearsal]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

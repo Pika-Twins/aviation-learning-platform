@@ -7,6 +7,8 @@ const MANIFEST_KEY='alp-v0.40-import-manifest';
 const BATCH_HISTORY_KEY='alp-v0.40-import-batch-history';
 const REVIEW_KEY='alp-content-review-v1';
 const REPLAY_KEY='alp-import-merge-replay';
+const REPLAY_STATUS_KEY='alp-import-merge-replay-status';
+const VALID_MERGE_STATUSES=new Set(['active','draft']);
 
 function readJson(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback;}catch{return fallback;}}
 function esc(value){return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');}
@@ -28,8 +30,10 @@ function renderProgress(history,questions=readJson(EDITOR_KEY,{questions:[]}).qu
   });
 }
 
-function replayMergeWhenReady(attempt=0){const total=Number(document.getElementById('importTotal')?.textContent||0);const button=document.getElementById('mergeSelected');if(button&&total>0){sessionStorage.setItem(REPLAY_KEY,'ready');button.click();return;}if(attempt<20)setTimeout(()=>replayMergeWhenReady(attempt+1),150);else sessionStorage.removeItem(REPLAY_KEY);}
-function installMergeGuard(){document.addEventListener('click',event=>{const button=event.target.closest('#mergeSelected');if(!button)return;if(sessionStorage.getItem(REPLAY_KEY)==='ready'){sessionStorage.removeItem(REPLAY_KEY);return;}if(!tagStagingWithManifestBatch())return;event.preventDefault();event.stopImmediatePropagation();sessionStorage.setItem(REPLAY_KEY,'pending');location.reload();},true);}
+function restoreReplayStatus(){const select=document.getElementById('mergeStatus'),status=sessionStorage.getItem(REPLAY_STATUS_KEY);if(select&&VALID_MERGE_STATUSES.has(status)){select.value=status;select.dispatchEvent(new Event('change',{bubbles:true}));return status;}return null;}
+function clearReplay(){sessionStorage.removeItem(REPLAY_KEY);sessionStorage.removeItem(REPLAY_STATUS_KEY);}
+function replayMergeWhenReady(attempt=0){const total=Number(document.getElementById('importTotal')?.textContent||0);const button=document.getElementById('mergeSelected');if(button&&total>0){restoreReplayStatus();sessionStorage.setItem(REPLAY_KEY,'ready');button.click();return;}if(attempt<20)setTimeout(()=>replayMergeWhenReady(attempt+1),150);else clearReplay();}
+function installMergeGuard(){document.addEventListener('click',event=>{const button=event.target.closest('#mergeSelected');if(!button)return;if(sessionStorage.getItem(REPLAY_KEY)==='ready'){sessionStorage.removeItem(REPLAY_KEY);sessionStorage.removeItem(REPLAY_STATUS_KEY);return;}if(!tagStagingWithManifestBatch())return;const status=document.getElementById('mergeStatus')?.value;if(VALID_MERGE_STATUSES.has(status))sessionStorage.setItem(REPLAY_STATUS_KEY,status);event.preventDefault();event.stopImmediatePropagation();sessionStorage.setItem(REPLAY_KEY,'pending');location.reload();},true);}
 
 installMergeGuard();
 window.addEventListener('storage',event=>{if([EDITOR_KEY,BATCH_HISTORY_KEY,REVIEW_KEY].includes(event.key))setTimeout(synchronizeBatchHistory,0);});

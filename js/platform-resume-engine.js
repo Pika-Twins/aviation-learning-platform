@@ -2,6 +2,11 @@ const object=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:
 const list=value=>Array.isArray(value)?value:[];
 const integer=value=>Number.isInteger(Number(value))?Number(value):0;
 
+function studyResumeTitle(source={}){
+  const bankId=String(source.bankId||'').toLowerCase();
+  return bankId==='faa-atp-su6'?'FAA ATP · Study Unit 6':'내 문제은행 · 학습';
+}
+
 function studyResume(resume={}){
   const source=object(resume.study&&Object.keys(resume.study).length?resume.study:resume);
   const questionIds=list(source.questionIds);
@@ -9,7 +14,7 @@ function studyResume(resume={}){
   const currentIndex=Math.min(Math.max(0,integer(source.currentIndex)),Math.max(0,questionIds.length-1));
   return {
     type:'study',
-    title:'FAA ATP · Study Unit 6',
+    title:studyResumeTitle(source),
     subtitle:`Question ${currentIndex+1} / ${questionIds.length}`,
     progress:Math.round(((currentIndex+1)/questionIds.length)*100),
     href:'index.html?resume=1',

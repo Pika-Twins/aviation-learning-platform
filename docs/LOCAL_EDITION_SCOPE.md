@@ -11,7 +11,7 @@ The immediate goal is not a commercial service. The platform must be comfortable
 - study and take mock exams
 - review wrong answers and favorites
 - inspect learning analytics
-- back up and restore local learning data
+- backup and restore the complete local workspace
 - continue using the application without a server
 
 ## Primary navigation
@@ -31,20 +31,24 @@ Content-production and release tooling remains available through `advanced-tools
 
 ## Storage model
 
-Local Edition stores learning data in browser storage.
+Local Edition stores the question bank and learning data in browser storage.
 
 Primary keys:
 
+- `alp-v0.3-editor-bank`
 - `alp.platform.state.v2`
 - `alp.platform.settings.v1`
 - `alp.platform.recent.v1`
 
-The user is responsible for keeping periodic JSON backups. The Local Edition home supports backup export and replacement restore. Restore validates the file before replacing the current learning state.
+A valid bank under `alp-v0.3-editor-bank` is automatically used by study and mock-exam pages. If no valid local bank exists, the bundled sample remains the safe fallback.
+
+The user is responsible for keeping periodic JSON backups. The Local Edition home supports complete backup export and replacement restore. Restore validates all content before changing LocalStorage.
 
 Supported backup inputs:
 
-- `alp-local-edition-backup` schema version 1
-- the previous ALP platform `schemaVersion: 2` export
+- `alp-local-edition-backup` schema version 2, including the complete question bank
+- `alp-local-edition-backup` schema version 1, preserving the current question bank
+- the previous ALP platform `schemaVersion: 2` learning export, preserving the current question bank
 
 Backup files larger than 25MB are rejected by the Local Edition restore flow.
 
@@ -58,7 +62,29 @@ The Local Edition CBT question-bank contract is frozen at `schemaVersion: 1.0.0`
 
 Strict CBT banks require complete English and Korean content. Import drafts may temporarily contain one language, but they must pass the strict profile before they can be loaded as an active study bank.
 
-Automated tests exercise deterministic banks containing 1,000, 5,000, and 10,000 questions. The tests cover schema validation, lookup, CBT loading, search, mock-exam selection, chunking, learning-state generation, and backup serialization.
+Automated tests exercise deterministic banks containing 1,000, 5,000, and 10,000 questions. The tests cover schema validation, lookup, CBT loading, search, mock-exam selection, chunking, learning-state generation, and complete backup serialization including the bank.
+
+## Browser rehearsal
+
+The blocking Chrome rehearsal is documented in `docs/LOCAL_EDITION_BROWSER_REHEARSAL.md`.
+
+It performs the visible end-to-end sequence:
+
+```text
+JSON file import
+→ Manifest validation
+→ active merge
+→ CBT search and wrong answer
+→ favorite
+→ mock exam
+→ complete backup download
+→ LocalStorage clear
+→ file restore
+→ restored CBT verification
+→ iPad-sized responsive check
+```
+
+Release readiness does not run unless this browser rehearsal succeeds.
 
 ## Offline use
 
@@ -88,13 +114,13 @@ Existing Release Bundle, Deployment Ledger, and Promotion Gate pages are retaine
 Local Edition is ready for actual question-bank use when:
 
 - primary navigation is study-focused
-- backup and restore work from the Local Edition home
+- complete question-bank and learning backup and restore work from the Local Edition home
 - the PWA launches into the Local Edition home
 - advanced tools are separated from normal use
 - the question schema is stable
 - synthetic large-bank performance checks pass
-- the complete import-to-study browser flow passes
+- the complete import-to-study-to-restore browser rehearsal passes
 
-The question schema and synthetic 10,000-question gate are now automated. The remaining product-level gate is the complete browser import-to-study rehearsal with a representative user-supplied bank.
+These criteria are automated. Once CI is green, remaining work is a short smoke test with the owner's first real uploaded bank and actual iPad Safari before a long study session.
 
 New commercial or server features do not increase Local Edition completion and should not be prioritized before these criteria.
