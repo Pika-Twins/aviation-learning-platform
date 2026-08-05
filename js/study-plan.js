@@ -1,0 +1,85 @@
+import {describeQuestionBankSource,loadQuestionBank,readContentMode,writeContentMode} from './content-loader.js';
+import {readPlatformLearningState} from './platform-learning-store.js';
+import {buildWeeklyStudyPlan,normalizeWeeklyStudyPlan,summarizeStudyPlanProgress,toggleStudyPlanTask} from './study-plan-engine.js';
+
+const SETTINGS_KEY='alp.platform.settings.v1';
+const $=id=>document.getElementById(id);
+let bank=null;
+let learning=null;
+let settings={};
+let plan=null;
+
+function readJson(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}}
+function writeSettings(){localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings))}
+function escapeHtml(value=''){return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;')}
+function toast(message){const node=$('toast');node.textContent=message;node.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.classList.remove('show'),2400)}
+function localDate(date=new Date()){const offset=date.getTimezoneOffset()*60000;return new Date(date.getTime()-offset).toISOString().slice(0,10)}
+function formatDate(value){return new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'short'}).format(new Date(`${value}T00:00:00`))}
+function typeLabel(type){return {review:'복습',adaptive:'취약',new:'신규',practice:'혼합',flashcards:'카드',exam:'시험'}[type]||type}
+
+function setupContentSource(){
+  const mode=readContentMode(localStorage),source=describeQuestionBankSource(localStorage),select=$('contentSource');
+  const base=select.querySelector('option[value="base"]'),golden=select.querySelector('option[value="golden-airspace"]');
+  if(base)base.textContent=source.type==='local'?`내 문제은행 (${source.questionCount}문제)`:'기본 샘플 문제은행';
+  if(golden)golden.textContent=source.type==='local'?'내 문제은행 + Golden Airspace':'샘플 + Golden Airspace';
+  select.value=mode;$('contentSourceStatus').textContent=source.type==='local'?`${source.label} · 활성 ${source.questionCount}문제`:'번들 샘플 데이터 사용 중';
+}
+
+function options(){return {startDate:$('planStartDate').value,days:Number($('planDays').value),dailyQuestions:Number($('planDailyQuestions').value),includeMockExam:$('planIncludeExam').checked}}
+function savePlan(){settings={...settings,weeklyStudyPlan:plan};writeSettings()}
+
+function loadStoredPlan(){
+  const stored=normalizeWeeklyStudyPlan(settings.weeklyStudyPlan||{}),datasetId=String(bank.dataset?.id||'unknown');
+  if(!stored.id||stored.datasetId!==datasetId)return null;
+  return stored;
+}
+
+function applyOptions(value={}){
+  const source=value.options||value;
+  $('planStartDate').value=source.startDate||localDate();
+  $('planDays').value=String(source.days||7);
+  $('planDailyQuestions').value=String(source.dailyQuestions||settings.dailyGoal||20);
+  $('planIncludeExam').checked=source.includeMockExam!==false;
+}
+
+function generatePlan(){
+  plan=buildWeeklyStudyPlan({bank,state:learning,options:options(),now:Date.now()});savePlan();renderPlan();toast('현재 학습기록으로 주간 계획을 생성했습니다.');
+}
+
+function resetPlan(){
+  if(!plan&&!settings.weeklyStudyPlan)return;
+  if(!confirm('저장된 주간 계획과 완료 표시를 초기화할까요?'))return;
+  plan=null;settings={...settings};delete settings.weeklyStudyPlan;writeSettings();renderPlan();toast('주간 계획을 초기화했습니다.');
+}
+
+function renderSummary(){
+  if(!plan)return;
+  const progress=summarizeStudyPlanProgress(plan),summary=plan.summary||{};
+  $('planOverview').classList.remove('hidden');$('planTitle').textContent=`${formatDate(plan.options.startDate)} 시작 · ${plan.options.days}일 계획`;
+  $('planMeta').textContent=`${bank.dataset?.title?.ko||bank.dataset?.title?.en||plan.datasetId} · 하루 ${plan.options.dailyQuestions}문제 목표`;
+  $('planPercent').textContent=`${progress.percent}%`;$('planProgressBar').style.width=`${progress.percent}%`;document.querySelector('.plan-progress-ring')?.style.setProperty('--plan-progress',`${progress.percent}%`);
+  const focus=(summary.focus||[]).map(row=>row.label).join(', ')||'전체 범위';
+  $('planSummary').innerHTML=[['완료',`${progress.completed}/${progress.total}`],['문제 목표',`${summary.questions||0}개`],['카드 목표',`${summary.flashcards||0}개`],['우선 영역',focus]].map(([label,value])=>`<div><strong>${escapeHtml(value)}</strong><span>${label}</span></div>`).join('');
+}
+
+function renderPlan(){
+  const container=$('planDaysContainer');
+  if(!plan){$('planOverview').classList.add('hidden');container.innerHTML='<div class="study-plan-panel empty-plan">설정을 확인하고 주간 계획을 생성하세요.</div>';return}
+  renderSummary();const today=localDate();
+  container.innerHTML=plan.days.map(day=>`<article class="plan-day ${day.date===today?'today':''}"><div class="day-head"><div><p class="eyebrow dark">DAY ${day.index+1}${day.date===today?' · TODAY':''}</p><h3>${escapeHtml(formatDate(day.date))}</h3><p>집중 영역: ${escapeHtml(day.focus)}</p></div><span class="day-total">${day.total}개 목표</span></div><div class="task-list">${day.tasks.map(row=>{const completed=Boolean(plan.completions?.[row.id]);return `<div class="plan-task ${completed?'completed':''}" data-task-row="${escapeHtml(row.id)}"><input type="checkbox" data-task-complete="${escapeHtml(row.id)}" ${completed?'checked':''} aria-label="${escapeHtml(row.title)} 완료"><div class="task-copy"><strong><span class="type-badge ${escapeHtml(row.type)}">${escapeHtml(typeLabel(row.type))}</span>${escapeHtml(row.title)} · ${row.count}개</strong><small>${escapeHtml(row.description)}</small></div><a class="btn btn-secondary task-link" href="${escapeHtml(row.target||'#')}">시작</a></div>`}).join('')}</div></article>`).join('');
+}
+
+function toggleTask(taskId,completed){plan=toggleStudyPlanTask(plan,taskId,completed);savePlan();renderPlan()}
+function bindEvents(){
+  $('contentSource').addEventListener('change',()=>{writeContentMode($('contentSource').value,localStorage);location.reload()});
+  $('generatePlan').addEventListener('click',generatePlan);$('resetPlan').addEventListener('click',resetPlan);
+  $('planDaysContainer').addEventListener('change',event=>{const taskId=event.target?.dataset?.taskComplete;if(taskId)toggleTask(taskId,event.target.checked)});
+}
+
+async function init(){
+  setupContentSource();bank=await loadQuestionBank({mode:readContentMode(localStorage),storage:localStorage});learning=readPlatformLearningState(localStorage);settings=readJson(SETTINGS_KEY,{});
+  plan=loadStoredPlan();applyOptions(plan||{dailyQuestions:settings.dailyGoal||20,startDate:localDate(),days:7,includeMockExam:true});bindEvents();renderPlan();
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(console.error);
+}
+
+document.addEventListener('DOMContentLoaded',()=>init().catch(error=>{console.error(error);toast(error.message||'학습계획을 불러올 수 없습니다.')}));
