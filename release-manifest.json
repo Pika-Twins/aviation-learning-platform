@@ -23,6 +23,7 @@
   "entryPoints": [
     "rc1-preview.html",
     "platform.html",
+    "advanced-tools.html",
     "index.html",
     "exam.html",
     "pdf-import.html",
