@@ -41,7 +41,10 @@ try{
   });
 
   await step('Complete manual Windows confirmations and persist them',async()=>{
-    await page.evaluate(`(()=>{for(const input of document.querySelectorAll('[data-manual-id]')){if(!input.checked)input.click();}return true})()`);
+    for(const id of ['launcher','restart','backup-file']){
+      await page.click(`[data-manual-id="${id}"]`);
+      await page.waitFor(`JSON.parse(localStorage.getItem('alp.pc.acceptance.manual.v1')||'null')?.items?.[${JSON.stringify(id)}]===true`,{label:`manual acceptance ${id}`});
+    }
     await page.waitFor(`globalThis.__ALP_PC_READINESS_REPORT__?.summary?.manualComplete===true`,{label:'manual acceptance complete'});
     const stored=await page.evaluate(`JSON.parse(localStorage.getItem('alp.pc.acceptance.manual.v1')||'null')`);assert.equal(Object.values(stored.items).every(Boolean),true);
   });
