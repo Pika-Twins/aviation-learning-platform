@@ -30,6 +30,24 @@ http://127.0.0.1:4173/platform.html
 
 자세한 안내: [`docs/PC_LOCAL_LAUNCHER.md`](docs/PC_LOCAL_LAUNCHER.md)
 
+## PC 준비 상태 점검
+
+플랫폼의 `설정 → 개인 문제은행 관리 → PC 준비 상태 점검`에서 현재 Windows 작업공간을 검사합니다.
+
+점검 대상:
+
+- 고정 주소와 ALP 로컬 서버
+- 브라우저 저장소 읽기·쓰기
+- frozen v1 개인 문제은행 계약
+- 현재 작업공간 전체 백업 생성·재검증
+- 저장공간과 파일 입출력 API
+- Service Worker와 필수 오프라인 캐시
+- Windows 수동 확인 3개
+
+점검 결과는 `alp-pc-acceptance-YYYY-MM-DD.json` 승인 보고서로 내보낼 수 있습니다.
+
+자세한 안내: [`docs/V1_LOCAL_EDITION_FREEZE_CHECKLIST.md`](docs/V1_LOCAL_EDITION_FREEZE_CHECKLIST.md)
+
 ## 일상 학습 화면
 
 Local Edition은 기본적으로 학습자 모드로 시작합니다. 대시보드, 문제은행, 복습, 통계, 설정, 개인 문제은행 관리만 표시하며 PDF 변환과 제작·검수·릴리스 도구는 숨깁니다.
@@ -40,13 +58,14 @@ Local Edition은 기본적으로 학습자 모드로 시작합니다. 대시보�
 설정 → 개인 문제은행 관리 → 제작·검수 도구 표시
 ```
 
-이 설정은 화면 메뉴만 바꾸며 문제은행, 오답, 즐겨찾기, 시험 이력과 백업 데이터에는 영향을 주지 않습니다.
+이 설정은 화면 메뉴만 바꾸며 문제은행, 오답, 즐겨찾기, 시험 이력과 백업 데이터에는 영향을 주지 않습니다. 전체 백업은 이 표시 상태도 함께 보존합니다.
 
 자세한 안내: [`docs/LOCAL_EDITION_DAILY_USE_MODE.md`](docs/LOCAL_EDITION_DAILY_USE_MODE.md)
 
 ## 주요 화면
 
 - `platform.html` — Local Edition 홈, 문제은행, 복습, 통계, 설정
+- `pc-readiness.html` — Windows PC 준비 상태와 v1.0 승인 보고서
 - `index.html` — 학습
 - `exam.html` — 모의시험
 - `local-bank-manager.html` — 현재 문제은행 진단·내보내기·교체·삭제·복원
@@ -59,6 +78,7 @@ Local Edition은 기본적으로 학습자 모드로 시작합니다. 대시보�
 
 - 문제은행 JSON만 저장: `내 문제은행 관리`
 - 문제은행과 모든 학습기록 저장: `설정 → 백업 파일 내보내기`
+- PC 승인 증거 저장: `PC 준비 상태 점검 → 승인 보고서 내보내기`
 
 브라우저 데이터 삭제나 PC 교체 전에는 전체 백업 파일을 보관해야 합니다.
 
@@ -70,6 +90,7 @@ npm run check
 npm run check:release
 node scripts/start-alp-local.mjs --check
 node scripts/rehearse-local-edition-ui-mode.mjs
+node scripts/rehearse-local-edition-pc-readiness.mjs
 ```
 
 표준 CI는 다음 순서로 실행됩니다.
@@ -77,7 +98,8 @@ node scripts/rehearse-local-edition-ui-mode.mjs
 1. 구문·데이터·문서·단위 테스트
 2. 실제 Chrome Local Edition 리허설
 3. 학습자 모드와 제작 도구 모드 전환 리허설
-4. 엄격한 Release Readiness 검사
+4. 4173 포트의 실제 ALP 서버 PC 준비 상태 리허설
+5. 엄격한 Release Readiness 검사
 
 ## 범위 문서
 
@@ -86,3 +108,4 @@ node scripts/rehearse-local-edition-ui-mode.mjs
 - [`docs/LOCAL_DATASET_SCALE_CONTRACT.md`](docs/LOCAL_DATASET_SCALE_CONTRACT.md)
 - [`docs/LOCAL_EDITION_BROWSER_REHEARSAL.md`](docs/LOCAL_EDITION_BROWSER_REHEARSAL.md)
 - [`docs/PC_LOCAL_LAUNCHER.md`](docs/PC_LOCAL_LAUNCHER.md)
+- [`docs/V1_LOCAL_EDITION_FREEZE_CHECKLIST.md`](docs/V1_LOCAL_EDITION_FREEZE_CHECKLIST.md)
