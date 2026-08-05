@@ -2,3 +2,4 @@ node_modules/
 release-report.json
 .DS_Store
 *.log
+.alp-local/
