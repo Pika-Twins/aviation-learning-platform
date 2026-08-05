@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Added
+- Added automatic weekly-plan outcome snapshots before regular generation, adaptive regeneration, and current-plan reset.
+- Added week-over-week execution, accuracy, completion, remaining-work, and repeated weak-chapter comparisons with current-plan live calculation.
+- Added compact retention of up to 24 plan snapshots inside the existing platform settings and Local Edition backup contract, including same-start-date regeneration support and active-dataset isolation.
+- Added responsive history analytics, offline assets, documentation, engine tests, backup tests, and integration contracts without introducing a new storage key or schema version.
 - Added adaptive next-plan generation that converts weekly execution, accuracy, active-day, overdue-task, and chapter-gap evidence into a new study plan.
 - Added recovery, stabilization, remediation, balanced, evidence-wait, and gradual-growth strategies with bounded 5-question workload changes and 3 to 14-day duration limits.
 - Added preferred-chapter ordering across due, weak, unseen, difficult-card, and general question pools, plus persisted adaptation metadata inside the existing weekly-plan backup contract.
