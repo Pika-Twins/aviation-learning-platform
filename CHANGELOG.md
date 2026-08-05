@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Added
+- Added Local Edition flashcard analytics with 14, 28, 60, and 90-day `known`, `hard`, and `again` trend views.
+- Added active-dataset isolation, difficult-card ranking, improvement signals, chapter breakdowns, and direct priority-study links without introducing a new storage key.
+- Added responsive analytics styling, PWA caching, documentation, engine tests, and Local Edition integration contracts.
 - Added a Local Edition weekly study-plan workspace that distributes due reviews, wrong answers, flagged questions, unseen questions, difficult flashcards, and optional mock exams across 5 to 14 days.
 - Added daily question targets, task launch links, completion checkboxes, progress summaries, and dataset-safe persisted plans inside the existing platform settings contract.
 - Added Local Edition navigation, browser cache warm-up, documentation, and automated engine/page-contract coverage for weekly planning.
