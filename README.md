@@ -92,6 +92,21 @@ Local Edition은 기본적으로 학습자 모드로 시작합니다. 대시보�
 
 자세한 안내: [`docs/FLASHCARDS.md`](docs/FLASHCARDS.md)
 
+## 플래시카드 분석
+
+플랫폼의 `통계` 화면은 완료된 플래시카드 세션을 분석해 어려운 카드와 개선 추세를 표시합니다.
+
+- 14일·28일·60일·90일 평가 추세
+- 완료 세션, 평가 카드, 회상 성공률
+- 최신 평가가 `다시 / 어려움`인 카드 우선순위
+- 과거 취약 상태에서 `알겠음`으로 바뀐 개선 카드
+- 단원별 어려움 비율과 바로 학습 링크
+- 현재 활성 문제은행과 다른 데이터셋 기록 자동 제외
+
+분석 결과는 별도로 저장하지 않고 기존 `alp.platform.state.v2.sessions`에서 다시 계산합니다. 따라서 플래시카드 세션을 포함한 전체 백업을 복원하면 같은 결과가 재생성됩니다.
+
+자세한 안내: [`docs/FLASHCARD_ANALYTICS.md`](docs/FLASHCARD_ANALYTICS.md)
+
 ## 주요 화면
 
 - `platform.html` — Local Edition 홈, 문제은행, 복습, 통계, 설정
@@ -112,7 +127,7 @@ Local Edition은 기본적으로 학습자 모드로 시작합니다. 대시보�
 - 문제은행과 모든 학습기록 저장: `설정 → 백업 파일 내보내기`
 - PC 승인 증거 저장: `PC 준비 상태 점검 → 승인 보고서 내보내기`
 
-플래시카드 진행 위치와 완료 이력은 별도 저장소를 만들지 않고 기존 `alp.platform.state.v2`의 `resume`와 `sessions`에 포함됩니다. 주간 계획은 기존 `alp.platform.settings.v1`에 포함됩니다. 따라서 모두 Local Edition 전체 백업과 복원에 함께 포함됩니다.
+플래시카드 진행 위치와 완료 이력은 별도 저장소를 만들지 않고 기존 `alp.platform.state.v2`의 `resume`와 `sessions`에 포함됩니다. 주간 계획은 기존 `alp.platform.settings.v1`에 포함됩니다. 플래시카드 분석은 저장된 세션을 읽어 매번 다시 계산합니다. 따라서 모두 Local Edition 전체 백업과 복원에 함께 포함됩니다.
 
 브라우저 데이터 삭제나 PC 교체 전에는 전체 백업 파일을 보관해야 합니다.
 
@@ -144,4 +159,5 @@ node scripts/rehearse-local-edition-pc-readiness.mjs
 - [`docs/PC_LOCAL_LAUNCHER.md`](docs/PC_LOCAL_LAUNCHER.md)
 - [`docs/V1_LOCAL_EDITION_FREEZE_CHECKLIST.md`](docs/V1_LOCAL_EDITION_FREEZE_CHECKLIST.md)
 - [`docs/FLASHCARDS.md`](docs/FLASHCARDS.md)
+- [`docs/FLASHCARD_ANALYTICS.md`](docs/FLASHCARD_ANALYTICS.md)
 - [`docs/WEEKLY_STUDY_PLAN.md`](docs/WEEKLY_STUDY_PLAN.md)
