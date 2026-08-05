@@ -21,6 +21,9 @@ function escapeHtml(value){return String(value??'').replace(/[&<>'"]/g,char=>({'
 function toast(message){if(!toastNode)return;toastNode.textContent=message;toastNode.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>toastNode.classList.remove('show'),2600);}
 
 function ensureOwnerToolsControls(){
+  if(!document.querySelector('link[data-local-edition-ui-mode]')){
+    const link=document.createElement('link');link.rel='stylesheet';link.href='css/local-edition-ui-mode.css';link.dataset.localEditionUiMode='true';document.head.append(link);
+  }
   for(const link of document.querySelectorAll('.sidebar-footer a[href="pdf-import.html"],.sidebar-footer a[href="advanced-tools.html"],.hero-actions a[href="pdf-import.html"]'))link.dataset.ownerTool='true';
   const settingsPanel=document.querySelector('.settings-panel');
   if(!settingsPanel)return;
