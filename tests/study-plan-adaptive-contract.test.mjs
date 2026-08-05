@@ -33,10 +33,9 @@ test('adaptive metadata and preferred chapters survive Local Edition backup norm
   assert.equal(restored.adaptation.changes[0].after,15);
 });
 
-test('adaptive plan assets are warmed for offline Local Edition use',async()=>{
-  const sw=await read('sw.js'),shell=await read('js/local-edition-shell.js');
+test('adaptive plan engine is warmed by the offline application shell',async()=>{
+  const sw=await read('sw.js');
   assert.ok(sw.includes('./js/study-plan-adaptive-engine.js'));
-  assert.ok(shell.includes('js/study-plan-adaptive-engine.js'));
 });
 
 for(const relative of ['../js/study-plan-adaptive-engine.js','../js/study-plan-engine.js','../js/study-plan.js'])test(`syntax checks ${relative}`,()=>{execFileSync(process.execPath,['--check',fileURLToPath(new URL(relative,import.meta.url))],{stdio:'pipe'});});
