@@ -1,12 +1,15 @@
 import {normalizeLearningState} from './platform-learning-store.js';
+import {validateQuestionBank} from './question-bank-schema.js';
 
 const clean=value=>String(value??'').trim();
 const object=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:{};
 const clone=value=>JSON.parse(JSON.stringify(value??null));
+const hasOwn=(value,key)=>Object.prototype.hasOwnProperty.call(value,key);
 
 export const LOCAL_EDITION_BACKUP_TYPE='alp-local-edition-backup';
-export const LOCAL_EDITION_BACKUP_SCHEMA_VERSION=1;
+export const LOCAL_EDITION_BACKUP_SCHEMA_VERSION=2;
 export const LOCAL_EDITION_BACKUP_MAX_BYTES=25*1024*1024;
+export const LOCAL_EDITION_QUESTION_BANK_KEY='alp-v0.3-editor-bank';
 
 export function normalizeLocalEditionSettings(value={}){
   const settings=object(value),language=['both','en','ko'].includes(settings.language)?settings.language:'both',mode=['all','wrong','favorite'].includes(settings.mode)?settings.mode:'all';
@@ -17,9 +20,17 @@ export function normalizeLocalEditionRecent(value=[]){
   return (Array.isArray(value)?value:[]).filter(item=>item&&typeof item==='object').slice(-100).map(item=>clone(item));
 }
 
-export function buildLocalEditionBackup({learning={},settings={},recent=[],exportedAt=new Date().toISOString()}={}){
-  const payload={schemaVersion:LOCAL_EDITION_BACKUP_SCHEMA_VERSION,type:LOCAL_EDITION_BACKUP_TYPE,edition:'local',exportedAt,learning:normalizeLearningState(learning),settings:normalizeLocalEditionSettings(settings),recent:normalizeLocalEditionRecent(recent)};
-  payload.summary={answers:Object.keys(payload.learning.answers).length,wrong:payload.learning.wrong.length,favorites:payload.learning.favorites.length,flags:payload.learning.flags.length,sessions:payload.learning.sessions.length,recent:payload.recent.length};
+export function normalizeLocalEditionQuestionBank(value=null){
+  if(value==null)return null;
+  const validation=validateQuestionBank(value);
+  if(!validation.valid){const error=new Error(`문제은행 백업 형식이 올바르지 않습니다: ${validation.errors[0]||'unknown error'}`);error.validation=validation;throw error;}
+  return clone(value);
+}
+
+export function buildLocalEditionBackup({learning={},settings={},recent=[],questionBank=null,exportedAt=new Date().toISOString()}={}){
+  const normalizedBank=normalizeLocalEditionQuestionBank(questionBank);
+  const payload={schemaVersion:LOCAL_EDITION_BACKUP_SCHEMA_VERSION,type:LOCAL_EDITION_BACKUP_TYPE,edition:'local',exportedAt,learning:normalizeLearningState(learning),settings:normalizeLocalEditionSettings(settings),recent:normalizeLocalEditionRecent(recent),questionBank:normalizedBank};
+  payload.summary={answers:Object.keys(payload.learning.answers).length,wrong:payload.learning.wrong.length,favorites:payload.learning.favorites.length,flags:payload.learning.flags.length,sessions:payload.learning.sessions.length,recent:payload.recent.length,questions:normalizedBank?.questions?.length||0,activeQuestions:(normalizedBank?.questions||[]).filter(question=>question.status==='active').length,datasetId:normalizedBank?.dataset?.id||null};
   return payload;
 }
 
@@ -27,21 +38,35 @@ export function validateLocalEditionBackup(value,options={}){
   const errors=[],warnings=[],payload=object(value),serialized=options.serialized??JSON.stringify(payload);
   if(new TextEncoder().encode(serialized).byteLength>LOCAL_EDITION_BACKUP_MAX_BYTES)errors.push('백업 파일이 25MB 제한을 초과합니다.');
   const legacy=Boolean(!payload.type&&Number(payload.schemaVersion)===2&&payload.learning);
-  if(!legacy&&payload.type!==LOCAL_EDITION_BACKUP_TYPE)errors.push('지원하지 않는 ALP 백업 파일입니다.');
-  if(!legacy&&Number(payload.schemaVersion)!==LOCAL_EDITION_BACKUP_SCHEMA_VERSION)errors.push('지원하지 않는 Local Edition 백업 스키마입니다.');
+  const local=payload.type===LOCAL_EDITION_BACKUP_TYPE;
+  const localVersion=local?Number(payload.schemaVersion):null;
+  if(!legacy&&!local)errors.push('지원하지 않는 ALP 백업 파일입니다.');
+  if(local&&![1,LOCAL_EDITION_BACKUP_SCHEMA_VERSION].includes(localVersion))errors.push('지원하지 않는 Local Edition 백업 스키마입니다.');
   if(!payload.learning||typeof payload.learning!=='object'||Array.isArray(payload.learning))errors.push('학습 기록이 없습니다.');
   if(payload.settings!=null&&(typeof payload.settings!=='object'||Array.isArray(payload.settings)))errors.push('설정 데이터 형식이 올바르지 않습니다.');
   if(payload.recent!=null&&!Array.isArray(payload.recent))errors.push('최근 학습 데이터 형식이 올바르지 않습니다.');
   if(!clean(payload.exportedAt))warnings.push('백업 생성 시각이 없습니다.');
-  if(legacy)warnings.push('기존 ALP v2 백업 형식을 Local Edition 형식으로 변환합니다.');
-  const normalized=errors.length?null:buildLocalEditionBackup({learning:payload.learning,settings:payload.settings,recent:payload.recent,exportedAt:payload.exportedAt||new Date().toISOString()});
-  return {valid:errors.length===0,errors,warnings,legacy,normalized};
+  const hasQuestionBank=hasOwn(payload,'questionBank');
+  if(localVersion===LOCAL_EDITION_BACKUP_SCHEMA_VERSION&&!hasQuestionBank)errors.push('Local Edition v2 백업에 questionBank 필드가 없습니다.');
+  if(hasQuestionBank&&payload.questionBank!=null){
+    const bankValidation=validateQuestionBank(payload.questionBank);
+    if(!bankValidation.valid)errors.push(`문제은행 백업 형식이 올바르지 않습니다: ${bankValidation.errors[0]||'unknown error'}`);
+  }
+  if(legacy)warnings.push('기존 ALP v2 학습기록 백업을 Local Edition 형식으로 변환합니다. 문제은행은 현재 상태를 유지합니다.');
+  if(localVersion===1)warnings.push('Local Edition v1 백업을 변환합니다. 문제은행은 현재 상태를 유지합니다.');
+  const questionBankMode=hasQuestionBank?'replace':'preserve';
+  const normalized=errors.length?null:buildLocalEditionBackup({learning:payload.learning,settings:payload.settings,recent:payload.recent,questionBank:hasQuestionBank?payload.questionBank:null,exportedAt:payload.exportedAt||new Date().toISOString()});
+  return {valid:errors.length===0,errors,warnings,legacy,sourceSchemaVersion:legacy?'platform-2':localVersion,questionBankMode,normalized};
 }
 
 export function restoreLocalEditionBackup(value,storage,keys={}){
   if(!storage?.setItem)throw new Error('브라우저 저장소를 사용할 수 없습니다.');
   const validation=validateLocalEditionBackup(value);if(!validation.valid)throw new Error(validation.errors[0]);
-  const payload=validation.normalized,learningKey=keys.learningKey||'alp.platform.state.v2',settingsKey=keys.settingsKey||'alp.platform.settings.v1',recentKey=keys.recentKey||'alp.platform.recent.v1';
+  const payload=validation.normalized,learningKey=keys.learningKey||'alp.platform.state.v2',settingsKey=keys.settingsKey||'alp.platform.settings.v1',recentKey=keys.recentKey||'alp.platform.recent.v1',questionBankKey=keys.questionBankKey||LOCAL_EDITION_QUESTION_BANK_KEY;
   storage.setItem(learningKey,JSON.stringify(payload.learning));storage.setItem(settingsKey,JSON.stringify(payload.settings));storage.setItem(recentKey,JSON.stringify(payload.recent));
-  return {payload,validation};
+  if(validation.questionBankMode==='replace'){
+    if(payload.questionBank)storage.setItem(questionBankKey,JSON.stringify(payload.questionBank));
+    else storage.removeItem?.(questionBankKey);
+  }
+  return {payload,validation,questionBankRestored:validation.questionBankMode==='replace'};
 }
