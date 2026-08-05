@@ -9,7 +9,7 @@ Aviation Learning Platform(ALP)은 개인이 PC에서 문제은행을 가져오�
 - 서버 계정·클라우드 동기화 없음
 - 브라우저 LocalStorage에 문제은행과 학습기록 저장
 - JSON·PDF 기반 문제 가져오기와 검수
-- 주간 학습계획, 학습, 플래시카드, 모의시험, 오답, 즐겨찾기, 이어풀기, 통계
+- 주간 학습계획, 적응형 다음 계획, 학습, 플래시카드, 모의시험, 오답, 즐겨찾기, 이어풀기, 통계
 - 문제은행 관리와 전체 작업공간 백업·복원
 
 ## Windows에서 실행
@@ -77,6 +77,21 @@ Local Edition은 기본적으로 학습자 모드로 시작합니다. 대시보�
 
 자세한 안내: [`docs/WEEKLY_STUDY_PLAN.md`](docs/WEEKLY_STUDY_PLAN.md)
 
+## 적응형 다음 계획
+
+`study-plan.html`은 현재 계획의 실행률·정답률·활동일·미실행 단원을 분석해 다음 계획을 자동 조정합니다.
+
+- 실행률이 낮으면 하루 목표를 5문제 단위로 낮추고 기간 연장
+- 정답률이 낮으면 오답·취약 단원을 우선 배치
+- 실행률과 정답률이 모두 높을 때만 하루 목표를 5문제 상향
+- 시작 전이거나 근거가 없으면 기존 설정 유지
+- 최대 3개 취약 단원을 다음 계획의 우선 단원으로 저장
+- 이전 계획 ID, 적용 전략, 변경 전후 설정을 계획 안에 보존
+
+추천 근거를 확인한 뒤 `추천 설정으로 다음 계획 생성`을 누르면 기존 `weeklyStudyPlan` 위치에 새 계획이 저장됩니다. 새 LocalStorage 키나 백업 스키마는 추가하지 않습니다.
+
+자세한 안내: [`docs/ADAPTIVE_WEEKLY_PLAN.md`](docs/ADAPTIVE_WEEKLY_PLAN.md)
+
 ## 주간 계획 결과 분석
 
 플랫폼의 `통계` 화면은 저장된 주간 계획과 실제 학습기록을 비교합니다.
@@ -128,7 +143,7 @@ Local Edition은 기본적으로 학습자 모드로 시작합니다. 대시보�
 
 - `platform.html` — Local Edition 홈, 문제은행, 복습, 통계, 설정
 - `pc-readiness.html` — Windows PC 준비 상태와 v1.0 승인 보고서
-- `study-plan.html` — 주간 학습량 자동 배분과 완료 관리
+- `study-plan.html` — 주간 학습량 자동 배분, 적응형 다음 계획과 완료 관리
 - `index.html` — 객관식 학습
 - `flashcards.html` — 능동 회상 플래시카드 학습과 이어보기
 - `exam.html` — 모의시험
@@ -144,7 +159,7 @@ Local Edition은 기본적으로 학습자 모드로 시작합니다. 대시보�
 - 문제은행과 모든 학습기록 저장: `설정 → 백업 파일 내보내기`
 - PC 승인 증거 저장: `PC 준비 상태 점검 → 승인 보고서 내보내기`
 
-플래시카드 진행 위치와 완료 이력은 별도 저장소를 만들지 않고 기존 `alp.platform.state.v2`의 `resume`와 `sessions`에 포함됩니다. 주간 계획은 기존 `alp.platform.settings.v1`에 포함됩니다. 플래시카드 분석과 주간 계획 결과 분석은 저장된 계획·문항 이력·세션을 읽어 매번 다시 계산합니다. 따라서 모두 Local Edition 전체 백업과 복원에 함께 포함됩니다.
+플래시카드 진행 위치와 완료 이력은 별도 저장소를 만들지 않고 기존 `alp.platform.state.v2`의 `resume`와 `sessions`에 포함됩니다. 주간 계획과 적응형 생성 메타데이터는 기존 `alp.platform.settings.v1`에 포함됩니다. 플래시카드 분석과 주간 계획 결과 분석은 저장된 계획·문항 이력·세션을 읽어 매번 다시 계산합니다. 따라서 모두 Local Edition 전체 백업과 복원에 함께 포함됩니다.
 
 브라우저 데이터 삭제나 PC 교체 전에는 전체 백업 파일을 보관해야 합니다.
 
@@ -179,3 +194,4 @@ node scripts/rehearse-local-edition-pc-readiness.mjs
 - [`docs/FLASHCARD_ANALYTICS.md`](docs/FLASHCARD_ANALYTICS.md)
 - [`docs/WEEKLY_STUDY_PLAN.md`](docs/WEEKLY_STUDY_PLAN.md)
 - [`docs/STUDY_PLAN_ANALYTICS.md`](docs/STUDY_PLAN_ANALYTICS.md)
+- [`docs/ADAPTIVE_WEEKLY_PLAN.md`](docs/ADAPTIVE_WEEKLY_PLAN.md)
