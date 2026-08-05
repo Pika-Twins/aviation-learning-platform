@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import os from 'node:os';
 import path from 'node:path';
-import {mkdtemp,mkdir,readFile,rm,writeFile} from 'node:fs/promises';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {fileURLToPath} from 'node:url';
+import {mkdtemp,mkdir,rm,writeFile} from 'node:fs/promises';
 import {
   DEFAULT_LOCAL_PORT,
   LOCAL_SERVER_HOST,
@@ -13,6 +16,8 @@ import {
   startLocalPcServer,
   validateLocalPort
 } from '../scripts/lib/local-pc-server.mjs';
+
+const execFileAsync=promisify(execFile),REPO_ROOT=fileURLToPath(new URL('../',import.meta.url));
 
 async function createFixtureRoot(){
   const root=await mkdtemp(path.join(os.tmpdir(),'alp-pc-server-test-'));
@@ -52,4 +57,10 @@ test('builds platform-specific browser commands without a shell URL',()=>{
   assert.deepEqual(buildBrowserCommand('http://127.0.0.1:4173/platform.html','darwin'),{command:'open',args:['http://127.0.0.1:4173/platform.html']});
   assert.deepEqual(buildBrowserCommand('http://127.0.0.1:4173/platform.html','linux'),{command:'xdg-open',args:['http://127.0.0.1:4173/platform.html']});
   const windows=buildBrowserCommand('http://127.0.0.1:4173/platform.html','win32');assert.equal(windows.command,'cmd');assert.equal(windows.args.at(-1),'http://127.0.0.1:4173/platform.html');
+});
+
+test('launcher check mode serves the real PC workspace and exits cleanly',async()=>{
+  const result=await execFileAsync(process.execPath,['scripts/start-alp-local.mjs','--check'],{cwd:REPO_ROOT,timeout:15000,windowsHide:true});
+  assert.match(result.stdout,/PC 로컬 실행기 점검 성공/);
+  assert.equal(result.stderr,'');
 });
