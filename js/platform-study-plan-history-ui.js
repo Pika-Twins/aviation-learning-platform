@@ -1,6 +1,7 @@
 import {loadQuestionBank,readContentMode} from './content-loader.js';
 import {readPlatformLearningState} from './platform-learning-store.js';
 import {buildStudyPlanHistoryReport} from './study-plan-history-engine.js';
+import {mountMonthlyLearningReport} from './platform-monthly-learning-report-ui.js';
 
 const SETTINGS_KEY='alp.platform.settings.v1';
 const LEARNING_RECORDS_KEY='alp-learning-records-v1';
@@ -71,4 +72,5 @@ export function mountStudyPlanHistoryAnalytics(){
   window.addEventListener('hashchange',()=>{if(location.hash==='#analytics')render()});
   window.addEventListener('storage',event=>{if(!event.key||[SETTINGS_KEY,LEARNING_RECORDS_KEY,'alp.platform.state.v2','alp-v0.3-editor-bank','alp-content-mode-v1'].includes(event.key))reload()});
   reload();
+  mountMonthlyLearningReport();
 }

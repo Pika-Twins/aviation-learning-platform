@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Added
+- Added 3, 6, and 12-month Local Edition learning reports that combine objective attempts, active days, flashcard ratings, mock exams, and weekly-plan outcomes.
+- Added elapsed-day-adjusted current-month study pace, month-over-month improvement classification, weighted long-term averages, and persistent weak-chapter remediation links.
+- Added duplicate protection across detailed attempts, latest-answer fallback, platform exam sessions, and detailed exam history, with active-question-bank dataset isolation.
+- Added responsive monthly analytics, PWA app-shell assets, documentation, engine tests, and integration contracts without introducing a new storage key or backup schema.
 - Added automatic weekly-plan outcome snapshots before regular generation, adaptive regeneration, and current-plan reset.
 - Added week-over-week execution, accuracy, completion, remaining-work, and repeated weak-chapter comparisons with current-plan live calculation.
 - Added compact retention of up to 24 plan snapshots inside the existing platform settings and Local Edition backup contract, including same-start-date regeneration support and active-dataset isolation.
