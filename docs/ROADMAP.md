@@ -26,11 +26,12 @@ Delivered or in active development:
 - Spaced repetition due queue
 - Activity heatmap and mastery readiness
 - Flashcards with self-rating, resume, bilingual display, and prior-rating priority
+- Weekly study-plan builder using due reviews, wrong answers, unseen questions, difficult cards, and a final mock exam
 
 Next candidates:
 
-- Weekly study-plan builder using mastery and due-review workload
 - Flashcard analytics and difficult-card trend view
+- Plan regeneration after mock-exam results
 - Full browser automation for the flashcard and study-plan journeys
 - Improved keyboard and screen-reader acceptance rehearsal
 
