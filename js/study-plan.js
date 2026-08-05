@@ -2,6 +2,7 @@ import {describeQuestionBankSource,loadQuestionBank,readContentMode,writeContent
 import {readPlatformLearningState} from './platform-learning-store.js';
 import {buildWeeklyStudyPlan,normalizeWeeklyStudyPlan,summarizeStudyPlanProgress,toggleStudyPlanTask} from './study-plan-engine.js';
 import {buildAdaptivePlanRecommendation,buildAdaptiveWeeklyStudyPlan,summarizeAdaptivePlan} from './study-plan-adaptive-engine.js';
+import {archiveStudyPlan,normalizeStudyPlanHistory} from './study-plan-history-engine.js';
 
 const SETTINGS_KEY='alp.platform.settings.v1';
 const LEARNING_RECORDS_KEY='alp-learning-records-v1';
@@ -33,6 +34,13 @@ function setupContentSource(){
 
 function options(){return {startDate:$('planStartDate').value,days:Number($('planDays').value),dailyQuestions:Number($('planDailyQuestions').value),includeMockExam:$('planIncludeExam').checked}}
 function savePlan(){settings={...settings,weeklyStudyPlan:plan};writeSettings()}
+function archiveCurrentPlan(now=Date.now()){
+  if(!plan)return false;
+  refreshEvidence();
+  const history=archiveStudyPlan(settings.weeklyStudyPlanHistory||[],{plan,state:learning,learningRecords,bank,now});
+  settings={...settings,weeklyStudyPlanHistory:history};
+  return history.some(row=>row.planId===plan.id);
+}
 
 function loadStoredPlan(){
   const stored=normalizeWeeklyStudyPlan(settings.weeklyStudyPlan||{}),datasetId=String(bank.dataset?.id||'unknown');
@@ -49,38 +57,38 @@ function applyOptions(value={}){
 }
 
 function generatePlan(){
-  refreshEvidence();plan=buildWeeklyStudyPlan({bank,state:learning,options:options(),now:Date.now()});savePlan();renderPlan();renderAdaptiveRecommendation();toast('현재 학습기록으로 주간 계획을 생성했습니다.');
+  const now=Date.now();refreshEvidence();archiveCurrentPlan(now);plan=buildWeeklyStudyPlan({bank,state:learning,options:options(),now});savePlan();renderPlan();renderAdaptiveRecommendation();toast('직전 계획을 이력에 보관하고 새 주간 계획을 생성했습니다.');
 }
 
 function generateAdaptivePlan(){
-  refreshEvidence();adaptiveRecommendation=buildAdaptivePlanRecommendation({plan,state:learning,learningRecords,bank,now:Date.now()});
+  const now=Date.now();refreshEvidence();adaptiveRecommendation=buildAdaptivePlanRecommendation({plan,state:learning,learningRecords,bank,now});
   if(!adaptiveRecommendation.available){toast(adaptiveRecommendation.strategy.detail);return;}
-  const message=`${adaptiveRecommendation.strategy.label}으로 다음 계획을 생성할까요? 현재 저장 계획은 새 계획으로 교체됩니다.`;
+  const message=`${adaptiveRecommendation.strategy.label}으로 다음 계획을 생성할까요? 현재 계획 결과는 이력에 보관됩니다.`;
   if(!confirm(message))return;
-  plan=buildAdaptiveWeeklyStudyPlan({plan,state:learning,learningRecords,bank,now:Date.now()});savePlan();applyOptions(plan);renderPlan();renderAdaptiveRecommendation();toast(`${plan.adaptation.strategy.label}을 생성했습니다.`);
+  const nextPlan=buildAdaptiveWeeklyStudyPlan({plan,state:learning,learningRecords,bank,now});archiveCurrentPlan(now);plan=nextPlan;savePlan();applyOptions(plan);renderPlan();renderAdaptiveRecommendation();toast(`${plan.adaptation.strategy.label}을 생성하고 직전 계획을 보관했습니다.`);
 }
 
 function resetPlan(){
   if(!plan&&!settings.weeklyStudyPlan)return;
-  if(!confirm('저장된 주간 계획과 완료 표시를 초기화할까요?'))return;
-  plan=null;adaptiveRecommendation=null;settings={...settings};delete settings.weeklyStudyPlan;writeSettings();renderPlan();renderAdaptiveRecommendation();toast('주간 계획을 초기화했습니다.');
+  if(!confirm('현재 주간 계획을 결과 이력에 보관한 뒤 초기화할까요?'))return;
+  const archived=archiveCurrentPlan(Date.now());plan=null;adaptiveRecommendation=null;settings={...settings};delete settings.weeklyStudyPlan;writeSettings();renderPlan();renderAdaptiveRecommendation();toast(archived?'현재 계획을 이력에 보관하고 초기화했습니다.':'주간 계획을 초기화했습니다.');
 }
 
 function renderSummary(){
   if(!plan)return;
-  const progress=summarizeStudyPlanProgress(plan),summary=plan.summary||{},adaptive=summarizeAdaptivePlan(plan);
+  const progress=summarizeStudyPlanProgress(plan),summary=plan.summary||{},adaptive=summarizeAdaptivePlan(plan),historyCount=normalizeStudyPlanHistory(settings.weeklyStudyPlanHistory||[]).length;
   $('planOverview').classList.remove('hidden');$('planTitle').textContent=`${formatDate(plan.options.startDate)} 시작 · ${plan.options.days}일 계획`;
   const strategy=adaptive.adaptive&&adaptive.strategy?.label?` · ${adaptive.strategy.label}`:'';
   $('planMeta').textContent=`${bank.dataset?.title?.ko||bank.dataset?.title?.en||plan.datasetId} · 하루 ${plan.options.dailyQuestions}문제 목표${strategy}`;
   $('planPercent').textContent=`${progress.percent}%`;$('planProgressBar').style.width=`${progress.percent}%`;document.querySelector('.plan-progress-ring')?.style.setProperty('--plan-progress',`${progress.percent}%`);
-  const focus=(summary.focus||[]).map(row=>row.label).join(', ')||'전체 범위',rows=[['완료',`${progress.completed}/${progress.total}`],['문제 목표',`${summary.questions||0}개`],['카드 목표',`${summary.flashcards||0}개`],['우선 영역',focus]];
+  const focus=(summary.focus||[]).map(row=>row.label).join(', ')||'전체 범위',rows=[['완료',`${progress.completed}/${progress.total}`],['문제 목표',`${summary.questions||0}개`],['카드 목표',`${summary.flashcards||0}개`],['우선 영역',focus],['계획 이력',`${historyCount}개`]];
   if(adaptive.adaptive)rows.push(['자동 조정',adaptive.strategy?.label||'적응형 계획']);
   $('planSummary').innerHTML=rows.map(([label,value])=>`<div><strong>${escapeHtml(value)}</strong><span>${escapeHtml(label)}</span></div>`).join('');
 }
 
 function renderPlan(){
   const container=$('planDaysContainer');
-  if(!plan){$('planOverview').classList.add('hidden');container.innerHTML='<div class="study-plan-panel empty-plan">설정을 확인하고 주간 계획을 생성하세요.</div>';return}
+  if(!plan){$('planOverview').classList.add('hidden');container.innerHTML='<div class="study-plan-panel empty-plan">설정을 확인하고 주간 계획을 생성하세요. 이전 계획 결과는 플랫폼 통계의 계획 이력에서 확인할 수 있습니다.</div>';return}
   renderSummary();const today=localDate();
   container.innerHTML=plan.days.map(day=>`<article class="plan-day ${day.date===today?'today':''}"><div class="day-head"><div><p class="eyebrow dark">DAY ${day.index+1}${day.date===today?' · TODAY':''}</p><h3>${escapeHtml(formatDate(day.date))}</h3><p>집중 영역: ${escapeHtml(day.focus)}</p></div><span class="day-total">${day.total}개 목표</span></div><div class="task-list">${day.tasks.map(row=>{const completed=Boolean(plan.completions?.[row.id]);return `<div class="plan-task ${completed?'completed':''}" data-task-row="${escapeHtml(row.id)}"><input type="checkbox" data-task-complete="${escapeHtml(row.id)}" ${completed?'checked':''} aria-label="${escapeHtml(row.title)} 완료"><div class="task-copy"><strong><span class="type-badge ${escapeHtml(row.type)}">${escapeHtml(typeLabel(row.type))}</span>${escapeHtml(row.title)} · ${row.count}개</strong><small>${escapeHtml(row.description)}</small></div><a class="btn btn-secondary task-link" href="${escapeHtml(row.target||'#')}">시작</a></div>`}).join('')}</div></article>`).join('');
 }
