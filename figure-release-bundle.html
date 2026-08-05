@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Figure Release Bundle | ALP</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/figure-release-bundle.css">
+</head>
+<body>
+<header class="figure-release-header">
+  <div><p class="eyebrow">Aviation Learning Platform</p><h1>Figure Release Bundle</h1><p id="figureReleaseStatus">Figure 데이터셋과 이미지 파일을 불러오는 중입니다.</p></div>
+  <nav aria-label="Figure Release 메뉴"><a href="figure-accessibility-package.html">접근성 승인 패키지</a><a href="figure-library.html">Figure Library</a><a href="publish.html">Publish</a></nav>
+</header>
+<main class="figure-release-main">
+  <section class="figure-release-summary" aria-label="Release Bundle 현황">
+    <article><span>데이터셋 자산</span><strong id="releaseRegistryCount">0</strong></article>
+    <article><span>선택</span><strong id="releaseSelectedCount">0</strong></article>
+    <article><span>메타데이터 준비</span><strong id="releaseMetadataReady">0</strong></article>
+    <article><span>바이너리 검증</span><strong id="releaseBinaryReady">0</strong></article>
+    <article><span>차단</span><strong id="releaseBlockedCount">0</strong></article>
+    <article><span>이미지 용량</span><strong id="releaseTotalBytes">0 MB</strong></article>
+  </section>
+
+  <section class="figure-release-inputs panel">
+    <div><p class="eyebrow">Release Inputs</p><h2>데이터셋과 PNG 준비</h2></div>
+    <label>승인된 media-assets.json<input id="releaseRegistryFile" type="file" accept="application/json,.json"></label>
+    <label>Figure PNG 파일 또는 폴더<input id="releaseImageFiles" type="file" accept="image/png,.png" multiple webkitdirectory directory></label>
+    <p>파일을 선택하지 않은 자산은 동일 출처의 Delivery 경로에서 직접 읽습니다. 폴더 선택 시 `assets/figures/...` 상대 경로 또는 고유 파일명으로 연결합니다.</p>
+  </section>
+
+  <section class="figure-release-grid">
+    <section class="panel figure-release-candidates">
+      <div class="figure-release-heading"><div><p class="eyebrow">Candidates</p><h2>Release 대상 선택</h2></div><strong id="releaseCandidateCount">0개</strong></div>
+      <div class="figure-release-toolbar">
+        <label>검색<input id="releaseSearch" type="search" placeholder="Asset ID, 제목, Delivery 경로"></label>
+        <label>유형<select id="releaseTypeFilter"><option value="">전체 유형</option></select></label>
+        <label>메타데이터<select id="releaseMetadataFilter"><option value="">전체</option><option value="ready">준비 완료</option><option value="blocked">차단</option></select></label>
+        <button id="selectReleaseReady" type="button" class="secondary">준비 완료 모두 선택</button>
+        <button id="clearReleaseSelection" type="button" class="secondary">선택 해제</button>
+      </div>
+      <div id="releaseCandidateList" class="figure-release-list"></div>
+    </section>
+
+    <section class="panel figure-release-validation">
+      <div class="figure-release-heading"><div><p class="eyebrow">Binary Verification</p><h2>PNG 및 Evidence 검증</h2></div><span id="releaseValidationState">검증 대기</span></div>
+      <div class="figure-release-metadata">
+        <label>Release 버전<input id="releaseVersion" placeholder="예: v1.0.0-rc.8"></label>
+        <label>Release 담당자<input id="releaseReleaser" autocomplete="name" placeholder="운영자 이름 또는 식별자"></label>
+        <label>메모<textarea id="releaseNote" rows="3" placeholder="배포 범위와 검증 사항"></textarea></label>
+      </div>
+      <div class="figure-release-actions"><button id="verifyReleaseAssets" type="button">선택 자산 검증</button><button id="buildFigureReleaseBundle" type="button" disabled>Release ZIP 생성</button></div>
+      <div id="releaseErrors" class="figure-release-errors" role="alert"></div>
+      <div class="figure-release-table-wrap"><table><thead><tr><th>Asset</th><th>경로</th><th>메타데이터</th><th>PNG</th><th>결과</th></tr></thead><tbody id="releaseVerificationRows"><tr><td colspan="5">검증 결과 없음</td></tr></tbody></table></div>
+      <div class="figure-release-downloads">
+        <button id="downloadFigureReleaseZip" type="button" class="secondary" disabled>Release ZIP</button>
+        <button id="downloadFigureReleaseManifest" type="button" class="secondary" disabled>Manifest JSON</button>
+        <button id="downloadFigureReleaseReport" type="button" class="secondary" disabled>Readiness Report</button>
+        <button id="downloadFigureReleaseRegistry" type="button" class="secondary" disabled>검증된 media-assets.json</button>
+      </div>
+      <pre id="releaseManifestPreview" class="figure-release-preview">아직 생성된 Release Bundle이 없습니다.</pre>
+      <p class="figure-release-boundary">이 작업공간은 저장소나 Publish 상태를 직접 변경하지 않습니다. 생성된 ZIP과 검증된 `media-assets.json`은 Git diff, 코드 리뷰, ALP CI를 통과한 뒤 배포해야 합니다.</p>
+    </section>
+  </section>
+</main>
+<script type="module" src="js/accessibility-shell.js"></script>
+<script type="module" src="js/operations-accessibility.js"></script>
+<script type="module" src="js/figure-release-bundle.js"></script>
+</body>
+</html>
