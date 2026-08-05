@@ -29,3 +29,8 @@ test('study runtime and complete backup are connected to the local imported bank
   assert.match(loader,/LOCAL_QUESTION_BANK_KEY/);assert.match(loader,/readLocalQuestionBank/);assert.match(bootstrap,/내 문제은행/);
   assert.match(backup,/LOCAL_EDITION_BACKUP_SCHEMA_VERSION=2/);assert.match(backup,/questionBank/);assert.match(shell,/buildLocalEditionBackup/);assert.match(shell,/readLocalQuestionBank/);
 });
+
+test('review synchronization preserves the requested merge status across its reload replay',()=>{
+  const sync=read('js/import-review-sync.js');
+  assert.match(sync,/REPLAY_STATUS_KEY/);assert.match(sync,/VALID_MERGE_STATUSES/);assert.match(sync,/sessionStorage\.setItem\(REPLAY_STATUS_KEY,status\)/);assert.match(sync,/restoreReplayStatus\(\)/);assert.match(sync,/document\.getElementById\('mergeStatus'\)/);
+});
