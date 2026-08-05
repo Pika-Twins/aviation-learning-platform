@@ -2,17 +2,21 @@
 
 ## Product target
 
-ALP Local Edition is a single-user aviation question-bank and CBT application designed for the owner's Windows PC and iPad browser.
+ALP Local Edition is a single-user aviation question-bank and CBT application designed primarily for the owner's Windows PC browser.
 
 The immediate goal is not a commercial service. The platform must be comfortable and reliable for one person to:
 
+- launch ALP from the project folder without typing commands
 - import aviation question banks
 - organize subjects and chapters
 - study and take mock exams
 - review wrong answers and favorites
 - inspect learning analytics
+- manage, export, replace, and recover the current local question bank
 - backup and restore the complete local workspace
-- continue using the application without a server
+- continue using the application without a remote server
+
+Tablet and iPad support remains a responsive compatibility target, but Windows PC is the primary runtime and the first actual-use gate.
 
 ## Primary navigation
 
@@ -25,9 +29,27 @@ The normal Local Edition workflow exposes only:
 5. review and wrong answers
 6. analytics
 7. question import
-8. settings and backup
+8. local question-bank management
+9. settings and backup
 
 Content-production and release tooling remains available through `advanced-tools.html`, but is intentionally excluded from normal study navigation.
+
+## PC execution model
+
+Windows users start the platform by double-clicking `ALP-Local-Start.cmd`.
+
+The launcher:
+
+- requires Node.js 22 or later
+- binds only to `127.0.0.1`
+- keeps the normal workspace at `http://127.0.0.1:4173`
+- opens the Local Edition home in the default browser
+- reuses an already-running ALP server instead of starting a duplicate
+- removes its temporary `.alp-local/server.json` state on normal shutdown
+
+The fixed origin is intentional because LocalStorage is isolated by scheme, host, and port. `localhost:4173`, `127.0.0.1:4173`, and another port are different browser workspaces.
+
+Detailed instructions are in `docs/PC_LOCAL_LAUNCHER.md`.
 
 ## Storage model
 
@@ -41,6 +63,8 @@ Primary keys:
 - `alp.platform.recent.v1`
 
 A valid bank under `alp-v0.3-editor-bank` is automatically used by study and mock-exam pages. If no valid local bank exists, the bundled sample remains the safe fallback.
+
+The local bank manager validates the current bank, exports standalone canonical JSON, validates replacements before storage changes, creates an automatic snapshot before replacement or deletion, and restores the most recent snapshot. Learning records are preserved when only the question bank is removed.
 
 The user is responsible for keeping periodic JSON backups. The Local Edition home supports complete backup export and replacement restore. Restore validates all content before changing LocalStorage.
 
@@ -81,7 +105,7 @@ JSON file import
 → LocalStorage clear
 → file restore
 → restored CBT verification
-→ iPad-sized responsive check
+→ responsive layout check
 ```
 
 Release readiness does not run unless this browser rehearsal succeeds.
@@ -90,7 +114,9 @@ Release readiness does not run unless this browser rehearsal succeeds.
 
 The installed PWA starts at `platform.html`. The application shell continues to cache study and maintenance pages for offline use.
 
-A local HTTP server remains preferable to opening HTML files directly because browser module, fetch, service-worker, and file-origin restrictions vary by browser.
+The local question-bank manager link is exposed only after its HTML, CSS, JavaScript, and validator dependencies are available in CacheStorage. This prevents an offline navigation from falling back to the platform home.
+
+A local HTTP server is required instead of opening HTML files directly because browser module, fetch, service-worker, and file-origin restrictions vary by browser.
 
 ## Explicitly deferred
 
@@ -113,7 +139,10 @@ Existing Release Bundle, Deployment Ledger, and Promotion Gate pages are retaine
 
 Local Edition is ready for actual question-bank use when:
 
+- Windows starts ALP through the one-click loopback launcher
+- the normal browser origin remains stable at `127.0.0.1:4173`
 - primary navigation is study-focused
+- the current question bank can be diagnosed, exported, replaced, deleted, and restored safely
 - complete question-bank and learning backup and restore work from the Local Edition home
 - the PWA launches into the Local Edition home
 - advanced tools are separated from normal use
@@ -121,6 +150,6 @@ Local Edition is ready for actual question-bank use when:
 - synthetic large-bank performance checks pass
 - the complete import-to-study-to-restore browser rehearsal passes
 
-These criteria are automated. Once CI is green, remaining work is a short smoke test with the owner's first real uploaded bank and actual iPad Safari before a long study session.
+These criteria are automated. Once CI is green, remaining work is a short smoke test on the owner's Windows PC with the first real uploaded bank.
 
 New commercial or server features do not increase Local Edition completion and should not be prioritized before these criteria.
