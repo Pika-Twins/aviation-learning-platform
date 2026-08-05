@@ -89,6 +89,7 @@ jobs:
           set -o pipefail
           node scripts/rehearse-local-edition-browser.mjs 2>&1 | tee reports/ci-browser-rehearsal.log
           node scripts/rehearse-local-edition-ui-mode.mjs 2>&1 | tee reports/ci-ui-mode-rehearsal.log
+          node scripts/rehearse-local-edition-pc-readiness.mjs 2>&1 | tee reports/ci-pc-readiness-rehearsal.log
 
       - name: Upload browser rehearsal evidence
         if: always()
@@ -142,5 +143,6 @@ jobs:
             docs/TECHNICAL_DEBT.md
             docs/V1_DATA_CONTRACT.md
             docs/SCALE_VALIDATION.md
+            docs/V1_LOCAL_EDITION_FREEZE_CHECKLIST.md
           if-no-files-found: warn
           retention-days: 30
