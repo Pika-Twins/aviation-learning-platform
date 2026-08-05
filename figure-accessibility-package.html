@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Figure 접근성 승인 패키지 | ALP</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/figure-accessibility-package.css">
+</head>
+<body>
+<header class="accessibility-package-header">
+  <div><p class="eyebrow">Aviation Learning Platform</p><h1>Figure 접근성 승인 패키지</h1><p id="packageWorkspaceStatus">데이터셋과 로컬 검수 결과를 불러오는 중입니다.</p></div>
+  <nav aria-label="접근성 승인 패키지 메뉴"><a href="figure-accessibility-review.html">접근성 검수</a><a href="figure-library.html">Figure Library</a><a href="publish.html">Publish</a></nav>
+</header>
+<main class="accessibility-package-main">
+  <section class="package-summary" aria-label="패키지 현황">
+    <article><span>기준 데이터셋</span><strong id="packageBaseCount">0</strong></article>
+    <article><span>로컬 검수 완료</span><strong id="packageReviewedCount">0</strong></article>
+    <article><span>선택</span><strong id="packageSelectedCount">0</strong></article>
+    <article><span>신규</span><strong id="packageCreateCount">0</strong></article>
+    <article><span>수정</span><strong id="packageUpdateCount">0</strong></article>
+    <article><span>충돌</span><strong id="packageConflictCount">0</strong></article>
+  </section>
+
+  <section class="package-grid">
+    <section class="panel package-builder">
+      <div class="package-section-heading"><div><p class="eyebrow">Approval Package</p><h2>검수 완료 자산 선택</h2></div><strong id="packageCandidateCount">0개</strong></div>
+      <div class="package-toolbar">
+        <label>검색<input id="packageSearch" type="search" placeholder="Asset ID, 제목, 검수자"></label>
+        <label>유형<select id="packageTypeFilter"><option value="">전체 유형</option></select></label>
+        <button id="selectAllReviewedAssets" type="button" class="secondary">현재 목록 모두 선택</button>
+        <button id="clearPackageSelection" type="button" class="secondary">선택 해제</button>
+      </div>
+      <div id="packageCandidateList" class="package-candidate-list"></div>
+      <div class="package-metadata">
+        <label>승인자<input id="packageApprover" autocomplete="name" placeholder="운영자 이름 또는 식별자"></label>
+        <label>패키지 메모<textarea id="packageNote" rows="3" placeholder="승인 범위와 확인 사항"></textarea></label>
+      </div>
+      <div id="packageBuildErrors" class="package-errors" role="alert"></div>
+      <div class="package-actions"><button id="buildAccessibilityPackage" type="button">승인 패키지 생성</button><button id="downloadAccessibilityPackage" type="button" class="secondary" disabled>패키지 JSON 다운로드</button></div>
+      <pre id="packageBuildPreview" class="package-preview">아직 생성된 패키지가 없습니다.</pre>
+    </section>
+
+    <section class="panel package-apply">
+      <div class="package-section-heading"><div><p class="eyebrow">Dataset Integration</p><h2>정식 데이터셋 적용 검토</h2></div><span id="packageApplyState">패키지 대기</span></div>
+      <label class="package-file">승인 또는 Rollback 패키지 JSON<input id="accessibilityPackageFile" type="file" accept="application/json,.json"></label>
+      <div id="packageValidation" class="package-validation"><p>패키지를 불러오면 현재 `data/media-assets.json`과 자산별 fingerprint를 비교합니다.</p></div>
+      <div class="package-table-wrap"><table><thead><tr><th>Asset</th><th>작업</th><th>판정</th><th>설명</th></tr></thead><tbody id="packageApplyRows"><tr><td colspan="4">패키지 없음</td></tr></tbody></table></div>
+      <div class="package-apply-meta"><label>적용 승인자<input id="packageApplyApprover" autocomplete="name"></label></div>
+      <div id="packageApplyErrors" class="package-errors" role="alert"></div>
+      <div class="package-actions"><button id="applyAccessibilityPackage" type="button" disabled>병합 결과 생성</button><button id="downloadMergedMediaRegistry" type="button" class="secondary" disabled>media-assets.json</button><button id="downloadIntegrationReport" type="button" class="secondary" disabled>통합 리포트</button><button id="downloadRollbackPackage" type="button" class="secondary" disabled>Rollback 패키지</button></div>
+      <p class="package-boundary">이 화면은 저장소를 직접 수정하지 않습니다. 생성된 `media-assets.json`은 코드 리뷰와 릴리스 검증을 거쳐 정식 데이터셋에 반영해야 합니다.</p>
+    </section>
+  </section>
+</main>
+<script type="module" src="js/accessibility-shell.js"></script>
+<script type="module" src="js/operations-accessibility.js"></script>
+<script type="module" src="js/figure-accessibility-package.js"></script>
+</body>
+</html>
