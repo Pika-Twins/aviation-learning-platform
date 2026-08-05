@@ -102,10 +102,10 @@ function compareWindowTrend(timeline){
 }
 
 export function buildFlashcardAnalytics({state={},bank={},options={},now=Date.now()}={}){
-  const normalized=normalizeFlashcardAnalyticsOptions(options),endDate=dateKey(now),startDate=addDays(endDate,-normalized.days+1),startAt=Date.parse(`${startDate}T00:00:00Z`),endAt=Date.parse(`${endDate}T23:59:59.999Z`);
-  const allEvents=collectFlashcardRatingEvents(state),events=allEvents.filter(row=>row.occurredAt>=startAt&&row.occurredAt<=endAt),context=buildQuestionContext(bank),cards=buildCardRows(events,context),timeline=buildTimeline(events,startDate,normalized.days),chapters=buildChapterRows(events,context);
+  const normalized=normalizeFlashcardAnalyticsOptions(options),endDate=dateKey(now),startDate=addDays(endDate,-normalized.days+1),startAt=Date.parse(`${startDate}T00:00:00Z`),endAt=Date.parse(`${endDate}T23:59:59.999Z`),datasetId=String(bank.dataset?.id||'');
+  const allEvents=collectFlashcardRatingEvents(state),windowEvents=allEvents.filter(row=>row.occurredAt>=startAt&&row.occurredAt<=endAt),events=windowEvents.filter(row=>!datasetId||row.datasetId==='unknown'||row.datasetId===datasetId),context=buildQuestionContext(bank),cards=buildCardRows(events,context),timeline=buildTimeline(events,startDate,normalized.days),chapters=buildChapterRows(events,context);
   const known=events.filter(row=>row.rating==='known').length,hard=events.filter(row=>row.rating==='hard').length,again=events.filter(row=>row.rating==='again').length,difficultCards=cards.filter(row=>row.latestRating!=='known'),improvedCards=cards.filter(row=>row.trend==='improving');
   const sessionIds=new Set(events.map(row=>row.sessionId).filter(Boolean));
-  const summary={sessions:sessionIds.size,ratings:events.length,known,hard,again,recallRate:percent(known,events.length),difficultRate:percent(hard+again,events.length),difficultCards:difficultCards.length,improvedCards:improvedCards.length,activeDays:timeline.filter(row=>row.total>0).length};
-  return {options:normalized,range:{startDate,endDate},summary,trend:compareWindowTrend(timeline),timeline,chapters,cards,difficultCards:difficultCards.slice(0,normalized.difficultLimit),empty:events.length===0};
+  const summary={sessions:sessionIds.size,ratings:events.length,known,hard,again,recallRate:percent(known,events.length),difficultRate:percent(hard+again,events.length),difficultCards:difficultCards.length,improvedCards:improvedCards.length,activeDays:timeline.filter(row=>row.total>0).length,excludedRatings:windowEvents.length-events.length};
+  return {datasetId:datasetId||null,options:normalized,range:{startDate,endDate},summary,trend:compareWindowTrend(timeline),timeline,chapters,cards,difficultCards:difficultCards.slice(0,normalized.difficultLimit),empty:events.length===0};
 }
