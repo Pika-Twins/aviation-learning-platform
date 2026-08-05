@@ -1,5 +1,5 @@
 import {normalizeLearningState} from './platform-learning-store.js';
-import {validateQuestionBank} from './question-bank-schema.js';
+import {validateFrozenQuestionBank} from './question-bank-contract.js';
 
 const clean=value=>String(value??'').trim();
 const object=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:{};
@@ -23,7 +23,7 @@ export function normalizeLocalEditionRecent(value=[]){
 
 export function normalizeLocalEditionQuestionBank(value=null){
   if(value==null)return null;
-  const validation=validateQuestionBank(value);
+  const validation=validateFrozenQuestionBank(value);
   if(!validation.valid){const error=new Error(`문제은행 백업 형식이 올바르지 않습니다: ${validation.errors[0]||'unknown error'}`);error.validation=validation;throw error;}
   return clone(value);
 }
@@ -64,7 +64,7 @@ export function validateLocalEditionBackup(value,options={}){
   const hasQuestionBank=hasOwn(payload,'questionBank'),hasAuxiliary=hasOwn(payload,'auxiliary');
   if(localVersion===LOCAL_EDITION_BACKUP_SCHEMA_VERSION&&!hasQuestionBank)errors.push('Local Edition v2 백업에 questionBank 필드가 없습니다.');
   if(hasQuestionBank&&payload.questionBank!=null){
-    const bankValidation=validateQuestionBank(payload.questionBank);
+    const bankValidation=validateFrozenQuestionBank(payload.questionBank);
     if(!bankValidation.valid)errors.push(`문제은행 백업 형식이 올바르지 않습니다: ${bankValidation.errors[0]||'unknown error'}`);
   }
   if(legacy)warnings.push('기존 ALP v2 학습기록 백업을 Local Edition 형식으로 변환합니다. 문제은행과 상세 시험기록은 현재 상태를 유지합니다.');
