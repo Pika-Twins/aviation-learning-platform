@@ -55,21 +55,31 @@ export function summarizeReadiness(checks=[],manual=normalizeManualAcceptance())
 
 function add(checks,definition){checks.push(createReadinessCheck(definition));}
 
+async function findMissingCacheAssets(cachesLike,cacheNames,origin){
+  const missing=[];
+  for(const asset of PC_READINESS_CACHE_ASSETS){
+    let found=false;
+    const absolute=new URL(asset,origin).href;
+    for(const name of cacheNames){const cache=await cachesLike.open(name);if(await cache.match(absolute)){found=true;break;}}
+    if(!found)missing.push(asset);
+  }
+  return missing;
+}
+
 async function checkOfflineCache({navigatorLike,cachesLike,locationLike}){
   if(!navigatorLike?.serviceWorker||!cachesLike?.keys)return createReadinessCheck({id:'offline-cache',label:'오프라인 앱 셸',status:'failed',detail:'Service Worker 또는 CacheStorage를 사용할 수 없습니다.'});
   try{
     await navigatorLike.serviceWorker.register('./sw.js');
     await navigatorLike.serviceWorker.ready;
-    const names=await cachesLike.keys();
-    const cacheNames=names.filter(name=>name.startsWith('alp-'));
-    const missing=[];
-    for(const asset of PC_READINESS_CACHE_ASSETS){
-      let found=false;
-      const absolute=new URL(asset,locationLike.origin).href;
-      for(const name of cacheNames){const cache=await cachesLike.open(name);if(await cache.match(absolute)){found=true;break;}}
-      if(!found)missing.push(asset);
+    let cacheNames=(await cachesLike.keys()).filter(name=>name.startsWith('alp-'));
+    let missing=await findMissingCacheAssets(cachesLike,cacheNames,locationLike.origin),prepared=0;
+    if(missing.length){
+      const targetName=cacheNames[0]||'alp-pc-readiness-v1',cache=await cachesLike.open(targetName);
+      await cache.addAll(missing.map(asset=>new URL(asset,locationLike.origin).href));
+      prepared=missing.length;cacheNames=(await cachesLike.keys()).filter(name=>name.startsWith('alp-'));
+      missing=await findMissingCacheAssets(cachesLike,cacheNames,locationLike.origin);
     }
-    return createReadinessCheck({id:'offline-cache',label:'오프라인 앱 셸',status:missing.length?'failed':'passed',detail:missing.length?`캐시에 없는 파일: ${missing.join(', ')}`:`필수 ${PC_READINESS_CACHE_ASSETS.length}개 자산이 오프라인 캐시에 있습니다.`,meta:{cacheNames,missing}});
+    return createReadinessCheck({id:'offline-cache',label:'오프라인 앱 셸',status:missing.length?'failed':'passed',detail:missing.length?`캐시에 없는 파일: ${missing.join(', ')}`:`필수 ${PC_READINESS_CACHE_ASSETS.length}개 자산이 오프라인 캐시에 있습니다.${prepared?` 이번 점검에서 ${prepared}개를 준비했습니다.`:''}`,meta:{cacheNames,missing,prepared}});
   }catch(error){return createReadinessCheck({id:'offline-cache',label:'오프라인 앱 셸',status:'failed',detail:error.message});}
 }
 
@@ -120,7 +130,7 @@ export async function runPcReadinessChecks({
     const backup=buildLocalEditionBackup({learning:readPlatformLearningState(storage),settings,recent,questionBank,auxiliary:readLocalEditionAuxiliary(storage)});
     const serialized=JSON.stringify(backup),validation=validateLocalEditionBackup(backup,{serialized});
     backupBytes=bytes(serialized);
-    add(checks,{id:'complete-backup',label:'전체 백업 왕복 검증',status:validation.valid?'passed':'failed',detail:validation.valid?`${backup.summary.questions}문제 · ${backup.summary.answers}개 풀이 · ${(backupBytes/1024/1024).toFixed(2)}MB`:`${validation.errors[0]||'백업 검증 실패'}`,meta:{bytes:backupBytes,summary:backup.summary,warnings:validation.warnings}});
+    add(checks,{id:'complete-backup',label:'전체 백업 왕복 검증',status:validation.valid?'passed':'failed',detail:validation.valid?`${backup.summary.questions}문제 · ${backup.summary.answers}개 풀이 · ${(backupBytes/1024/1024).toFixed(2)}MB`:`${validation.errors[0]||'백업 검증 실패'}`,meta:{bytes:backupBytes,summary:backup.summary,warnings:validation.warnings,settings:backup.settings}});
   }catch(error){add(checks,{id:'complete-backup',label:'전체 백업 왕복 검증',status:'failed',detail:error.message});}
 
   try{
