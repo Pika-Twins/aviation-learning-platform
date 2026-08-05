@@ -1,4 +1,4 @@
-import { CONTENT_MODES, loadQuestionBank, readContentMode, writeContentMode } from './content-loader.js';
+import { CONTENT_MODES, describeQuestionBankSource, loadQuestionBank, readContentMode, writeContentMode } from './content-loader.js';
 
 const nativeFetch = window.fetch.bind(window);
 const mode = readContentMode(localStorage);
@@ -8,7 +8,7 @@ window.fetch = async (input, init) => {
   if (rawUrl) {
     const url = new URL(rawUrl, location.href);
     if (url.origin === location.origin && url.pathname.endsWith('/data/questions.json')) {
-      const bank = await loadQuestionBank({ mode, fetchImpl: nativeFetch });
+      const bank = await loadQuestionBank({ mode, fetchImpl: nativeFetch, storage: localStorage });
       return new Response(JSON.stringify(bank), {
         status: 200,
         headers: { 'Content-Type': 'application/json; charset=utf-8' }
@@ -21,6 +21,11 @@ window.fetch = async (input, init) => {
 function setupSelector() {
   const select = document.getElementById('contentSource');
   if (!select) return;
+  const source = describeQuestionBankSource(localStorage);
+  const baseOption = select.querySelector('option[value="base"]');
+  const goldenOption = select.querySelector('option[value="golden-airspace"]');
+  if (baseOption) baseOption.textContent = source.type === 'local' ? `내 문제은행 (${source.questionCount}문제)` : '기본 샘플 문제은행';
+  if (goldenOption) goldenOption.textContent = source.type === 'local' ? '내 문제은행 + Golden Airspace' : '샘플 + Golden Airspace';
   select.value = mode;
   select.addEventListener('change', () => {
     writeContentMode(select.value, localStorage);
@@ -28,9 +33,8 @@ function setupSelector() {
   });
   const status = document.getElementById('contentSourceStatus');
   if (status) {
-    status.textContent = mode === CONTENT_MODES.GOLDEN_AIRSPACE
-      ? '샘플 + Golden Airspace 35문제'
-      : '기본 샘플 문제은행';
+    const baseLabel = source.type === 'local' ? `${source.label} · 활성 ${source.questionCount}문제` : source.label;
+    status.textContent = mode === CONTENT_MODES.GOLDEN_AIRSPACE ? `${baseLabel} + Golden Airspace` : baseLabel;
   }
 }
 
