@@ -55,13 +55,15 @@ try{
   });
 
   const localBank=await storageValue(page,'alp-v0.3-editor-bank');
-  report.evidence.importedQuestionCount=localBank.questions.length;report.evidence.datasetId=localBank.dataset.id;
+  const activeQuestionCount=localBank.questions.filter(question=>question.status==='active').length;
+  report.evidence.importedQuestionCount=localBank.questions.length;report.evidence.activeQuestionCount=activeQuestionCount;report.evidence.datasetId=localBank.dataset.id;
 
   await step('Load imported question in CBT and save wrong answer and favorite',async()=>{
     await page.navigate(`${server.origin}/index.html`);
     await page.waitFor(`document.querySelector('#contentSource option[value="base"]')?.textContent.includes('내 문제은행')`,{label:'Local Edition source selector'});
+    await page.waitFor(`document.querySelector('#subjectSelect')?.options.length>1&&document.querySelector('#matchCount')?.textContent.includes(${JSON.stringify(String(activeQuestionCount))})`,{label:'complete CBT question-bank initialization'});
     await page.setValue('#searchInput',IMPORTED_ID);
-    await page.waitFor(`document.querySelector('#matchCount')?.textContent.includes('1')`,{label:'imported question search result'});
+    await page.waitFor(`document.querySelector('#searchInput')?.value==='${IMPORTED_ID}'&&document.querySelector('#matchCount')?.textContent.includes('1')`,{label:'imported question search result'});
     await page.click('#startBtn');
     await page.waitFor(`document.querySelector('#questionText')?.textContent.includes('브라우저 리허설')`,{label:'imported CBT question'});
     await page.click('.choice[data-index="0"]');await page.click('#checkBtn');
@@ -73,11 +75,11 @@ try{
 
   await step('Create and submit a mock exam from the imported local bank',async()=>{
     await page.navigate(`${server.origin}/exam.html`);
-    await page.waitFor(`document.querySelector('#setupSummary')?.textContent.includes('사용 가능')`,{label:'exam setup'});
-    await page.setValue('#examCount',String(localBank.questions.filter(question=>question.status==='active').length));
+    await page.waitFor(`document.querySelector('#examSubject')?.options.length>1&&document.querySelector('#setupSummary')?.textContent.includes('사용 가능 ${activeQuestionCount}문항')`,{label:'complete exam question-bank initialization'});
+    await page.setValue('#examCount',String(activeQuestionCount));
     await page.setValue('#examMinutes','5');await page.click('#startExam');
     await page.waitFor(`Boolean(localStorage.getItem('alp-active-exam-v1'))`,{label:'active exam session'});
-    const active=await storageValue(page,'alp-active-exam-v1');assert.ok(active.questions.some(question=>question.id===IMPORTED_ID));
+    const active=await storageValue(page,'alp-active-exam-v1');assert.equal(active.questions.length,activeQuestionCount);assert.ok(active.questions.some(question=>question.id===IMPORTED_ID));
     await page.click('#examChoices .choice');await page.click('#finishExam');
     await page.waitFor(`!document.querySelector('#resultView')?.classList.contains('hidden')`,{label:'exam result view'});
     const history=await storageValue(page,'alp-exam-history-v1');assert.ok(history[0].questionIds.includes(IMPORTED_ID));
@@ -101,7 +103,9 @@ try{
     await page.waitFor(`Boolean(document.querySelector('#restoreDataInput'))`,{label:'platform restore input'});
     await page.setFileInput('#restoreDataInput',backupPath);
     await page.waitFor(`(()=>{const bank=JSON.parse(localStorage.getItem('alp-v0.3-editor-bank')||'null');const state=JSON.parse(localStorage.getItem('alp.platform.state.v2')||'null');const history=JSON.parse(localStorage.getItem('alp-exam-history-v1')||'null');return bank?.questions?.some(question=>question.id==='${IMPORTED_ID}')&&state?.wrong?.includes('${IMPORTED_ID}')&&state?.favorites?.includes('${IMPORTED_ID}')&&history?.[0]?.questionIds?.includes('${IMPORTED_ID}')})()`,{timeoutMs:20000,label:'restored local workspace'});
-    await page.navigate(`${server.origin}/index.html`);await page.setValue('#searchInput',IMPORTED_ID);await page.waitFor(`document.querySelector('#matchCount')?.textContent.includes('1')`,{label:'restored question available in CBT'});
+    await page.navigate(`${server.origin}/index.html`);
+    await page.waitFor(`document.querySelector('#subjectSelect')?.options.length>1&&document.querySelector('#matchCount')?.textContent.includes(${JSON.stringify(String(activeQuestionCount))})`,{label:'restored CBT question-bank initialization'});
+    await page.setValue('#searchInput',IMPORTED_ID);await page.waitFor(`document.querySelector('#searchInput')?.value==='${IMPORTED_ID}'&&document.querySelector('#matchCount')?.textContent.includes('1')`,{label:'restored question available in CBT'});
   });
 
   await step('Verify iPad-sized Local Edition navigation and study layout',async()=>{
