@@ -9,7 +9,7 @@ Aviation Learning Platform(ALP)은 개인이 PC에서 문제은행을 가져오�
 - 서버 계정·클라우드 동기화 없음
 - 브라우저 LocalStorage에 문제은행과 학습기록 저장
 - JSON·PDF 기반 문제 가져오기와 검수
-- 주간 학습계획, 적응형 다음 계획, 학습, 플래시카드, 모의시험, 오답, 즐겨찾기, 이어풀기, 통계
+- 주간 학습계획, 적응형 다음 계획, 계획 이력, 학습, 플래시카드, 모의시험, 오답, 즐겨찾기, 이어풀기, 통계
 - 문제은행 관리와 전체 작업공간 백업·복원
 
 ## Windows에서 실행
@@ -92,6 +92,22 @@ Local Edition은 기본적으로 학습자 모드로 시작합니다. 대시보�
 
 자세한 안내: [`docs/ADAPTIVE_WEEKLY_PLAN.md`](docs/ADAPTIVE_WEEKLY_PLAN.md)
 
+## 주간계획 이력
+
+새 일반 계획 또는 적응형 계획을 생성하거나 현재 계획을 초기화하면 직전 계획의 결과가 자동으로 이력에 보관됩니다.
+
+- 현재 계획과 최근 보관 계획의 실행률·정답률·완료율 비교
+- 직전 계획 대비 성과 개선·유지·하락 표시
+- 평균 실행률과 평균 정답률
+- 여러 계획에 반복 등장한 취약 단원
+- 같은 시작일로 다시 생성한 계획도 별도 스냅샷으로 유지
+- 현재 활성 문제은행과 같은 데이터셋의 이력만 표시
+- 최대 24개 계획 결과 보관
+
+이력은 새 저장소가 아니라 기존 `alp.platform.settings.v1.weeklyStudyPlanHistory`에 저장됩니다. 전체 문항 목록 대신 결과 요약만 보관해 장기간 사용 시 저장 용량을 제한합니다.
+
+자세한 안내: [`docs/WEEKLY_PLAN_HISTORY.md`](docs/WEEKLY_PLAN_HISTORY.md)
+
 ## 주간 계획 결과 분석
 
 플랫폼의 `통계` 화면은 저장된 주간 계획과 실제 학습기록을 비교합니다.
@@ -105,7 +121,7 @@ Local Edition은 기본적으로 학습자 모드로 시작합니다. 대시보�
 - 단원별 계획 문항, 실제 풀이, 정답률과 보완 링크
 - 현재 문제은행과 다른 데이터셋 계획 자동 차단
 
-분석 결과는 따로 저장하지 않습니다. 기존 주간 계획, `alp-learning-records-v1`, 통합 시험·플래시카드 세션을 읽어 매번 다시 계산하므로 기존 Local Edition 전체 백업을 그대로 사용합니다.
+현재 계획 분석은 따로 저장하지 않습니다. 기존 주간 계획, `alp-learning-records-v1`, 통합 시험·플래시카드 세션을 읽어 매번 다시 계산합니다. 새 계획으로 교체할 때만 비교용 결과 스냅샷이 계획 이력에 저장됩니다.
 
 자세한 안내: [`docs/STUDY_PLAN_ANALYTICS.md`](docs/STUDY_PLAN_ANALYTICS.md)
 
@@ -159,7 +175,7 @@ Local Edition은 기본적으로 학습자 모드로 시작합니다. 대시보�
 - 문제은행과 모든 학습기록 저장: `설정 → 백업 파일 내보내기`
 - PC 승인 증거 저장: `PC 준비 상태 점검 → 승인 보고서 내보내기`
 
-플래시카드 진행 위치와 완료 이력은 별도 저장소를 만들지 않고 기존 `alp.platform.state.v2`의 `resume`와 `sessions`에 포함됩니다. 주간 계획과 적응형 생성 메타데이터는 기존 `alp.platform.settings.v1`에 포함됩니다. 플래시카드 분석과 주간 계획 결과 분석은 저장된 계획·문항 이력·세션을 읽어 매번 다시 계산합니다. 따라서 모두 Local Edition 전체 백업과 복원에 함께 포함됩니다.
+플래시카드 진행 위치와 완료 이력은 기존 `alp.platform.state.v2`의 `resume`와 `sessions`에 포함됩니다. 주간 계획, 적응형 생성 메타데이터와 최대 24개의 계획 결과 이력은 기존 `alp.platform.settings.v1`에 포함됩니다. 따라서 모두 Local Edition 전체 백업과 복원에 함께 포함됩니다.
 
 브라우저 데이터 삭제나 PC 교체 전에는 전체 백업 파일을 보관해야 합니다.
 
@@ -195,3 +211,4 @@ node scripts/rehearse-local-edition-pc-readiness.mjs
 - [`docs/WEEKLY_STUDY_PLAN.md`](docs/WEEKLY_STUDY_PLAN.md)
 - [`docs/STUDY_PLAN_ANALYTICS.md`](docs/STUDY_PLAN_ANALYTICS.md)
 - [`docs/ADAPTIVE_WEEKLY_PLAN.md`](docs/ADAPTIVE_WEEKLY_PLAN.md)
+- [`docs/WEEKLY_PLAN_HISTORY.md`](docs/WEEKLY_PLAN_HISTORY.md)
