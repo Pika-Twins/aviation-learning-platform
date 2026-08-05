@@ -16,30 +16,57 @@ export function normalizeStudyPlanOptions(value={}){
     startDate:dateOnly(defaultWhenBlank(value.startDate,Date.now())),
     days:clamp(defaultWhenBlank(value.days,7),3,14),
     dailyQuestions:clamp(defaultWhenBlank(value.dailyQuestions,20),5,100),
-    includeMockExam:value.includeMockExam!==false
+    includeMockExam:value.includeMockExam!==false,
+    preferredChapterIds:unique(array(value.preferredChapterIds).map(String)).slice(0,5)
   };
 }
 
 function href(path,params={}){const query=new URLSearchParams();for(const [key,value] of Object.entries(params)){if(value===undefined||value===null||value==='')continue;query.set(key,Array.isArray(value)?value.join(','):String(value));}return `${path}${query.size?`?${query.toString()}`:''}`;}
 function take(pool,count,used=new Set()){const selected=[];for(const id of pool){if(selected.length>=count)break;if(used.has(id))continue;used.add(id);selected.push(id);}return selected;}
 function topicLabel(question,chapters){const chapter=chapters.get(question?.chapterId);return chapter?.name?.ko||chapter?.name?.en||question?.chapterId||'전체 범위';}
+function prioritizePool(pool,byId,preferredChapterIds=[]){
+  const source=unique(pool),order=new Map(source.map((id,index)=>[id,index])),rank=new Map(preferredChapterIds.map((id,index)=>[String(id),index]));
+  if(!rank.size)return source;
+  return source.sort((a,b)=>{
+    const chapterA=String(byId.get(a)?.chapterId||''),chapterB=String(byId.get(b)?.chapterId||''),rankA=rank.has(chapterA)?rank.get(chapterA):-1,rankB=rank.has(chapterB)?rank.get(chapterB):-1;
+    if(rankA>=0&&rankB<0)return -1;if(rankA<0&&rankB>=0)return 1;if(rankA>=0&&rankB>=0&&rankA!==rankB)return rankA-rankB;
+    return order.get(a)-order.get(b);
+  });
+}
 
-export function buildStudyPools(bank={},state={},now=Date.now()){
-  const learning=normalizeLearningState(state),active=array(bank.questions).filter(question=>question?.id&&question.status==='active'),byId=new Map(active.map(question=>[question.id,question])),chapters=new Map(array(bank.chapters).map(item=>[item.id,item]));
+export function buildStudyPools(bank={},state={},now=Date.now(),options={}){
+  const normalizedOptions=normalizeStudyPlanOptions(options),learning=normalizeLearningState(state),active=array(bank.questions).filter(question=>question?.id&&question.status==='active'),byId=new Map(active.map(question=>[question.id,question])),chapters=new Map(array(bank.chapters).map(item=>[item.id,item]));
   const due=buildReviewSchedule(learning,now).filter(item=>item.due&&byId.has(item.questionId)).map(item=>item.questionId);
   const weak=unique([...learning.wrong,...learning.flags,...Object.entries(learning.answers).filter(([,row])=>row?.correct===false).map(([id])=>id)]).filter(id=>byId.has(id));
   const difficult=active.filter(question=>['again','hard'].includes(latestFlashcardRating(question.id,learning))).map(question=>question.id);
   const unseen=active.filter(question=>!learning.answers[question.id]).map(question=>question.id);
   const general=active.map(question=>question.id);
-  const focusCounts=new Map();for(const id of [...due,...weak,...difficult]){const label=topicLabel(byId.get(id),chapters);focusCounts.set(label,(focusCounts.get(label)||0)+1);}
-  const focus=[...focusCounts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([label,count])=>({label,count}));
-  return {active,byId,chapters,due:unique(due),weak:unique(weak),difficult:unique(difficult),unseen:unique(unseen),general:unique(general),focus};
+  const focusCounts=new Map();
+  for(const id of [...due,...weak,...difficult]){
+    const question=byId.get(id),chapterId=String(question?.chapterId||'unknown'),row=focusCounts.get(chapterId)||{chapterId,label:topicLabel(question,chapters),count:0};row.count+=1;focusCounts.set(chapterId,row);
+  }
+  for(const chapterId of normalizedOptions.preferredChapterIds){if(!focusCounts.has(chapterId)&&chapters.has(chapterId))focusCounts.set(chapterId,{chapterId,label:topicLabel({chapterId},chapters),count:0});}
+  const preferredRank=new Map(normalizedOptions.preferredChapterIds.map((id,index)=>[id,index]));
+  const focus=[...focusCounts.values()].sort((a,b)=>{
+    const rankA=preferredRank.has(a.chapterId)?preferredRank.get(a.chapterId):-1,rankB=preferredRank.has(b.chapterId)?preferredRank.get(b.chapterId):-1;
+    if(rankA>=0&&rankB<0)return -1;if(rankA<0&&rankB>=0)return 1;if(rankA>=0&&rankB>=0&&rankA!==rankB)return rankA-rankB;
+    return b.count-a.count||a.label.localeCompare(b.label);
+  });
+  return {
+    active,byId,chapters,
+    due:prioritizePool(due,byId,normalizedOptions.preferredChapterIds),
+    weak:prioritizePool(weak,byId,normalizedOptions.preferredChapterIds),
+    difficult:prioritizePool(difficult,byId,normalizedOptions.preferredChapterIds),
+    unseen:prioritizePool(unseen,byId,normalizedOptions.preferredChapterIds),
+    general:prioritizePool(general,byId,normalizedOptions.preferredChapterIds),
+    focus
+  };
 }
 
 function task({dayIndex,type,title,description,count,questionIds=[],href:target}){return {id:`day-${dayIndex+1}-${type}`,type,title,description,count,questionIds,target};}
 
 export function buildWeeklyStudyPlan({bank={},state={},options={},now=Date.now()}={}){
-  const normalized=normalizeStudyPlanOptions(options),pools=buildStudyPools(bank,state,now),used=new Set(),days=[];
+  const normalized=normalizeStudyPlanOptions(options),pools=buildStudyPools(bank,state,now,normalized),used=new Set(),days=[];
   for(let index=0;index<normalized.days;index+=1){
     const date=addDays(normalized.startDate,index),isExam=normalized.includeMockExam&&index===normalized.days-1,tasks=[];
     if(isExam){
@@ -65,7 +92,9 @@ export function buildWeeklyStudyPlan({bank={},state={},options={},now=Date.now()
 
 export function normalizeWeeklyStudyPlan(value={}){
   const plan=object(value),options=normalizeStudyPlanOptions(plan.options),days=array(plan.days).map((day,index)=>({index:Number(day.index??index),date:dateOnly(day.date||addDays(options.startDate,index)),focus:String(day.focus||'전체 범위'),tasks:array(day.tasks).map(row=>({...object(row),id:String(row.id||`day-${index+1}-task`),count:Math.max(0,Number(row.count)||0),questionIds:unique(array(row.questionIds).map(String))})),total:Math.max(0,Number(day.total)||0)}));
-  return {...plan,id:String(plan.id||''),type:'weekly-study-plan',schemaVersion:1,datasetId:String(plan.datasetId||'unknown'),options,days,completions:object(plan.completions),summary:object(plan.summary)};
+  const normalized={...plan,id:String(plan.id||''),type:'weekly-study-plan',schemaVersion:1,datasetId:String(plan.datasetId||'unknown'),options,days,completions:object(plan.completions),summary:object(plan.summary)};
+  if(plan.adaptation&&typeof plan.adaptation==='object'&&!Array.isArray(plan.adaptation))normalized.adaptation={...object(plan.adaptation),sourcePlanId:String(plan.adaptation.sourcePlanId||''),preferredChapters:array(plan.adaptation.preferredChapters).map(row=>({...object(row),chapterId:String(row?.chapterId||'')})).filter(row=>row.chapterId),changes:array(plan.adaptation.changes).map(row=>({...object(row)}))};
+  return normalized;
 }
 
 export function toggleStudyPlanTask(value,taskId,completed=true,now=Date.now()){
