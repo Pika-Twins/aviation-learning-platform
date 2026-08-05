@@ -60,8 +60,8 @@ try{
 
   await step('Load imported question in CBT and save wrong answer and favorite',async()=>{
     await page.navigate(`${server.origin}/index.html`);
-    await page.waitFor(`document.querySelector('#contentSource option[value="base"]')?.textContent.includes('내 문제은행')`,{label:'Local Edition source selector'});
-    await page.waitFor(`document.querySelector('#subjectSelect')?.options.length>1&&document.querySelector('#matchCount')?.textContent.includes(${JSON.stringify(String(activeQuestionCount))})`,{label:'complete CBT question-bank initialization'});
+    await page.waitFor(`document.querySelector('#contentSource option[value="base"]')?.textContent.includes('내 문제은행')&&document.querySelector('#contentSource option[value="base"]')?.textContent.includes('${activeQuestionCount}문제')`,{label:'Local Edition source selector'});
+    await page.waitFor(`document.querySelector('#subjectSelect')?.options.length>1&&Boolean(document.querySelector('#matchCount')?.textContent.trim())`,{label:'complete CBT question-bank initialization'});
     await page.setValue('#searchInput',IMPORTED_ID);
     await page.waitFor(`document.querySelector('#searchInput')?.value==='${IMPORTED_ID}'&&document.querySelector('#matchCount')?.textContent.includes('1')`,{label:'imported question search result'});
     await page.click('#startBtn');
@@ -104,7 +104,7 @@ try{
     await page.setFileInput('#restoreDataInput',backupPath);
     await page.waitFor(`(()=>{const navigation=performance.getEntriesByType('navigation')[0];const bank=JSON.parse(localStorage.getItem('alp-v0.3-editor-bank')||'null');const state=JSON.parse(localStorage.getItem('alp.platform.state.v2')||'null');const history=JSON.parse(localStorage.getItem('alp-exam-history-v1')||'null');return navigation?.type==='reload'&&document.readyState==='complete'&&bank?.questions?.some(question=>question.id==='${IMPORTED_ID}')&&state?.wrong?.includes('${IMPORTED_ID}')&&state?.favorites?.includes('${IMPORTED_ID}')&&history?.[0]?.questionIds?.includes('${IMPORTED_ID}')})()`,{timeoutMs:20000,label:'restored local workspace after automatic reload'});
     await page.navigate(`${server.origin}/index.html`);
-    await page.waitFor(`document.querySelector('#subjectSelect')?.options.length>1&&document.querySelector('#matchCount')?.textContent.includes(${JSON.stringify(String(activeQuestionCount))})`,{label:'restored CBT question-bank initialization'});
+    await page.waitFor(`document.querySelector('#contentSource option[value="base"]')?.textContent.includes('내 문제은행')&&document.querySelector('#contentSource option[value="base"]')?.textContent.includes('${activeQuestionCount}문제')&&document.querySelector('#subjectSelect')?.options.length>1&&Boolean(document.querySelector('#matchCount')?.textContent.trim())`,{label:'restored CBT question-bank initialization'});
     await page.setValue('#searchInput',IMPORTED_ID);await page.waitFor(`document.querySelector('#searchInput')?.value==='${IMPORTED_ID}'&&document.querySelector('#matchCount')?.textContent.includes('1')`,{label:'restored question available in CBT'});
   });
 
