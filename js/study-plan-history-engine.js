@@ -5,7 +5,7 @@ const HISTORY_LIMIT=24;
 const object=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:{};
 const array=value=>Array.isArray(value)?value:[];
 const clone=value=>JSON.parse(JSON.stringify(value??null));
-const percent=(part,total)=>total?Math.round(part/total*100):0;
+const average=(total,count)=>count?Math.round(total/count):0;
 const timestamp=value=>{const parsed=Date.parse(value||'');return Number.isFinite(parsed)?parsed:0};
 const number=value=>Number.isFinite(Number(value))?Number(value):0;
 
@@ -57,11 +57,11 @@ export function buildStudyPlanHistoryReport({history=[],currentPlan={},state={},
   const entries=[...(current?[current]:[]),...archived.filter(row=>row.planId!==current?.planId)].sort((a,b)=>timestamp(b.range.startDate||b.archivedAt)-timestamp(a.range.startDate||a.archivedAt));
   const comparison=compareStudyPlanEntries(entries[0],entries[1]);
   const completed=entries.filter(row=>row.summary.executionRate>=80&&(!row.summary.gradedItems||row.summary.accuracy>=75)).length;
-  const average={executionRate:percent(entries.reduce((sum,row)=>sum+row.summary.executionRate,0),entries.length),accuracy:percent(entries.reduce((sum,row)=>sum+row.summary.accuracy,0),entries.length),manualCompletionRate:percent(entries.reduce((sum,row)=>sum+row.summary.manualCompletionRate,0),entries.length)};
+  const averageSummary={executionRate:average(entries.reduce((sum,row)=>sum+row.summary.executionRate,0),entries.length),accuracy:average(entries.reduce((sum,row)=>sum+row.summary.accuracy,0),entries.length),manualCompletionRate:average(entries.reduce((sum,row)=>sum+row.summary.manualCompletionRate,0),entries.length)};
   const chapterMap=new Map();
   for(const entry of entries){for(const chapter of entry.focusChapters){const rows=chapterMap.get(chapter.chapterId)||[];rows.push({...chapter,planId:entry.planId,startDate:entry.range.startDate});chapterMap.set(chapter.chapterId,rows)}}
   const chapterTrends=[...chapterMap.entries()].map(([chapterId,rows])=>{const latest=rows[0],previous=rows[1],accuracyDelta=previous?latest.accuracy-previous.accuracy:0,remainingDelta=previous?latest.remaining-previous.remaining:0;return {...latest,chapterId,occurrences:rows.length,accuracyDelta,remainingDelta};}).sort((a,b)=>b.remaining-a.remaining||a.accuracy-b.accuracy||b.occurrences-a.occurrences).slice(0,8);
-  return {datasetId:datasetId||null,entries,comparison,average,chapterTrends,summary:{plans:entries.length,archived:archived.length,successfulPlans:completed,currentIncluded:Boolean(current)},empty:entries.length===0};
+  return {datasetId:datasetId||null,entries,comparison,average:averageSummary,chapterTrends,summary:{plans:entries.length,archived:archived.length,successfulPlans:completed,currentIncluded:Boolean(current)},empty:entries.length===0};
 }
 
 export const studyPlanHistoryLimit=HISTORY_LIMIT;
