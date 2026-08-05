@@ -2,6 +2,7 @@ import {buildLocalEditionBackup,readLocalEditionAuxiliary,restoreLocalEditionBac
 import {readPlatformLearningState} from './platform-learning-store.js';
 import {describeQuestionBankSource,readLocalQuestionBank} from './content-loader.js';
 import {applyOwnerToolVisibility,readLocalEditionUiMode,writeLocalEditionUiMode} from './local-edition-ui-mode.js';
+import {mountFlashcardAnalytics} from './platform-flashcard-analytics-ui.js';
 
 const restoreInput=document.getElementById('restoreDataInput');
 const exportButton=document.getElementById('exportData');
@@ -13,7 +14,7 @@ let ownerToolsSetting=null;
 let ownerToolsStatus=null;
 const SETTINGS_KEY='alp.platform.settings.v1';
 const RECENT_KEY='alp.platform.recent.v1';
-const LOCAL_BANK_MANAGER_ASSETS=['local-bank-manager.html','css/local-bank-manager.css','js/local-bank-manager.js','js/local-bank-manager-engine.js','js/question-bank-schema.js','js/question-bank-contract.js','js/content-loader.js','js/local-edition-ui-mode.js','css/local-edition-ui-mode.css','pc-readiness.html','css/pc-readiness.css','js/pc-readiness.js','js/pc-readiness-engine.js','flashcards.html','css/flashcards.css','js/flashcards.js','js/flashcard-engine.js','study-plan.html','css/study-plan.css','js/study-plan.js','js/study-plan-engine.js','js/platform-spaced-repetition.js','js/platform-learning-store.js','css/styles.css','css/theme.css','js/theme-bootstrap.js'];
+const LOCAL_BANK_MANAGER_ASSETS=['local-bank-manager.html','css/local-bank-manager.css','js/local-bank-manager.js','js/local-bank-manager-engine.js','js/question-bank-schema.js','js/question-bank-contract.js','js/content-loader.js','js/local-edition-ui-mode.js','css/local-edition-ui-mode.css','pc-readiness.html','css/pc-readiness.css','js/pc-readiness.js','js/pc-readiness-engine.js','flashcards.html','css/flashcards.css','js/flashcards.js','js/flashcard-engine.js','css/flashcard-analytics.css','js/platform-flashcard-analytics.js','js/platform-flashcard-analytics-ui.js','study-plan.html','css/study-plan.css','js/study-plan.js','js/study-plan-engine.js','js/platform-spaced-repetition.js','js/platform-learning-store.js','css/styles.css','css/theme.css','js/theme-bootstrap.js'];
 let managerReady=false;
 
 function readJson(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}}
@@ -122,6 +123,7 @@ async function cacheManagerBeforeLinking(){
 ensureOwnerToolsControls();
 ensureFlashcardLinks();
 ensureStudyPlanLinks();
+mountFlashcardAnalytics();
 renderManagerLink();
 syncOwnerTools();
 if(resumeContainer){new MutationObserver(normalizeEmptyResumeLink).observe(resumeContainer,{childList:true});queueMicrotask(normalizeEmptyResumeLink);setTimeout(normalizeEmptyResumeLink,500);}
