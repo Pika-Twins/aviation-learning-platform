@@ -1,6 +1,6 @@
 # Aviation Learning Platform — Local Edition
 
-Aviation Learning Platform(ALP)은 개인이 PC에서 문제은행을 가져오고 학습·시험·오답·통계·백업을 사용하는 브라우저 기반 CBT 플랫폼입니다.
+Aviation Learning Platform(ALP)은 개인이 PC에서 문제은행을 가져오고 학습·플래시카드·시험·오답·통계·백업을 사용하는 브라우저 기반 CBT 플랫폼입니다.
 
 현재 Local Edition의 운영 범위는 다음과 같습니다.
 
@@ -9,7 +9,7 @@ Aviation Learning Platform(ALP)은 개인이 PC에서 문제은행을 가져오�
 - 서버 계정·클라우드 동기화 없음
 - 브라우저 LocalStorage에 문제은행과 학습기록 저장
 - JSON·PDF 기반 문제 가져오기와 검수
-- 학습, 모의시험, 오답, 즐겨찾기, 이어풀기, 통계
+- 학습, 플래시카드, 모의시험, 오답, 즐겨찾기, 이어풀기, 통계
 - 문제은행 관리와 전체 작업공간 백업·복원
 
 ## Windows에서 실행
@@ -62,11 +62,27 @@ Local Edition은 기본적으로 학습자 모드로 시작합니다. 대시보�
 
 자세한 안내: [`docs/LOCAL_EDITION_DAILY_USE_MODE.md`](docs/LOCAL_EDITION_DAILY_USE_MODE.md)
 
+## 플래시카드 학습
+
+`flashcards.html`은 현재 활성 문제은행을 카드 형식으로 복습합니다.
+
+- 취약·미학습 우선, 오답, 즐겨찾기, 미학습, 전체 무작위 구성
+- 과목·챕터·카드 수·표시 언어 선택
+- 정답과 해설 공개 후 `다시 / 어려움 / 알겠음` 자기평가
+- 브라우저를 닫아도 현재 카드 위치 이어보기
+- 이전 자기평가를 다음 취약 카드 우선순위에 반영
+- 기존 객관식 정답률을 변경하지 않고 플랫폼 세션 이력에만 기록
+
+플랫폼 홈의 `플래시카드` 또는 `플래시카드 이어보기` 링크에서 시작합니다.
+
+자세한 안내: [`docs/FLASHCARDS.md`](docs/FLASHCARDS.md)
+
 ## 주요 화면
 
 - `platform.html` — Local Edition 홈, 문제은행, 복습, 통계, 설정
 - `pc-readiness.html` — Windows PC 준비 상태와 v1.0 승인 보고서
-- `index.html` — 학습
+- `index.html` — 객관식 학습
+- `flashcards.html` — 능동 회상 플래시카드 학습과 이어보기
 - `exam.html` — 모의시험
 - `local-bank-manager.html` — 현재 문제은행 진단·내보내기·교체·삭제·복원
 - `pdf-import.html` — 문제 가져오기; 제작·검수 도구 표시를 켰을 때 메뉴에 노출
@@ -79,6 +95,8 @@ Local Edition은 기본적으로 학습자 모드로 시작합니다. 대시보�
 - 문제은행 JSON만 저장: `내 문제은행 관리`
 - 문제은행과 모든 학습기록 저장: `설정 → 백업 파일 내보내기`
 - PC 승인 증거 저장: `PC 준비 상태 점검 → 승인 보고서 내보내기`
+
+플래시카드 진행 위치와 완료 이력은 별도 저장소를 만들지 않고 기존 `alp.platform.state.v2`의 `resume`와 `sessions`에 포함됩니다. 따라서 Local Edition 전체 백업과 복원에 함께 포함됩니다.
 
 브라우저 데이터 삭제나 PC 교체 전에는 전체 백업 파일을 보관해야 합니다.
 
@@ -109,3 +127,4 @@ node scripts/rehearse-local-edition-pc-readiness.mjs
 - [`docs/LOCAL_EDITION_BROWSER_REHEARSAL.md`](docs/LOCAL_EDITION_BROWSER_REHEARSAL.md)
 - [`docs/PC_LOCAL_LAUNCHER.md`](docs/PC_LOCAL_LAUNCHER.md)
 - [`docs/V1_LOCAL_EDITION_FREEZE_CHECKLIST.md`](docs/V1_LOCAL_EDITION_FREEZE_CHECKLIST.md)
+- [`docs/FLASHCARDS.md`](docs/FLASHCARDS.md)
