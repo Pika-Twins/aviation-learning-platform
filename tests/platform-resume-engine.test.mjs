@@ -2,12 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildResumeCards,selectPrimaryResume} from '../js/platform-resume-engine.js';
 
-test('builds study resume from legacy-compatible resume payload',()=>{
+test('builds study resume from legacy-compatible FAA payload',()=>{
   const [card]=buildResumeCards({resume:{bankId:'faa-atp-su6',questionIds:['q1','q2','q3'],currentIndex:1,updatedAt:'2026-07-28T01:00:00Z'}});
   assert.equal(card.type,'study');
+  assert.equal(card.title,'FAA ATP · Study Unit 6');
   assert.equal(card.subtitle,'Question 2 / 3');
   assert.equal(card.href,'index.html?resume=1');
   assert.equal(card.progress,67);
+});
+
+test('labels non-FAA study progress as the personal Local Edition bank',()=>{
+  const [card]=buildResumeCards({resume:{bankId:'alp-atpl-sample',questionIds:['local-1'],currentIndex:0,updatedAt:'2026-08-05T01:00:00Z'}});
+  assert.equal(card.title,'내 문제은행 · 학습');
+  assert.equal(card.subtitle,'Question 1 / 1');
 });
 
 test('builds active exam resume with remaining time',()=>{
