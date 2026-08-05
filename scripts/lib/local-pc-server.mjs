@@ -32,10 +32,11 @@ export async function readLocalServerState(root){
 }
 
 async function writeLocalServerState(root,state){
-  const directory=path.dirname(stateFilePath(root)),temporary=path.join(directory,`${LOCAL_SERVER_STATE_FILE}.${process.pid}.tmp`);
+  const target=stateFilePath(root),directory=path.dirname(target),temporary=path.join(directory,`${LOCAL_SERVER_STATE_FILE}.${process.pid}.tmp`);
   await mkdir(directory,{recursive:true});
   await writeFile(temporary,`${JSON.stringify(state,null,2)}\n`,'utf8');
-  await rename(temporary,stateFilePath(root));
+  await rm(target,{force:true});
+  await rename(temporary,target);
 }
 
 export async function removeLocalServerState(root,{pid=null,origin=null}={}){
@@ -66,7 +67,7 @@ function resolveRequestTarget(root,requestUrl){
   let pathname;
   try{pathname=decodeURIComponent(new URL(requestUrl||'/','http://127.0.0.1').pathname);}catch{return {error:400};}
   if(pathname==='/')pathname='/platform.html';
-  if(pathname.includes('\u0000')||rejectHiddenPath(pathname))return {error:403};
+  if(pathname.includes('\0')||rejectHiddenPath(pathname))return {error:403};
   const target=path.resolve(root,`.${pathname}`),base=normalizedRoot(root);
   if(target!==base&&!target.startsWith(`${base}${path.sep}`))return {error:403};
   return {target,pathname};
@@ -80,6 +81,7 @@ export function buildBrowserCommand(url,platform=process.platform){
 
 export function openSystemBrowser(url,{platform=process.platform,spawnImpl=spawn}={}){
   const command=buildBrowserCommand(url,platform),child=spawnImpl(command.command,command.args,{detached:true,stdio:'ignore',windowsHide:true});
+  child.once?.('error',()=>{});
   child.unref?.();
   return command;
 }
@@ -112,7 +114,9 @@ export async function startLocalPcServer({root,port=DEFAULT_LOCAL_PORT,writeStat
     const method=request.method||'GET';
     if(!['GET','HEAD'].includes(method)){response.writeHead(405,{Allow:'GET, HEAD'});response.end();return;}
     const requestUrl=request.url||'/';
-    if(new URL(requestUrl,'http://127.0.0.1').pathname===LOCAL_SERVER_HEALTH_PATH){writeJson(response,200,health,method);return;}
+    let requestPath;
+    try{requestPath=new URL(requestUrl,'http://127.0.0.1').pathname;}catch{response.writeHead(400,responseHeaders('text/plain; charset=utf-8'));response.end('Bad request');return;}
+    if(requestPath===LOCAL_SERVER_HEALTH_PATH){writeJson(response,200,health,method);return;}
     const resolved=resolveRequestTarget(base,requestUrl);
     if(resolved.error){response.writeHead(resolved.error,responseHeaders('text/plain; charset=utf-8'));response.end(method==='HEAD'?undefined:resolved.error===403?'Forbidden':'Bad request');return;}
     try{
@@ -127,7 +131,10 @@ export async function startLocalPcServer({root,port=DEFAULT_LOCAL_PORT,writeStat
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(requestedPort,LOCAL_SERVER_HOST,resolve);});
   const address=server.address(),actualPort=typeof address==='object'&&address?address.port:requestedPort,origin=`http://${LOCAL_SERVER_HOST}:${actualPort}`;
   health={type:'alp-local-server',schemaVersion:1,root:base,pid:process.pid,host:LOCAL_SERVER_HOST,port:actualPort,origin,startedAt};
-  if(writeState)await writeLocalServerState(base,health);
+  if(writeState){
+    try{await writeLocalServerState(base,health);}
+    catch(error){await new Promise(resolve=>server.close(()=>resolve()));throw error;}
+  }
 
   let closing=false;
   const close=async()=>{
