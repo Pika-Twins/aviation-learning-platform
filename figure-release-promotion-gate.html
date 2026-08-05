@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Figure Release Promotion Gate | ALP</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/figure-release-promotion-gate.css">
+</head>
+<body>
+<header class="promotion-header">
+  <div><p class="eyebrow">Aviation Learning Platform</p><h1>Figure Release 환경 승격 Gate</h1><p id="promotionStatus">Ledger와 Release manifest를 확인하는 중입니다.</p></div>
+  <nav aria-label="Figure Release Promotion 메뉴"><a href="figure-release-bundle.html">Release Bundle</a><a href="figure-release-ledger.html">배포 Ledger</a><a href="publish.html">Publish</a></nav>
+</header>
+<main class="promotion-main">
+  <section class="promotion-summary" aria-label="승격 Gate 현황">
+    <article><span>Ledger 체인</span><strong id="promotionLedgerState">확인 중</strong></article>
+    <article><span>대상 환경</span><strong id="promotionTargetState">Development</strong></article>
+    <article><span>선행 환경</span><strong id="promotionPrerequisiteState">없음</strong></article>
+    <article><span>Fingerprint</span><strong id="promotionFingerprintState">대기</strong></article>
+    <article><span>CI 증빙</span><strong id="promotionCiState">선택</strong></article>
+    <article><span>독립 승인자</span><strong id="promotionIndependenceState">선택</strong></article>
+    <article><span>Gate</span><strong id="promotionGateState">대기</strong></article>
+  </section>
+
+  <section class="promotion-path panel" aria-label="환경 승격 경로">
+    <article data-environment="development"><span>1</span><div><strong>Development</strong><small id="promotionPathDevelopment">등록된 Bundle로 시작</small></div></article>
+    <b>→</b>
+    <article data-environment="staging"><span>2</span><div><strong>Staging</strong><small id="promotionPathStaging">Development 성공 + CI</small></div></article>
+    <b>→</b>
+    <article data-environment="production"><span>3</span><div><strong>Production</strong><small id="promotionPathProduction">Staging 성공 + CI + 독립 승인</small></div></article>
+  </section>
+
+  <section class="promotion-grid">
+    <section class="panel promotion-inputs">
+      <div class="promotion-heading"><div><p class="eyebrow">Promotion Inputs</p><h2>Bundle과 CI 증빙</h2></div><span id="promotionManifestState">Manifest 대기</span></div>
+      <label class="promotion-file">Figure Release manifest.json<input id="promotionManifestFile" type="file" accept="application/json,.json"></label>
+      <dl id="promotionManifestDetails" class="promotion-details"><div><dt>Bundle</dt><dd>Manifest를 선택하세요.</dd></div></dl>
+      <div class="promotion-form-grid">
+        <label>대상 환경<select id="promotionEnvironment"><option value="development">Development</option><option value="staging">Staging</option><option value="production">Production</option></select></label>
+        <label>승인자<input id="promotionActor" autocomplete="name" placeholder="승인자 이름 또는 식별자"></label>
+        <label>배포 대상<input id="promotionTarget" placeholder="예: staging-cdn / production"></label>
+        <label>CI 결론<select id="promotionCiConclusion"><option value="">선택</option><option value="success">Success</option><option value="failure">Failure</option><option value="cancelled">Cancelled</option></select></label>
+        <label>Commit SHA<input id="promotionCommitSha" autocomplete="off" placeholder="40자리 Git SHA"></label>
+        <label>Workflow Run<input id="promotionWorkflowRun" autocomplete="off" placeholder="Run ID 또는 URL"></label>
+        <label>CI 검증자<input id="promotionCiVerifiedBy" autocomplete="name" placeholder="CI 확인 담당자"></label>
+        <label>CI 검증 시각<input id="promotionCiVerifiedAt" type="datetime-local"></label>
+        <label>배포 URL<input id="promotionDeploymentUrl" type="url" placeholder="https://..."></label>
+        <label>외부 Receipt<input id="promotionExternalReceipt" autocomplete="off" placeholder="배포 receipt 또는 ticket"></label>
+        <label class="promotion-wide">승인·배포 메모<textarea id="promotionNote" rows="3" placeholder="승인 근거, CI 결과, 배포 범위"></textarea></label>
+      </div>
+      <div class="promotion-buttons">
+        <button id="evaluatePromotionGate" type="button">Gate 평가</button>
+        <button id="approvePromotionGate" type="button" class="secondary" disabled>승격 승인</button>
+        <button id="recordPromotionSuccess" type="button" class="secondary" disabled>배포 성공 기록</button>
+        <button id="recordPromotionFailure" type="button" class="secondary" disabled>배포 실패 기록</button>
+        <button id="downloadPromotionReceipt" type="button" class="secondary" disabled>승격 승인 Receipt</button>
+      </div>
+      <div id="promotionErrors" class="promotion-errors" role="alert"></div>
+      <p class="promotion-boundary">이 화면은 실제 배포를 수행하지 않습니다. CI와 외부 배포 결과를 확인한 뒤 승인 및 결과 이벤트만 Ledger에 추가합니다.</p>
+    </section>
+
+    <section class="panel promotion-result">
+      <div class="promotion-heading"><div><p class="eyebrow">Gate Decision</p><h2>승격 조건 판정</h2></div><strong id="promotionDecision">대기</strong></div>
+      <div id="promotionChecks" class="promotion-checks"></div>
+      <h3>차단 및 경고</h3>
+      <div id="promotionMessages" class="promotion-messages"><p>Manifest와 환경을 선택한 뒤 Gate를 평가하세요.</p></div>
+      <h3>Gate Evidence</h3>
+      <pre id="promotionEvidence" class="promotion-evidence">아직 생성된 Gate Evidence가 없습니다.</pre>
+    </section>
+  </section>
+</main>
+<script type="module" src="js/accessibility-shell.js"></script>
+<script type="module" src="js/operations-accessibility.js"></script>
+<script type="module" src="js/figure-release-promotion-gate.js"></script>
+</body>
+</html>
