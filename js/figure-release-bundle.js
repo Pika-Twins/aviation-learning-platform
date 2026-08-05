@@ -7,7 +7,6 @@ const RELEASE_STORAGE_KEY='alp-figure-release-bundle-v1';
 const $=id=>document.getElementById(id);
 const clean=value=>String(value??'').replace(/\s+/g,' ').trim();
 const escapeHtml=value=>String(value??'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
-const clone=value=>JSON.parse(JSON.stringify(value??{}));
 const state={registry:{assets:[]},selected:new Set(),manualFiles:new Map(),fileNames:new Map(),binaryById:{},blobsByPath:{},assessments:[],outputs:null,busy:false};
 
 function readLocalRegistry(){try{return JSON.parse(localStorage.getItem(MEDIA_EDITOR_STORAGE_KEY)||'null')||{assets:[]};}catch{return {assets:[]};}}
@@ -85,7 +84,7 @@ async function verifySelected(){
   for(let index=0;index<assets.length;index+=1){
     const asset=assets[index],id=clean(asset.id),path=safeReleasePath(asset.delivery?.path);$('figureReleaseStatus').textContent=`PNG 검증 중 ${index+1}/${assets.length} · ${id}`;
     try{
-      const resolved=await resolveImage(asset),blob=resolved.blob,{width,height}=await dimensions(blob),checksum=await sha256(blob),mimeType=clean(blob.type)||'application/octet-stream';
+      const resolved=await resolveImage(asset),blob=resolved.blob,{width,height}=await dimensions(blob),checksum=await sha256(blob),mimeType=clean(blob.type)||(/\.png$/i.test(path)?'image/png':'application/octet-stream');
       state.binaryById[id]={exists:true,path,mimeType,bytes:blob.size,width,height,checksum,source:resolved.source,fileName:resolved.fileName};state.blobsByPath[path]=blob;
     }catch(error){state.binaryById[id]={exists:false,path,mimeType:'',bytes:0,width:0,height:0,checksum:'',source:'unresolved',error:error.message};}
   }
