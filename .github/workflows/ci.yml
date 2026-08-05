@@ -46,6 +46,12 @@ jobs:
           set -o pipefail
           npm run check 2>&1 | tee reports/ci-validation.log
 
+      - name: Validate 1k, 5k, and 10k question-bank scale
+        run: |
+          mkdir -p reports
+          set -o pipefail
+          node scripts/validate-scale.mjs 2>&1 | tee reports/ci-scale-validation.log
+
       - name: Upload validation reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -110,6 +116,12 @@ jobs:
       - name: Install project metadata
         run: npm ci --ignore-scripts --no-audit --no-fund
 
+      - name: Reproduce scale evidence
+        run: |
+          mkdir -p reports
+          set -o pipefail
+          node scripts/validate-scale.mjs 2>&1 | tee reports/ci-scale-release.log
+
       - name: Run strict release checks
         run: |
           mkdir -p reports
@@ -127,5 +139,7 @@ jobs:
             docs/RELEASE_NOTES_v1.0.md
             docs/MIGRATION_v1.0.md
             docs/TECHNICAL_DEBT.md
+            docs/V1_DATA_CONTRACT.md
+            docs/SCALE_VALIDATION.md
           if-no-files-found: warn
           retention-days: 30

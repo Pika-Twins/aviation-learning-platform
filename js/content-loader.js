@@ -1,4 +1,4 @@
-import {validateQuestionBank} from './question-bank-schema.js';
+import {validateFrozenQuestionBank} from './question-bank-contract.js';
 
 const CONTENT_MODE_KEY = 'alp-content-mode-v1';
 export const LOCAL_QUESTION_BANK_KEY = 'alp-v0.3-editor-bank';
@@ -32,7 +32,7 @@ export function readLocalQuestionBank(storage = globalThis.localStorage) {
   try {
     const bank = JSON.parse(storage.getItem(LOCAL_QUESTION_BANK_KEY) || 'null');
     if (!bank) return null;
-    return validateQuestionBank(bank).valid ? bank : null;
+    return validateFrozenQuestionBank(bank).valid ? bank : null;
   } catch {
     return null;
   }

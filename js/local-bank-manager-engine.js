@@ -1,4 +1,4 @@
-import {validateQuestionBank} from './question-bank-schema.js';
+import {validateFrozenQuestionBank} from './question-bank-contract.js';
 import {LOCAL_QUESTION_BANK_KEY} from './content-loader.js';
 
 export const LOCAL_BANK_SNAPSHOT_KEY='alp-local-bank-snapshot-v1';
@@ -7,7 +7,7 @@ const list=value=>Array.isArray(value)?value:[];
 
 export function analyzeLocalBank(bank){
   if(!bank)return {valid:false,empty:true,errors:['저장된 개인 문제은행이 없습니다.'],warnings:[],summary:{questions:0,active:0,draft:0,archived:0,subjects:0,chapters:0}};
-  const validation=validateQuestionBank(bank),questions=list(bank.questions),counts={active:0,draft:0,retired:0};
+  const validation=validateFrozenQuestionBank(bank),questions=list(bank.questions),counts={active:0,draft:0,retired:0};
   for(const question of questions){
     const status=question.status||'draft';
     if(status==='retired'||status==='archived')counts.retired+=1;
