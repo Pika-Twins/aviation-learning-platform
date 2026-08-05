@@ -1,19 +1,38 @@
 # ALP Roadmap
 
-## v1.0 Release Candidate
+## v1.0 Local Edition freeze
 
-- Core study, exam, adaptive, dashboard, search, terminology, media, and Content Studio workflows
-- Development CI and strict Release Gate
-- Accessibility, offline behavior, recovery, validation, and diagnostics
-- Golden Dataset import-ready architecture
+Completed in the code baseline:
 
-## v1.0 Content readiness
+- Core study, mock exam, adaptive learning, spaced repetition, dashboard, search, terminology, media, and Content Studio workflows
+- Unified learning state, resume, complete backup and restore
+- Learner-first Local Edition navigation and Windows one-click launcher
+- Frozen question-bank contract and 1k / 5k / 10k scale validation
+- Development CI, strict Release Gate, browser rehearsal, accessibility, recovery, validation, and diagnostics
+- `main` and `develop/alp-complete` release baseline alignment
 
-- Import and approve FAA ATP source set
-- Resolve Figure extraction and permitted-use review
-- Eliminate strict validation failures
-- Complete browser QA on desktop, iPad, and iPhone
-- Merge `develop/alp-complete` into `main`
+Owner acceptance still required:
+
+- Complete the three Windows manual acceptance confirmations
+- Export and retain the PC acceptance report
+- Import the first real frozen-v1 question bank
+- Complete one real-bank study → exam → backup → restore rehearsal
+
+## v1.1 Learning experience
+
+Delivered or in active development:
+
+- Adaptive recommendations
+- Spaced repetition due queue
+- Activity heatmap and mastery readiness
+- Flashcards with self-rating, resume, bilingual display, and prior-rating priority
+
+Next candidates:
+
+- Weekly study-plan builder using mastery and due-review workload
+- Flashcard analytics and difficult-card trend view
+- Full browser automation for the flashcard and study-plan journeys
+- Improved keyboard and screen-reader acceptance rehearsal
 
 ## v1.1 Content operations
 
@@ -21,13 +40,15 @@
 - ATPL multi-subject banks
 - Improved bulk translation review
 - Content revision audit and source edition tracking
+- Real question-bank import rehearsal and content-complete evidence
 
-## v1.2 Learning experience
+## v1.2 Local Edition hardening
 
-- Flashcards and spaced repetition
-- Learning path recommendations
-- Advanced heatmap and mastery forecasting
-- Optional cloud synchronization architecture
+- Versioned desktop release packaging
+- Optional production bundling and minification
+- Expanded iPad and iPhone browser automation
+- Storage-capacity guidance for media-heavy banks
+- Import performance profiling with real large datasets
 
 ## v2.0 Multi-bank platform
 
@@ -35,3 +56,4 @@
 - Airline-specific CBT profiles
 - Role-based content administration when server-side deployment is introduced
 - Secure authenticated deployment and centralized database
+- Optional cloud synchronization architecture
