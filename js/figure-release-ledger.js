@@ -1,4 +1,4 @@
-import {approveFigureReleaseDeployment,buildFigureReleaseLedgerReceipt,createFigureReleaseLedger,currentFigureReleaseEnvironmentState,findActiveFigureReleaseApproval,recordFigureReleaseDeployment,recordFigureReleaseRollback,registerFigureReleaseBundle,requestFigureReleaseRollback,summarizeFigureReleaseLedger,validateFigureReleaseBundleManifest,validateFigureReleaseLedger} from './figure-release-ledger-engine.js';
+import {approveFigureReleaseDeployment,buildFigureReleaseLedgerReceipt,createFigureReleaseLedger,currentFigureReleaseEnvironmentState,findActiveFigureReleaseApproval,recordFigureReleaseDeployment,recordFigureReleaseRollback,registerFigureReleaseBundle,requestFigureReleaseRollback,revokeFigureReleaseApproval,summarizeFigureReleaseLedger,validateFigureReleaseBundleManifest,validateFigureReleaseLedger} from './figure-release-ledger-engine.js';
 
 const STORAGE_KEY='alp-figure-release-ledger-v1';
 const $=id=>document.getElementById(id);
@@ -58,7 +58,7 @@ function renderEvents(){
 }
 function renderButtons(){
   const ledgerValid=ledgerValidation().valid,manifestValid=manifestReady(),selected=environmentState(),approval=activeApproval(),busyBlock=!ledgerValid;
-  $('registerLedgerBundle').disabled=busyBlock||!manifestValid;$('approveLedgerDeployment').disabled=busyBlock||!manifestValid;$('recordLedgerDeploySuccess').disabled=busyBlock||!manifestValid||!approval;$('recordLedgerDeployFailure').disabled=busyBlock||!manifestValid||!approval;
+  $('registerLedgerBundle').disabled=busyBlock||!manifestValid;$('approveLedgerDeployment').disabled=busyBlock||!manifestValid;$('revokeLedgerApproval').disabled=busyBlock||!approval;$('recordLedgerDeploySuccess').disabled=busyBlock||!manifestValid||!approval;$('recordLedgerDeployFailure').disabled=busyBlock||!manifestValid||!approval;
   $('requestLedgerRollback').disabled=busyBlock||!selected.activeDeployment||Boolean(selected.pendingRollback);$('recordLedgerRollbackSuccess').disabled=busyBlock||!selected.pendingRollback;$('recordLedgerRollbackFailure').disabled=busyBlock||!selected.pendingRollback;
 }
 function renderAll(){renderSummary();renderManifest();renderEnvironments();renderEvents();renderButtons();const validation=ledgerValidation();setErrors(validation.valid?[]:validation.errors,[state.loadWarning,...validation.warnings,...(state.manifestValidation?.warnings||[])].filter(Boolean));}
@@ -75,6 +75,7 @@ $('ledgerManifestFile').addEventListener('change',async event=>{
 $('ledgerEnvironment').addEventListener('change',renderAll);$('ledgerSearch').addEventListener('input',renderEvents);$('ledgerEventFilter').addEventListener('change',renderEvents);
 $('registerLedgerBundle').addEventListener('click',()=>mutate(()=>registerFigureReleaseBundle(state.ledger,state.manifest,{actor:actor(),note:note()}),'Figure Release Bundle을 Ledger에 등록했습니다.'));
 $('approveLedgerDeployment').addEventListener('click',()=>mutate(()=>approveFigureReleaseDeployment(state.ledger,state.manifest,{environment:selectedEnvironment(),actor:actor(),note:note()}),'Figure Bundle 배포를 승인했습니다.'));
+$('revokeLedgerApproval').addEventListener('click',()=>{const approval=activeApproval();if(!approval)return;mutate(()=>revokeFigureReleaseApproval(state.ledger,approval.id,{actor:actor(),note:note()}),'사용되지 않은 배포 승인을 취소했습니다.');});
 $('recordLedgerDeploySuccess').addEventListener('click',()=>mutate(()=>recordFigureReleaseDeployment(state.ledger,state.manifest,{environment:selectedEnvironment(),actor:actor(),note:note(),status:'succeeded',...evidenceOptions()}),'배포 성공 증빙을 Ledger에 기록했습니다.'));
 $('recordLedgerDeployFailure').addEventListener('click',()=>mutate(()=>recordFigureReleaseDeployment(state.ledger,state.manifest,{environment:selectedEnvironment(),actor:actor(),note:note(),status:'failed',...evidenceOptions()}),'배포 실패 증빙을 Ledger에 기록했습니다.'));
 $('requestLedgerRollback').addEventListener('click',()=>{const selected=environmentState();if(!selected.activeDeployment)return;mutate(()=>requestFigureReleaseRollback(state.ledger,selected.activeDeployment.id,{actor:actor(),note:note()}),'Rollback 요청을 Ledger에 기록했습니다.');});
