@@ -2,6 +2,7 @@ import {loadQuestionBank,readContentMode} from './content-loader.js';
 import {readPlatformLearningState} from './platform-learning-store.js';
 import {buildFlashcardAnalytics} from './platform-flashcard-analytics.js';
 import {mountStudyPlanAnalytics} from './platform-study-plan-analytics-ui.js';
+import {mountStudyPlanHistoryAnalytics} from './platform-study-plan-history-ui.js';
 
 const $=id=>document.getElementById(id);
 const escapeHtml=value=>String(value??'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
@@ -73,4 +74,5 @@ export function mountFlashcardAnalytics(){
   window.addEventListener('storage',event=>{if(!event.key||['alp.platform.state.v2','alp-v0.3-editor-bank','alp-content-mode-v1'].includes(event.key))reloadBank()});
   reloadBank();
   mountStudyPlanAnalytics();
+  mountStudyPlanHistoryAnalytics();
 }
