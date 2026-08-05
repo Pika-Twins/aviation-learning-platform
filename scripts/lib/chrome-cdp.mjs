@@ -39,6 +39,14 @@ export async function startStaticServer(root=process.cwd()){
   return {origin:`http://127.0.0.1:${address.port}`,close:()=>new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()))};
 }
 
+function formatRuntimeException(params={}){
+  const details=params.exceptionDetails||{},exception=details.exception||{},frames=details.stackTrace?.callFrames||[];
+  const description=exception.description||String(exception.value??'')||details.text||'Runtime exception';
+  const location=details.url?`${details.url}:${Number(details.lineNumber||0)+1}:${Number(details.columnNumber||0)+1}`:frames[0]?.url?`${frames[0].url}:${Number(frames[0].lineNumber||0)+1}:${Number(frames[0].columnNumber||0)+1}`:'';
+  const stack=frames.slice(0,8).map(frame=>`${frame.functionName||'<anonymous>'} (${frame.url||'unknown'}:${Number(frame.lineNumber||0)+1}:${Number(frame.columnNumber||0)+1})`);
+  return {description,location,stack,executionContextId:details.executionContextId||null};
+}
+
 class CdpPage{
   constructor(webSocket){this.webSocket=webSocket;this.nextId=1;this.pending=new Map();this.listeners=new Map();this.consoleErrors=[];this.runtimeExceptions=[];webSocket.addEventListener('message',event=>this.handleMessage(event));webSocket.addEventListener('close',()=>{for(const pending of this.pending.values())pending.reject(new Error('Chrome DevTools connection closed.'));this.pending.clear();});}
   async handleMessage(event){
@@ -54,7 +62,7 @@ class CdpPage{
     await Promise.all([this.send('Page.enable'),this.send('Runtime.enable'),this.send('DOM.enable'),this.send('Network.enable')]);
     this.on('Page.javascriptDialogOpening',()=>this.send('Page.handleJavaScriptDialog',{accept:true}));
     this.on('Runtime.consoleAPICalled',params=>{if(params.type==='error')this.consoleErrors.push(params.args?.map(arg=>arg.value??arg.description??'').join(' ')||'console.error');});
-    this.on('Runtime.exceptionThrown',params=>this.runtimeExceptions.push(params.exceptionDetails?.text||params.exceptionDetails?.exception?.description||'Runtime exception'));
+    this.on('Runtime.exceptionThrown',params=>this.runtimeExceptions.push(formatRuntimeException(params)));
   }
   async evaluate(expression){
     const result=await this.send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true});
