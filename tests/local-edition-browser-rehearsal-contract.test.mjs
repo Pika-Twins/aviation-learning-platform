@@ -24,9 +24,10 @@ test('CI blocks release readiness on the Chrome browser rehearsal',()=>{
   assert.match(workflow,/browser-rehearsal:/);assert.match(workflow,/Rehearse Local Edition in Chrome/);assert.match(workflow,/node scripts\/rehearse-local-edition-browser\.mjs/);assert.match(workflow,/alp-browser-rehearsal-/);assert.match(workflow,/needs: \[validate, browser-rehearsal\]/);
 });
 
-test('study runtime and complete backup are connected to the local imported bank',()=>{
-  const loader=read('js/content-loader.js'),bootstrap=read('js/content-bootstrap.js'),backup=read('js/local-edition-backup-engine.js'),shell=read('js/local-edition-shell.js');
+test('study and exam runtimes plus complete backup are connected to the local imported bank',()=>{
+  const loader=read('js/content-loader.js'),bootstrap=read('js/content-bootstrap.js'),exam=read('js/exam-engine.js'),backup=read('js/local-edition-backup-engine.js'),shell=read('js/local-edition-shell.js');
   assert.match(loader,/LOCAL_QUESTION_BANK_KEY/);assert.match(loader,/readLocalQuestionBank/);assert.match(bootstrap,/내 문제은행/);
+  assert.match(exam,/import \{loadQuestionBank\} from '\.\/content-loader\.js'/);assert.match(exam,/loadQuestionBank\(\{storage:localStorage\}\)/);assert.doesNotMatch(exam,/fetch\('data\/questions\.json'\)/);
   assert.match(backup,/LOCAL_EDITION_BACKUP_SCHEMA_VERSION=2/);assert.match(backup,/questionBank/);assert.match(shell,/buildLocalEditionBackup/);assert.match(shell,/readLocalQuestionBank/);
 });
 
