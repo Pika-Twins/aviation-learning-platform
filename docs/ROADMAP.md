@@ -30,13 +30,14 @@ Delivered or in active development:
 - Flashcard analytics with period trends, active-dataset isolation, difficult-card ranking, improvement signals, and chapter breakdowns
 - Weekly plan completion and outcome analytics using study, flashcard, and mock-exam evidence
 - Adaptive next-plan regeneration with bounded workload changes and weak-chapter priority
+- Weekly plan history with automatic snapshots, week-over-week deltas, repeated weak-chapter trends, dataset isolation, and backup retention
 
 Next candidates:
 
-- Full browser automation for the flashcard, analytics, study-plan, and adaptive-regeneration journeys
+- Full browser automation for the flashcard, analytics, study-plan, adaptive-regeneration, and history journeys
 - Improved keyboard and screen-reader acceptance rehearsal
-- Weekly plan history that compares multiple completed plan cycles
 - Optional learner-controlled adaptation sensitivity presets
+- Monthly learning report derived from weekly plan history
 
 ## v1.1 Content operations
 
