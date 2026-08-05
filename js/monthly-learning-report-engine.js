@@ -27,10 +27,10 @@ function buildContext(bank={}){
 }
 
 function collectAttempts(state={},learningRecords={}){
-  const rows=collectLearningAttemptEvents(learningRecords),seen=new Set(rows.map(row=>`${row.questionId}|${row.occurredAt}|${row.mode}`));
+  const rows=collectLearningAttemptEvents(learningRecords),seen=new Set(rows.map(row=>`${row.questionId}|${row.occurredAt}`));
   for(const [questionId,answerValue] of Object.entries(object(normalizeLearningState(state).answers))){
     const answer=object(answerValue),occurredAt=timestamp(answer.answeredAt);if(occurredAt==null)continue;
-    const signature=`${questionId}|${occurredAt}|${answer.mode||'latest'}`;if(seen.has(signature))continue;seen.add(signature);
+    const signature=`${questionId}|${occurredAt}`;if(seen.has(signature))continue;seen.add(signature);
     rows.push({questionId:String(questionId),occurredAt,mode:String(answer.mode||'latest'),correct:Boolean(answer.correct),selected:answer.selected??null,bankId:String(answer.bankId||'unknown')});
   }
   return rows.sort((a,b)=>a.occurredAt-b.occurredAt||a.questionId.localeCompare(b.questionId));
@@ -69,10 +69,10 @@ function compareMonths(rows,now){
   const active=rows.filter(row=>row.questions||row.flashcards||row.exams||row.plans);
   if(active.length<2)return {available:false,trend:{id:'insufficient',label:'비교할 이전 활동 월 없음'},deltas:{}};
   const latest=active.at(-1),previous=active.at(-2),latestPace=monthPace(latest,now),previousPace=monthPace(previous,now);
-  const paceDelta=previousPace.questionPace?Math.round((latestPace.questionPace-previousPace.questionPace)/previousPace.questionPace*100):latestPace.questionPace?100:0;
-  const deltas={questionPace:paceDelta,accuracy:latest.accuracy-previous.accuracy,activeRate:latestPace.activeRate-previousPace.activeRate,examScore:latest.examAverage-previous.examAverage,planExecution:latest.planExecution-previous.planExecution};
-  const score=deltas.questionPace*.25+deltas.accuracy*.35+deltas.activeRate*.2+deltas.planExecution*.2;
-  const trend=score>=8?{id:'improving',label:'장기 성과 개선'}:score<=-8?{id:'declining',label:'장기 성과 하락'}:{id:'stable',label:'장기 성과 유지'};
+  const rawPaceDelta=previousPace.questionPace?Math.round((latestPace.questionPace-previousPace.questionPace)/previousPace.questionPace*100):latestPace.questionPace?100:0,paceDelta=Math.max(-100,Math.min(100,rawPaceDelta));
+  const deltas={questionPace:paceDelta,accuracy:latest.questions&&previous.questions?latest.accuracy-previous.accuracy:0,activeRate:latestPace.activeRate-previousPace.activeRate,examScore:latest.exams&&previous.exams?latest.examAverage-previous.examAverage:0,planExecution:latest.plans&&previous.plans?latest.planExecution-previous.planExecution:0};
+  const components=[[deltas.questionPace,.3],[deltas.accuracy,.4],[deltas.activeRate,.2]];if(latest.plans&&previous.plans)components.push([deltas.planExecution,.1]);
+  const score=components.reduce((sum,[value,weight])=>sum+value*weight,0),trend=score>=8?{id:'improving',label:'장기 성과 개선'}:score<=-8?{id:'declining',label:'장기 성과 하락'}:{id:'stable',label:'장기 성과 유지'};
   return {available:true,latestKey:latest.key,previousKey:previous.key,latestPace,previousPace,deltas,score:Math.round(score),trend};
 }
 
