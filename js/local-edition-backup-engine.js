@@ -14,7 +14,7 @@ export const LOCAL_EDITION_AUXILIARY_KEYS=Object.freeze({study:'alp-v0.2-state',
 
 export function normalizeLocalEditionSettings(value={}){
   const settings=object(value),language=['both','en','ko'].includes(settings.language)?settings.language:'both',mode=['all','wrong','favorite'].includes(settings.mode)?settings.mode:'all';
-  return {language,mode,dailyGoal:Math.max(1,Math.min(200,Number(settings.dailyGoal)||20)),dark:Boolean(settings.dark)};
+  return {language,mode,dailyGoal:Math.max(1,Math.min(200,Number(settings.dailyGoal)||20)),dark:Boolean(settings.dark),ownerTools:Boolean(settings.ownerTools)};
 }
 
 export function normalizeLocalEditionRecent(value=[]){
