@@ -33,7 +33,7 @@ test('launcher runtime state is ignored and PC instructions preserve the browser
 test('local bank manager assets are cached before management links are exposed',()=>{
   const shell=read('js/local-edition-shell.js');
   for(const asset of ['local-bank-manager.html','css/local-bank-manager.css','js/local-bank-manager.js','js/local-bank-manager-engine.js'])assert.match(shell,new RegExp(asset.replaceAll('.','\\.')));
-  assert.ok(shell.indexOf('await cache.addAll(LOCAL_BANK_MANAGER_ASSETS)')<shell.indexOf('managerReady=true'));
+  assert.match(shell,/await cache\.addAll\(LOCAL_BANK_MANAGER_ASSETS\);\s*managerReady=true;/);
   assert.match(shell,/managerReady\?` <a class=/);
 });
 
