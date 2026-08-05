@@ -2,7 +2,7 @@
   "product": "Aviation Learning Platform",
   "release": "v1.0.0-rc.7",
   "packageVersion": "0.42.0-rc.2",
-  "channel": "resume-engine-candidate",
+  "channel": "v1-data-contract-candidate",
   "featureComplete": false,
   "contentComplete": false,
   "requiredCommands": [
@@ -18,7 +18,9 @@
     "docs/DEPLOYMENT.md",
     "docs/RELEASE_NOTES_v1.0.md",
     "docs/MIGRATION_v1.0.md",
-    "docs/TECHNICAL_DEBT.md"
+    "docs/TECHNICAL_DEBT.md",
+    "docs/V1_DATA_CONTRACT.md",
+    "docs/SCALE_VALIDATION.md"
   ],
   "entryPoints": [
     "rc1-preview.html",
@@ -49,6 +51,8 @@
     "blockingErrorsAllowed": 0,
     "ciRequired": true,
     "releaseReadinessReport": "reports/release-readiness.json",
-    "featureCompleteReport": "reports/feature-complete.json"
+    "featureCompleteReport": "reports/feature-complete.json",
+    "scaleValidationReport": "reports/scale-validation.json",
+    "testedQuestionCounts": [1000, 5000, 10000]
   }
 }
