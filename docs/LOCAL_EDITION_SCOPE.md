@@ -11,7 +11,7 @@ The immediate goal is not a commercial service. The platform must be comfortable
 - study and take mock exams
 - review wrong answers and favorites
 - inspect learning analytics
-- back up and restore the complete local workspace
+- backup and restore the complete local workspace
 - continue using the application without a server
 
 ## Primary navigation
@@ -114,7 +114,7 @@ Existing Release Bundle, Deployment Ledger, and Promotion Gate pages are retaine
 Local Edition is ready for actual question-bank use when:
 
 - primary navigation is study-focused
-- complete question-bank and learning backup/restore work from the Local Edition home
+- complete question-bank and learning backup and restore work from the Local Edition home
 - the PWA launches into the Local Edition home
 - advanced tools are separated from normal use
 - the question schema is stable
