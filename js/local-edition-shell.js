@@ -1,10 +1,17 @@
-import {restoreLocalEditionBackup,validateLocalEditionBackup} from './local-edition-backup-engine.js';
+import {buildLocalEditionBackup,restoreLocalEditionBackup,validateLocalEditionBackup} from './local-edition-backup-engine.js';
+import {readPlatformLearningState} from './platform-learning-store.js';
+import {describeQuestionBankSource,readLocalQuestionBank} from './content-loader.js';
 
 const restoreInput=document.getElementById('restoreDataInput');
+const exportButton=document.getElementById('exportData');
 const resumeContainer=document.getElementById('resumeSessions');
 const resumeLink=document.getElementById('primaryResumeLink');
 const toastNode=document.getElementById('platformToast');
+const SETTINGS_KEY='alp.platform.settings.v1';
+const RECENT_KEY='alp.platform.recent.v1';
 
+function readJson(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}}
+function escapeHtml(value){return String(value??'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]))}
 function toast(message){if(!toastNode)return;toastNode.textContent=message;toastNode.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>toastNode.classList.remove('show'),2600);}
 
 function normalizeEmptyResumeLink(){
@@ -12,7 +19,39 @@ function normalizeEmptyResumeLink(){
   if(resumeLink.href.includes('golden-airspace')){resumeLink.href='platform.html#banks';resumeLink.textContent='문제은행 선택';}
 }
 
+function downloadJson(value,fileName){
+  const blob=new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),link=document.createElement('a');
+  link.href=URL.createObjectURL(blob);link.download=fileName;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),500);
+}
+
+function exportLocalEdition(event){
+  event.preventDefault();event.stopImmediatePropagation();
+  try{
+    const questionBank=readLocalQuestionBank(localStorage),payload=buildLocalEditionBackup({learning:readPlatformLearningState(localStorage),settings:readJson(SETTINGS_KEY,{}),recent:readJson(RECENT_KEY,[]),questionBank});
+    downloadJson(payload,`alp-local-edition-backup-${new Date().toISOString().slice(0,10)}.json`);
+    toast(`문제은행 ${payload.summary.questions}문제와 학습기록을 백업했습니다.`);
+  }catch(error){toast(`백업 실패: ${error.message}`);}
+}
+
+function localBankMarkup(type,source){
+  const title=escapeHtml(source.label),count=source.questionCount;
+  if(type==='catalog')return `<article class="catalog-card local-question-bank-card" data-local-bank-signature="${escapeHtml(`${source.bank.dataset?.id}|${count}`)}"><p class="eyebrow">LOCAL EDITION</p><h3>${title}</h3><p>이 브라우저에 저장된 개인 문제은행입니다.</p><div class="bank-progress"><i style="width:0%"></i></div><footer><span>${count} questions</span><span><a class="primary-link" href="index.html?source=base">학습</a> <a class="secondary-link" href="exam.html?source=base">시험</a></span></footer></article>`;
+  return `<article class="bank-row local-question-bank-row" data-local-bank-signature="${escapeHtml(`${source.bank.dataset?.id}|${count}`)}"><span><strong>Local Edition · ${title}</strong><small>현재 브라우저에 저장된 개인 문제은행</small></span><span><a class="primary-link" href="index.html?source=base">${count}문제 학습</a></span></article>`;
+}
+
+function renderLocalBankCards(){
+  const source=describeQuestionBankSource(localStorage),catalog=document.getElementById('bankCatalog'),dashboard=document.getElementById('dashboardBanks');
+  if(source.type!=='local'){catalog?.querySelector('.local-question-bank-card')?.remove();dashboard?.querySelector('.local-question-bank-row')?.remove();return;}
+  const signature=`${source.bank.dataset?.id}|${source.questionCount}`;
+  if(catalog&&catalog.querySelector('.local-question-bank-card')?.dataset.localBankSignature!==signature){catalog.querySelector('.local-question-bank-card')?.remove();catalog.insertAdjacentHTML('afterbegin',localBankMarkup('catalog',source));}
+  if(dashboard&&dashboard.querySelector('.local-question-bank-row')?.dataset.localBankSignature!==signature){dashboard.querySelector('.local-question-bank-row')?.remove();dashboard.insertAdjacentHTML('afterbegin',localBankMarkup('dashboard',source));}
+}
+
 if(resumeContainer){new MutationObserver(normalizeEmptyResumeLink).observe(resumeContainer,{childList:true});queueMicrotask(normalizeEmptyResumeLink);setTimeout(normalizeEmptyResumeLink,500);}
+exportButton?.addEventListener('click',exportLocalEdition,{capture:true});
+const bankTargets=[document.getElementById('bankCatalog'),document.getElementById('dashboardBanks')].filter(Boolean);
+if(bankTargets.length){const observer=new MutationObserver(()=>queueMicrotask(renderLocalBankCards));bankTargets.forEach(target=>observer.observe(target,{childList:true}));queueMicrotask(renderLocalBankCards);}
+window.addEventListener('storage',renderLocalBankCards);
 
 restoreInput?.addEventListener('change',async event=>{
   const file=event.target.files?.[0];if(!file)return;
@@ -20,8 +59,8 @@ restoreInput?.addEventListener('change',async event=>{
     if(file.size>25*1024*1024)throw new Error('백업 파일이 25MB 제한을 초과합니다.');
     const serialized=await file.text(),payload=JSON.parse(serialized),validation=validateLocalEditionBackup(payload,{serialized});
     if(!validation.valid)throw new Error(validation.errors[0]);
-    const summary=validation.normalized.summary,message=`백업 ${summary.answers}개 풀이 · 오답 ${summary.wrong}개 · 즐겨찾기 ${summary.favorites}개를 복원합니다. 현재 기록은 교체됩니다.`;
+    const summary=validation.normalized.summary,bankText=validation.questionBankMode==='replace'?` · 문제은행 ${summary.questions}문제`: ' · 현재 문제은행 유지',message=`백업 ${summary.answers}개 풀이 · 오답 ${summary.wrong}개 · 즐겨찾기 ${summary.favorites}개${bankText}를 복원합니다. 현재 로컬 상태는 교체됩니다.`;
     if(!globalThis.confirm(message)){event.target.value='';return;}
-    restoreLocalEditionBackup(payload,localStorage);toast('백업을 복원했습니다. 화면을 다시 불러옵니다.');setTimeout(()=>location.reload(),450);
+    restoreLocalEditionBackup(payload,localStorage);toast('Local Edition 백업을 복원했습니다. 화면을 다시 불러옵니다.');setTimeout(()=>location.reload(),450);
   }catch(error){toast(`복원 실패: ${error.message}`);event.target.value='';}
 });
