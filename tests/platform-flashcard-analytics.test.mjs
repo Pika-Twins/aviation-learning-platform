@@ -14,9 +14,10 @@ const bank={
   ]
 };
 const state={sessions:[
-  {id:'s1',type:'flashcards',endedAt:'2026-07-12T10:00:00Z',ratings:{q1:'again',q2:'hard'}},
-  {id:'s2',type:'flashcards',endedAt:'2026-07-25T10:00:00Z',ratings:{q1:'hard',q2:'known',q3:'again'}},
-  {id:'s3',type:'flashcards',endedAt:'2026-08-04T10:00:00Z',ratings:{q1:'known',q2:'known',q3:'hard'}},
+  {id:'s1',type:'flashcards',datasetId:'test-bank',endedAt:'2026-07-12T10:00:00Z',ratings:{q1:'again',q2:'hard'}},
+  {id:'s2',type:'flashcards',datasetId:'test-bank',endedAt:'2026-07-25T10:00:00Z',ratings:{q1:'hard',q2:'known',q3:'again'}},
+  {id:'s3',type:'flashcards',datasetId:'test-bank',endedAt:'2026-08-04T10:00:00Z',ratings:{q1:'known',q2:'known',q3:'hard'}},
+  {id:'other-bank',type:'flashcards',datasetId:'other-bank',endedAt:'2026-08-04T10:30:00Z',ratings:{q1:'again'}},
   {id:'study-1',type:'study',endedAt:'2026-08-04T11:00:00Z',ratings:{q1:'again'}},
   {id:'broken',type:'flashcards',endedAt:'invalid',ratings:{q1:'again'}}
 ]};
@@ -28,16 +29,18 @@ test('normalizes analytics windows and difficult-card limits',()=>{
 
 test('collects only valid completed flashcard rating events',()=>{
   const events=collectFlashcardRatingEvents(state);
-  assert.equal(events.length,8);
+  assert.equal(events.length,9);
   assert.equal(events[0].sessionId,'s1');
-  assert.equal(events.at(-1).rating,'hard');
+  assert.equal(events.at(-1).sessionId,'other-bank');
 });
 
-test('builds recall summary daily trend and taxonomy breakdown',()=>{
+test('builds recall summary daily trend and taxonomy breakdown for the active dataset',()=>{
   const result=buildFlashcardAnalytics({state,bank,options:{days:28,difficultLimit:10},now});
+  assert.equal(result.datasetId,'test-bank');
   assert.equal(result.range.startDate,'2026-07-09');
   assert.equal(result.summary.sessions,3);
   assert.equal(result.summary.ratings,8);
+  assert.equal(result.summary.excludedRatings,1);
   assert.equal(result.summary.known,3);
   assert.equal(result.summary.hard,3);
   assert.equal(result.summary.again,2);
