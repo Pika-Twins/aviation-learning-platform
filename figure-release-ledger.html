@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Figure Release Ledger | ALP</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/figure-release-ledger.css">
+</head>
+<body>
+<header class="figure-ledger-header">
+  <div><p class="eyebrow">Aviation Learning Platform</p><h1>Figure Release 배포 승인 Ledger</h1><p id="figureLedgerStatus">배포 승인 Ledger를 불러오는 중입니다.</p></div>
+  <nav aria-label="Figure Release Ledger 메뉴"><a href="figure-release-bundle.html">Release Bundle</a><a href="publish.html">Publish</a><a href="publication-history.html">Publication History</a></nav>
+</header>
+<main class="figure-ledger-main">
+  <section class="figure-ledger-summary" aria-label="Ledger 현황">
+    <article><span>체인 상태</span><strong id="ledgerChainState">확인 중</strong></article>
+    <article><span>등록 Bundle</span><strong id="ledgerBundleCount">0</strong></article>
+    <article><span>배포 승인</span><strong id="ledgerApprovalCount">0</strong></article>
+    <article><span>성공 배포</span><strong id="ledgerDeployCount">0</strong></article>
+    <article><span>실패 배포</span><strong id="ledgerFailureCount">0</strong></article>
+    <article><span>Rollback 완료</span><strong id="ledgerRollbackCount">0</strong></article>
+    <article><span>활성 환경</span><strong id="ledgerActiveEnvironmentCount">0</strong></article>
+  </section>
+
+  <section class="figure-ledger-grid">
+    <section class="panel figure-ledger-actions">
+      <div class="figure-ledger-heading"><div><p class="eyebrow">Bundle Evidence</p><h2>Bundle 등록과 배포 승인</h2></div><span id="ledgerManifestState">Manifest 대기</span></div>
+      <label class="ledger-file">Figure Release manifest.json<input id="ledgerManifestFile" type="file" accept="application/json,.json"></label>
+      <dl id="ledgerManifestDetails" class="ledger-details"><div><dt>Bundle</dt><dd>파일을 선택하세요.</dd></div></dl>
+      <div class="ledger-form-grid">
+        <label>대상 환경<select id="ledgerEnvironment"><option value="development">Development</option><option value="staging">Staging</option><option value="production">Production</option></select></label>
+        <label>운영자·승인자<input id="ledgerActor" autocomplete="name" placeholder="운영자 이름 또는 식별자"></label>
+        <label>배포 대상<input id="ledgerTarget" placeholder="예: staging-cdn / production"></label>
+        <label>Commit SHA<input id="ledgerCommitSha" autocomplete="off"></label>
+        <label>Workflow Run<input id="ledgerWorkflowRun" autocomplete="off" placeholder="Run ID 또는 URL"></label>
+        <label>배포 URL<input id="ledgerDeploymentUrl" type="url" placeholder="https://..."></label>
+        <label class="ledger-wide">외부 Receipt<input id="ledgerExternalReceipt" autocomplete="off" placeholder="배포 시스템 receipt 또는 ticket"></label>
+        <label class="ledger-wide">메모<textarea id="ledgerNote" rows="3" placeholder="승인 근거, 배포 결과 또는 장애 내용"></textarea></label>
+      </div>
+      <div id="ledgerActionErrors" class="figure-ledger-errors" role="alert"></div>
+      <div class="figure-ledger-buttons">
+        <button id="registerLedgerBundle" type="button">Bundle 등록</button>
+        <button id="approveLedgerDeployment" type="button" class="secondary">배포 승인</button>
+        <button id="revokeLedgerApproval" type="button" class="secondary">승인 취소</button>
+        <button id="recordLedgerDeploySuccess" type="button" class="secondary">배포 성공 기록</button>
+        <button id="recordLedgerDeployFailure" type="button" class="secondary">배포 실패 기록</button>
+      </div>
+      <p class="figure-ledger-boundary">이 화면은 실제 배포를 수행하지 않습니다. 외부 배포가 끝난 뒤 결과와 증빙을 append-only 이벤트로 기록합니다.</p>
+    </section>
+
+    <section class="panel figure-ledger-environments">
+      <div class="figure-ledger-heading"><div><p class="eyebrow">Environment State</p><h2>환경별 활성 Bundle</h2></div><span id="ledgerEnvironmentState">3개 환경</span></div>
+      <div id="ledgerEnvironmentCards" class="ledger-environment-cards"></div>
+      <div class="ledger-rollback-panel">
+        <h3>선택 환경 Rollback</h3>
+        <p id="ledgerRollbackTarget">활성 배포를 확인하세요.</p>
+        <div class="figure-ledger-buttons">
+          <button id="requestLedgerRollback" type="button" class="secondary">Rollback 요청</button>
+          <button id="recordLedgerRollbackSuccess" type="button" class="secondary">Rollback 성공 기록</button>
+          <button id="recordLedgerRollbackFailure" type="button" class="secondary">Rollback 실패 기록</button>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <section class="panel figure-ledger-history">
+    <div class="figure-ledger-heading"><div><p class="eyebrow">Append-only Audit Trail</p><h2>배포 이벤트 체인</h2></div><strong id="ledgerEventCount">0개</strong></div>
+    <div class="ledger-toolbar">
+      <label>검색<input id="ledgerSearch" type="search" placeholder="Bundle, 환경, 운영자, Receipt"></label>
+      <label>이벤트<select id="ledgerEventFilter"><option value="">전체 이벤트</option><option value="bundle-registered">Bundle 등록</option><option value="deployment-approved">배포 승인</option><option value="approval-revoked">승인 취소</option><option value="deployment-succeeded">배포 성공</option><option value="deployment-failed">배포 실패</option><option value="rollback-requested">Rollback 요청</option><option value="rollback-succeeded">Rollback 성공</option><option value="rollback-failed">Rollback 실패</option></select></label>
+      <button id="downloadFigureLedger" type="button" class="secondary">Ledger JSON</button>
+      <button id="downloadLedgerReceipt" type="button" class="secondary" disabled>선택 이벤트 Receipt</button>
+      <label class="ledger-import">Ledger 가져오기<input id="importFigureLedger" type="file" accept="application/json,.json"></label>
+    </div>
+    <div class="ledger-table-wrap"><table><thead><tr><th>#</th><th>시각</th><th>이벤트</th><th>환경</th><th>Bundle</th><th>운영자</th><th>Fingerprint</th></tr></thead><tbody id="ledgerEventRows"><tr><td colspan="7">이벤트 없음</td></tr></tbody></table></div>
+    <pre id="ledgerEventPreview" class="ledger-preview">이벤트를 선택하면 전체 증빙을 표시합니다.</pre>
+  </section>
+</main>
+<script type="module" src="js/accessibility-shell.js"></script>
+<script type="module" src="js/operations-accessibility.js"></script>
+<script type="module" src="js/figure-release-ledger.js"></script>
+</body>
+</html>
