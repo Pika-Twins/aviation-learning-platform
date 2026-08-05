@@ -16,7 +16,7 @@ function ensureStylesheet(){
 
 function panelMarkup(){return `<section id="flashcardAnalyticsPanel" class="panel flashcard-analytics-panel" aria-labelledby="flashcardAnalyticsHeading">
   <div class="panel-head flashcard-analytics-head"><div><p class="eyebrow">FLASHCARD ANALYTICS</p><h2 id="flashcardAnalyticsHeading">어려운 카드 추세</h2><p id="flashcardAnalyticsRange" class="flashcard-analytics-copy">플래시카드 자기평가 기록을 분석합니다.</p></div><div class="flashcard-analytics-controls"><label for="flashcardAnalyticsWindow">분석 기간</label><select id="flashcardAnalyticsWindow"><option value="14">14일</option><option value="28" selected>28일</option><option value="60">60일</option><option value="90">90일</option></select><a id="flashcardAnalyticsStart" class="primary-link" href="flashcards.html?mode=priority&count=20">어려운 카드 학습</a></div></div>
-  <div id="flashcardAnalyticsEmpty" class="flashcard-analytics-empty hidden"><strong>아직 플래시카드 평가 기록이 없습니다.</strong><p>카드의 정답과 해설을 확인한 뒤 `다시 / 어려움 / 알겠음`으로 평가하면 추세가 표시됩니다.</p><a class="primary-link" href="flashcards.html">첫 플래시카드 시작</a></div>
+  <div id="flashcardAnalyticsEmpty" class="flashcard-analytics-empty hidden"><strong>아직 플래시카드 평가 기록이 없습니다.</strong><p>카드의 정답과 해설을 확인한 뒤 다시 / 어려움 / 알겠음으로 평가하면 추세가 표시됩니다.</p><a class="primary-link" href="flashcards.html">첫 플래시카드 시작</a></div>
   <div id="flashcardAnalyticsContent">
     <div id="flashcardAnalyticsKpis" class="flashcard-analytics-kpis" aria-label="플래시카드 분석 요약"></div>
     <div class="flashcard-trend-header"><div><strong id="flashcardTrendLabel">추세 계산 중</strong><span id="flashcardTrendDetail"></span></div><div class="flashcard-legend" aria-label="범례"><span data-rating="known">알겠음</span><span data-rating="hard">어려움</span><span data-rating="again">다시</span></div></div>
@@ -40,7 +40,7 @@ function renderTimeline(result){
 
 function renderDifficultCards(result){
   $('flashcardDifficultCount').textContent=`${result.summary.difficultCards}개`;
-  $('flashcardDifficultCards').innerHTML=result.difficultCards.length?result.difficultCards.map(row=>`<article class="flashcard-difficult-card" data-rating="${row.latestRating}"><div><strong>${escapeHtml(row.label)}</strong><small>${escapeHtml(row.subject)} · ${escapeHtml(row.chapter)} · 최근 ${escapeHtml(row.latestLabel)}</small><div class="flashcard-rating-counts"><span>다시 ${row.again}</span><span>어려움 ${row.hard}</span><span>알겠음 ${row.known}</span><span data-trend="${row.trend}">${escapeHtml(row.trendLabel)}</span></div></div><a class="secondary-link" href="${cardHref(row)}">단원 카드</a></article>`).join(''):'<p class="flashcard-analytics-placeholder">현재 `다시` 또는 `어려움` 상태인 카드가 없습니다.</p>';
+  $('flashcardDifficultCards').innerHTML=result.difficultCards.length?result.difficultCards.map(row=>`<article class="flashcard-difficult-card" data-rating="${row.latestRating}"><div><strong>${escapeHtml(row.label)}</strong><small>${escapeHtml(row.subject)} · ${escapeHtml(row.chapter)} · 최근 ${escapeHtml(row.latestLabel)}</small><div class="flashcard-rating-counts"><span>다시 ${row.again}</span><span>어려움 ${row.hard}</span><span>알겠음 ${row.known}</span><span data-trend="${row.trend}">${escapeHtml(row.trendLabel)}</span></div></div><a class="secondary-link" href="${cardHref(row)}">단원 카드</a></article>`).join(''):'<p class="flashcard-analytics-placeholder">현재 다시 또는 어려움 상태인 카드가 없습니다.</p>';
 }
 
 function renderChapters(result){
