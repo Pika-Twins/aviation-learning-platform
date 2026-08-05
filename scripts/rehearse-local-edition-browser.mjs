@@ -76,7 +76,7 @@ try{
     await page.click('#examChoices .choice');await page.click('#finishExam');
     await page.waitFor(`!document.querySelector('#resultView')?.classList.contains('hidden')`,{label:'exam result view'});
     const history=await storageValue(page,'alp-exam-history-v1');assert.ok(history[0].questionIds.includes(IMPORTED_ID));
-    report.evidence.examQuestionCount=history[0].questionIds.length;
+    report.evidence.examQuestionCount=history[0].questionIds.length;report.evidence.examHistoryCount=history.length;
   });
 
   let backupPath=null;
@@ -85,17 +85,17 @@ try{
     await page.waitFor(`Boolean(document.querySelector('#exportData'))`,{label:'platform export button'});
     await page.click('#exportData');backupPath=await waitForDownloadedFile(downloadDir);
     const backup=JSON.parse(await readFile(backupPath,'utf8'));
-    assert.equal(backup.type,'alp-local-edition-backup');assert.equal(backup.schemaVersion,2);assert.ok(backup.questionBank.questions.some(question=>question.id===IMPORTED_ID));assert.equal(backup.learning.answers[IMPORTED_ID].correct,false);
-    report.evidence.backupFile=path.basename(backupPath);report.evidence.backupBytes=Buffer.byteLength(JSON.stringify(backup));report.evidence.backupQuestionCount=backup.summary.questions;
+    assert.equal(backup.type,'alp-local-edition-backup');assert.equal(backup.schemaVersion,2);assert.ok(backup.questionBank.questions.some(question=>question.id===IMPORTED_ID));assert.equal(backup.learning.answers[IMPORTED_ID].correct,false);assert.ok(backup.auxiliary.examHistory[0].questionIds.includes(IMPORTED_ID));assert.ok(backup.auxiliary.study.wrongIds.includes(IMPORTED_ID));
+    report.evidence.backupFile=path.basename(backupPath);report.evidence.backupBytes=Buffer.byteLength(JSON.stringify(backup));report.evidence.backupQuestionCount=backup.summary.questions;report.evidence.backupExamHistory=backup.summary.examHistory;
     await page.screenshot(path.join(REPORT_DIR,'local-edition-browser-desktop.png'));
   });
 
-  await step('Clear browser storage and restore question bank plus learning data from file',async()=>{
+  await step('Clear browser storage and restore question bank plus all learning records from file',async()=>{
     await page.evaluate(`localStorage.clear();true`);assert.equal(await storageValue(page,'alp-v0.3-editor-bank'),null);
     await page.navigate(`${server.origin}/platform.html#settings`);
     await page.waitFor(`Boolean(document.querySelector('#restoreDataInput'))`,{label:'platform restore input'});
     await page.setFileInput('#restoreDataInput',backupPath);
-    await page.waitFor(`(()=>{const bank=JSON.parse(localStorage.getItem('alp-v0.3-editor-bank')||'null');const state=JSON.parse(localStorage.getItem('alp.platform.state.v2')||'null');return bank?.questions?.some(question=>question.id==='${IMPORTED_ID}')&&state?.wrong?.includes('${IMPORTED_ID}')&&state?.favorites?.includes('${IMPORTED_ID}')})()`,{timeoutMs:20000,label:'restored local workspace'});
+    await page.waitFor(`(()=>{const bank=JSON.parse(localStorage.getItem('alp-v0.3-editor-bank')||'null');const state=JSON.parse(localStorage.getItem('alp.platform.state.v2')||'null');const history=JSON.parse(localStorage.getItem('alp-exam-history-v1')||'null');return bank?.questions?.some(question=>question.id==='${IMPORTED_ID}')&&state?.wrong?.includes('${IMPORTED_ID}')&&state?.favorites?.includes('${IMPORTED_ID}')&&history?.[0]?.questionIds?.includes('${IMPORTED_ID}')})()`,{timeoutMs:20000,label:'restored local workspace'});
     await page.navigate(`${server.origin}/index.html`);await page.setValue('#searchInput',IMPORTED_ID);await page.waitFor(`document.querySelector('#matchCount')?.textContent.includes('1')`,{label:'restored question available in CBT'});
   });
 
@@ -111,7 +111,7 @@ try{
 
   assert.deepEqual(browser.page.runtimeExceptions,[],'Browser runtime exceptions were recorded.');
   report.consoleErrors=browser.page.consoleErrors;report.runtimeExceptions=browser.page.runtimeExceptions;report.valid=true;
-  console.log(`Local Edition browser rehearsal PASS · ${report.evidence.importedQuestionCount} questions · backup ${(report.evidence.backupBytes/1024).toFixed(1)}KB`);
+  console.log(`Local Edition browser rehearsal PASS · ${report.evidence.importedQuestionCount} questions · ${report.evidence.examHistoryCount} exam · backup ${(report.evidence.backupBytes/1024).toFixed(1)}KB`);
 }catch(error){
   report.error=error.stack||error.message;report.consoleErrors=browser?.page?.consoleErrors||[];report.runtimeExceptions=browser?.page?.runtimeExceptions||[];
   try{await browser?.page?.screenshot(path.join(REPORT_DIR,'local-edition-browser-failure.png'))}catch{}
