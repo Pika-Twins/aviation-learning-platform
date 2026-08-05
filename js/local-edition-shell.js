@@ -9,6 +9,8 @@ const resumeLink=document.getElementById('primaryResumeLink');
 const toastNode=document.getElementById('platformToast');
 const SETTINGS_KEY='alp.platform.settings.v1';
 const RECENT_KEY='alp.platform.recent.v1';
+const LOCAL_BANK_MANAGER_ASSETS=['local-bank-manager.html','css/local-bank-manager.css','js/local-bank-manager.js','js/local-bank-manager-engine.js','js/question-bank-schema.js','js/content-loader.js'];
+let managerReady=false;
 
 function readJson(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}}
 function escapeHtml(value){return String(value??'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]))}
@@ -33,23 +35,40 @@ function exportLocalEdition(event){
   }catch(error){toast(`백업 실패: ${error.message}`);}
 }
 
+function managerLinkMarkup(className='secondary-link'){
+  return managerReady?` <a class="${className}" href="local-bank-manager.html">관리</a>`:'';
+}
+
 function localBankMarkup(type,source){
-  const title=escapeHtml(source.label),count=source.questionCount;
-  if(type==='catalog')return `<article class="catalog-card local-question-bank-card" data-local-bank-signature="${escapeHtml(`${source.bank.dataset?.id}|${count}`)}"><p class="eyebrow">LOCAL EDITION</p><h3>${title}</h3><p>이 브라우저에 저장된 개인 문제은행입니다.</p><div class="bank-progress"><i style="width:0%"></i></div><footer><span>${count} questions</span><span><a class="primary-link" href="index.html?source=base">학습</a> <a class="secondary-link" href="exam.html?source=base">시험</a> <a class="secondary-link" href="local-bank-manager.html">관리</a></span></footer></article>`;
-  return `<article class="bank-row local-question-bank-row" data-local-bank-signature="${escapeHtml(`${source.bank.dataset?.id}|${count}`)}"><span><strong>Local Edition · ${title}</strong><small>현재 브라우저에 저장된 개인 문제은행</small></span><span><a class="primary-link" href="index.html?source=base">${count}문제 학습</a> <a class="secondary-link" href="local-bank-manager.html">관리</a></span></article>`;
+  const title=escapeHtml(source.label),count=source.questionCount,signature=escapeHtml(`${source.bank.dataset?.id}|${count}|${managerReady?'manager':'basic'}`);
+  if(type==='catalog')return `<article class="catalog-card local-question-bank-card" data-local-bank-signature="${signature}"><p class="eyebrow">LOCAL EDITION</p><h3>${title}</h3><p>이 브라우저에 저장된 개인 문제은행입니다.</p><div class="bank-progress"><i style="width:0%"></i></div><footer><span>${count} questions</span><span><a class="primary-link" href="index.html?source=base">학습</a> <a class="secondary-link" href="exam.html?source=base">시험</a>${managerLinkMarkup()}</span></footer></article>`;
+  return `<article class="bank-row local-question-bank-row" data-local-bank-signature="${signature}"><span><strong>Local Edition · ${title}</strong><small>현재 브라우저에 저장된 개인 문제은행</small></span><span><a class="primary-link" href="index.html?source=base">${count}문제 학습</a>${managerLinkMarkup()}</span></article>`;
 }
 
 function renderManagerLink(){
-  const footer=document.querySelector('.sidebar-footer');if(!footer||footer.querySelector('[data-local-bank-manager]'))return;
+  const footer=document.querySelector('.sidebar-footer'),existing=footer?.querySelector('[data-local-bank-manager]');
+  if(!footer)return;
+  if(!managerReady){existing?.remove();return;}
+  if(existing)return;
   const link=document.createElement('a');link.href='local-bank-manager.html';link.dataset.localBankManager='true';link.textContent='내 문제은행 관리';footer.prepend(link);
 }
 
 function renderLocalBankCards(){
   const source=describeQuestionBankSource(localStorage),catalog=document.getElementById('bankCatalog'),dashboard=document.getElementById('dashboardBanks');
   if(source.type!=='local'){catalog?.querySelector('.local-question-bank-card')?.remove();dashboard?.querySelector('.local-question-bank-row')?.remove();return;}
-  const signature=`${source.bank.dataset?.id}|${source.questionCount}`;
+  const signature=`${source.bank.dataset?.id}|${source.questionCount}|${managerReady?'manager':'basic'}`;
   if(catalog&&catalog.querySelector('.local-question-bank-card')?.dataset.localBankSignature!==signature){catalog.querySelector('.local-question-bank-card')?.remove();catalog.insertAdjacentHTML('afterbegin',localBankMarkup('catalog',source));}
   if(dashboard&&dashboard.querySelector('.local-question-bank-row')?.dataset.localBankSignature!==signature){dashboard.querySelector('.local-question-bank-row')?.remove();dashboard.insertAdjacentHTML('afterbegin',localBankMarkup('dashboard',source));}
+}
+
+async function cacheManagerBeforeLinking(){
+  if(!('caches' in globalThis)){managerReady=true;return;}
+  try{
+    const names=await caches.keys(),cacheName=names.find(name=>name.startsWith('alp-'))||'alp-local-manager-v1',cache=await caches.open(cacheName);
+    await cache.addAll(LOCAL_BANK_MANAGER_ASSETS);
+    managerReady=true;
+  }catch(error){console.warn('Local bank manager offline cache unavailable:',error);managerReady=false;}
+  renderManagerLink();renderLocalBankCards();
 }
 
 renderManagerLink();
@@ -58,6 +77,7 @@ exportButton?.addEventListener('click',exportLocalEdition,{capture:true});
 const bankTargets=[document.getElementById('bankCatalog'),document.getElementById('dashboardBanks')].filter(Boolean);
 if(bankTargets.length){const observer=new MutationObserver(()=>queueMicrotask(renderLocalBankCards));bankTargets.forEach(target=>observer.observe(target,{childList:true}));queueMicrotask(renderLocalBankCards);}
 window.addEventListener('storage',renderLocalBankCards);
+cacheManagerBeforeLinking();
 
 restoreInput?.addEventListener('change',async event=>{
   const file=event.target.files?.[0];if(!file)return;
