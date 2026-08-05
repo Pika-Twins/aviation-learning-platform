@@ -47,7 +47,7 @@ function renderTimeline(report){
 }
 
 function renderChapters(report){
-  $('monthlyLearningReportChapters').innerHTML=report.chapterTrends.length?report.chapterTrends.map(row=>`<article><div><strong>${escapeHtml(row.chapter)}</strong><small>${escapeHtml(row.subject)} · ${row.months}개월 활동 · ${row.attempts}회 풀이</small></div><div class="monthly-learning-report-chapter-stats"><span>누적 오답 ${row.incorrect}</span><span>최근 정답률 ${row.latestAccuracy||row.accuracy}%</span>${row.planOccurrences?`<span>계획 등장 ${row.planOccurrences}회</span>`:''}${row.months>1?`<b data-direction="${row.accuracyDelta>0?'up':row.accuracyDelta<0?'down':'flat'}">${signed(row.accuracyDelta,'%p')}</b>`:''}</div><a href="index.html?mode=adaptive&chapter=${encodeURIComponent(row.chapterId)}">보완</a></article>`).join(''):'<p class="monthly-learning-report-placeholder">반복 오답이나 미완료 계획 단원이 없습니다.</p>';
+  $('monthlyLearningReportChapters').innerHTML=report.chapterTrends.length?report.chapterTrends.map(row=>`<article><div><strong>${escapeHtml(row.chapter)}</strong><small>${escapeHtml(row.subject)} · ${row.months}개월 활동 · ${row.attempts}회 풀이</small></div><div class="monthly-learning-report-chapter-stats"><span>누적 오답 ${row.incorrect}</span><span>최근 정답률 ${row.months?row.latestAccuracy:row.accuracy}%</span>${row.planOccurrences?`<span>계획 등장 ${row.planOccurrences}회</span>`:''}${row.months>1?`<b data-direction="${row.accuracyDelta>0?'up':row.accuracyDelta<0?'down':'flat'}">${signed(row.accuracyDelta,'%p')}</b>`:''}</div><a href="index.html?mode=adaptive&chapter=${encodeURIComponent(row.chapterId)}">보완</a></article>`).join(''):'<p class="monthly-learning-report-placeholder">반복 오답이나 미완료 계획 단원이 없습니다.</p>';
 }
 
 function renderMix(report){
