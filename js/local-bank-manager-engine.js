@@ -7,8 +7,12 @@ const list=value=>Array.isArray(value)?value:[];
 
 export function analyzeLocalBank(bank){
   if(!bank)return {valid:false,empty:true,errors:['저장된 개인 문제은행이 없습니다.'],warnings:[],summary:{questions:0,active:0,draft:0,archived:0,subjects:0,chapters:0}};
-  const validation=validateQuestionBank(bank),questions=list(bank.questions),counts={active:0,draft:0,archived:0};
-  for(const question of questions){const status=question.status||'draft';counts[status]=(counts[status]||0)+1;}
+  const validation=validateQuestionBank(bank),questions=list(bank.questions),counts={active:0,draft:0,retired:0};
+  for(const question of questions){
+    const status=question.status||'draft';
+    if(status==='retired'||status==='archived')counts.retired+=1;
+    else counts[status]=(counts[status]||0)+1;
+  }
   const ids=new Set(),duplicates=[];
   for(const question of questions){if(ids.has(question.id))duplicates.push(question.id);ids.add(question.id);}
   const warnings=[];
@@ -20,7 +24,7 @@ export function analyzeLocalBank(bank){
     empty:false,
     errors:[...(validation.errors||[]),...duplicates.map(id=>`duplicate question id: ${id}`)],
     warnings,
-    summary:{questions:questions.length,active:counts.active||0,draft:counts.draft||0,archived:counts.archived||0,subjects:list(bank.subjects).length,chapters:list(bank.chapters).length},
+    summary:{questions:questions.length,active:counts.active||0,draft:counts.draft||0,archived:counts.retired||0,subjects:list(bank.subjects).length,chapters:list(bank.chapters).length},
     dataset:{id:bank.dataset?.id||'',title:bank.dataset?.title?.ko||bank.dataset?.title?.en||bank.dataset?.id||'내 문제은행',version:bank.dataset?.version||bank.contractVersion||'',updatedAt:bank.dataset?.updatedAt||''}
   };
 }
