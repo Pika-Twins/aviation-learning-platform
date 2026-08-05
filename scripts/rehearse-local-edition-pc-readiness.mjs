@@ -29,15 +29,15 @@ try{
   await step('Run technical readiness checks through the real ALP PC server',async()=>{
     await page.navigate(`${server.origin}/pc-readiness.html`);
     await page.waitFor(`globalThis.__ALP_PC_READINESS_REPORT__?.summary?.technicalReady===true`,{timeoutMs:30000,label:'PC technical readiness'});
-    const current=await page.evaluate(`globalThis.__ALP_PC_READINESS_REPORT__`);
+    const current=await page.evaluate(`globalThis.__ALP_PC_READINESS_REPORT__`),bankCheck=current.checks.find(check=>check.id==='question-bank');
     assert.equal(current.environment.origin,'http://127.0.0.1:4173');
     assert.equal(current.checks.find(check=>check.id==='origin').status,'passed');
     assert.equal(current.checks.find(check=>check.id==='local-server').status,'passed');
-    assert.equal(current.checks.find(check=>check.id==='question-bank').status,'passed');
+    assert.equal(bankCheck.status,'passed');assert.equal(bankCheck.meta.counts.questions,25);
     assert.equal(current.checks.find(check=>check.id==='complete-backup').meta.settings.ownerTools,true);
     assert.equal(current.checks.find(check=>check.id==='offline-cache').status,'passed');
     assert.equal(current.summary.counts.blockingFailed,0);
-    report.evidence={questionCount:current.checks.find(check=>check.id==='question-bank').meta.counts.total,backupBytes:current.checks.find(check=>check.id==='complete-backup').meta.bytes,technicalSummary:current.summary};
+    report.evidence={questionCount:bankCheck.meta.counts.questions,backupBytes:current.checks.find(check=>check.id==='complete-backup').meta.bytes,technicalSummary:current.summary};
   });
 
   await step('Complete manual Windows confirmations and persist them',async()=>{
