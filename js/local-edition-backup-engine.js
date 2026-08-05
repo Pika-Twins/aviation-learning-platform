@@ -1,5 +1,6 @@
 import {normalizeLearningState} from './platform-learning-store.js';
 import {validateFrozenQuestionBank} from './question-bank-contract.js';
+import {normalizeWeeklyStudyPlan} from './study-plan-engine.js';
 
 const clean=value=>String(value??'').trim();
 const object=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:{};
@@ -14,7 +15,12 @@ export const LOCAL_EDITION_AUXILIARY_KEYS=Object.freeze({study:'alp-v0.2-state',
 
 export function normalizeLocalEditionSettings(value={}){
   const settings=object(value),language=['both','en','ko'].includes(settings.language)?settings.language:'both',mode=['all','wrong','favorite'].includes(settings.mode)?settings.mode:'all';
-  return {language,mode,dailyGoal:Math.max(1,Math.min(200,Number(settings.dailyGoal)||20)),dark:Boolean(settings.dark),ownerTools:Boolean(settings.ownerTools)};
+  const normalized={language,mode,dailyGoal:Math.max(1,Math.min(200,Number(settings.dailyGoal)||20)),dark:Boolean(settings.dark),ownerTools:Boolean(settings.ownerTools)};
+  if(hasOwn(settings,'weeklyStudyPlan')&&settings.weeklyStudyPlan!=null){
+    const weeklyStudyPlan=normalizeWeeklyStudyPlan(settings.weeklyStudyPlan);
+    if(weeklyStudyPlan.id)normalized.weeklyStudyPlan=clone(weeklyStudyPlan);
+  }
+  return normalized;
 }
 
 export function normalizeLocalEditionRecent(value=[]){
@@ -44,7 +50,7 @@ export function readLocalEditionAuxiliary(storage=globalThis.localStorage){
 export function buildLocalEditionBackup({learning={},settings={},recent=[],questionBank=null,auxiliary={},exportedAt=new Date().toISOString()}={}){
   const normalizedBank=normalizeLocalEditionQuestionBank(questionBank),normalizedAuxiliary=normalizeLocalEditionAuxiliary(auxiliary);
   const payload={schemaVersion:LOCAL_EDITION_BACKUP_SCHEMA_VERSION,type:LOCAL_EDITION_BACKUP_TYPE,edition:'local',exportedAt,learning:normalizeLearningState(learning),settings:normalizeLocalEditionSettings(settings),recent:normalizeLocalEditionRecent(recent),questionBank:normalizedBank,auxiliary:normalizedAuxiliary};
-  payload.summary={answers:Object.keys(payload.learning.answers).length,wrong:payload.learning.wrong.length,favorites:payload.learning.favorites.length,flags:payload.learning.flags.length,sessions:payload.learning.sessions.length,recent:payload.recent.length,questions:normalizedBank?.questions?.length||0,activeQuestions:(normalizedBank?.questions||[]).filter(question=>question.status==='active').length,datasetId:normalizedBank?.dataset?.id||null,examHistory:normalizedAuxiliary.examHistory?.length||0};
+  payload.summary={answers:Object.keys(payload.learning.answers).length,wrong:payload.learning.wrong.length,favorites:payload.learning.favorites.length,flags:payload.learning.flags.length,sessions:payload.learning.sessions.length,recent:payload.recent.length,questions:normalizedBank?.questions?.length||0,activeQuestions:(normalizedBank?.questions||[]).filter(question=>question.status==='active').length,datasetId:normalizedBank?.dataset?.id||null,examHistory:normalizedAuxiliary.examHistory?.length||0,weeklyPlanTasks:payload.settings.weeklyStudyPlan?.days?.flatMap(day=>day.tasks||[]).length||0};
   return payload;
 }
 

@@ -13,7 +13,7 @@ let ownerToolsSetting=null;
 let ownerToolsStatus=null;
 const SETTINGS_KEY='alp.platform.settings.v1';
 const RECENT_KEY='alp.platform.recent.v1';
-const LOCAL_BANK_MANAGER_ASSETS=['local-bank-manager.html','css/local-bank-manager.css','js/local-bank-manager.js','js/local-bank-manager-engine.js','js/question-bank-schema.js','js/question-bank-contract.js','js/content-loader.js','js/local-edition-ui-mode.js','css/local-edition-ui-mode.css','pc-readiness.html','css/pc-readiness.css','js/pc-readiness.js','js/pc-readiness-engine.js','flashcards.html','css/flashcards.css','js/flashcards.js','js/flashcard-engine.js','js/platform-learning-store.js','css/styles.css','css/theme.css','js/theme-bootstrap.js'];
+const LOCAL_BANK_MANAGER_ASSETS=['local-bank-manager.html','css/local-bank-manager.css','js/local-bank-manager.js','js/local-bank-manager-engine.js','js/question-bank-schema.js','js/question-bank-contract.js','js/content-loader.js','js/local-edition-ui-mode.js','css/local-edition-ui-mode.css','pc-readiness.html','css/pc-readiness.css','js/pc-readiness.js','js/pc-readiness-engine.js','flashcards.html','css/flashcards.css','js/flashcards.js','js/flashcard-engine.js','study-plan.html','css/study-plan.css','js/study-plan.js','js/study-plan-engine.js','js/platform-spaced-repetition.js','js/platform-learning-store.js','css/styles.css','css/theme.css','js/theme-bootstrap.js'];
 let managerReady=false;
 
 function readJson(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}}
@@ -41,6 +41,14 @@ function ensureFlashcardLinks(){
   if(header){let link=header.querySelector('[data-flashcards-link]');if(!link){link=document.createElement('a');link.className='secondary-link';link.dataset.flashcardsLink='true';header.insertBefore(link,header.querySelector('.primary-link'));}link.href=href;link.textContent=label;}
   const hero=document.querySelector('.hero-actions');
   if(hero&&!hero.querySelector('[data-flashcards-link]')){const link=document.createElement('a');link.className='secondary-link';link.dataset.flashcardsLink='true';link.href=href;link.textContent=label;hero.append(link);}
+}
+
+function ensureStudyPlanLinks(){
+  const settings=readJson(SETTINGS_KEY,{}),hasPlan=Boolean(settings.weeklyStudyPlan?.days?.length),label=hasPlan?'주간 계획 열기':'주간 계획 만들기';
+  const footer=document.querySelector('.sidebar-footer');
+  if(footer){let link=footer.querySelector('[data-study-plan-link]');if(!link){link=document.createElement('a');link.dataset.studyPlanLink='true';footer.prepend(link);}link.href='study-plan.html';link.textContent=label;}
+  const hero=document.querySelector('.hero-actions');
+  if(hero&&!hero.querySelector('[data-study-plan-link]')){const link=document.createElement('a');link.className='secondary-link';link.dataset.studyPlanLink='true';link.href='study-plan.html';link.textContent=label;hero.append(link);}
 }
 
 function normalizeEmptyResumeLink(){
@@ -108,11 +116,12 @@ async function cacheManagerBeforeLinking(){
     await cache.addAll(LOCAL_BANK_MANAGER_ASSETS);
     managerReady=true;
   }catch(error){console.warn('Local bank manager offline cache unavailable:',error);managerReady=false;}
-  renderManagerLink();renderLocalBankCards();ensureFlashcardLinks();
+  renderManagerLink();renderLocalBankCards();ensureFlashcardLinks();ensureStudyPlanLinks();
 }
 
 ensureOwnerToolsControls();
 ensureFlashcardLinks();
+ensureStudyPlanLinks();
 renderManagerLink();
 syncOwnerTools();
 if(resumeContainer){new MutationObserver(normalizeEmptyResumeLink).observe(resumeContainer,{childList:true});queueMicrotask(normalizeEmptyResumeLink);setTimeout(normalizeEmptyResumeLink,500);}
@@ -120,7 +129,7 @@ exportButton?.addEventListener('click',exportLocalEdition,{capture:true});
 saveSettingsButton?.addEventListener('click',persistOwnerTools);
 const bankTargets=[document.getElementById('bankCatalog'),document.getElementById('dashboardBanks')].filter(Boolean);
 if(bankTargets.length){const observer=new MutationObserver(()=>queueMicrotask(renderLocalBankCards));bankTargets.forEach(target=>observer.observe(target,{childList:true}));queueMicrotask(renderLocalBankCards);}
-window.addEventListener('storage',()=>{renderLocalBankCards();syncOwnerTools();ensureFlashcardLinks();});
+window.addEventListener('storage',()=>{renderLocalBankCards();syncOwnerTools();ensureFlashcardLinks();ensureStudyPlanLinks();});
 cacheManagerBeforeLinking();
 
 restoreInput?.addEventListener('change',async event=>{

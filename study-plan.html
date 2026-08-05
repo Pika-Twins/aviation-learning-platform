@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <meta name="description" content="Aviation Learning Platform Local Edition 주간 학습계획" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/study-plan.css" />
+  <title>ALP Weekly Study Plan</title>
+</head>
+<body>
+  <a class="skip-link" href="#studyPlanMain">본문으로 이동</a>
+  <header class="app-header no-print">
+    <div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>Weekly Study Plan <span>Local Edition</span></h1></div>
+    <nav class="header-actions" aria-label="주요 메뉴"><a class="btn btn-secondary" href="platform.html">플랫폼 홈</a><a class="btn btn-secondary" href="index.html">일반 학습</a><a class="btn btn-secondary" href="flashcards.html">플래시카드</a><a class="btn btn-secondary" href="exam.html">모의시험</a></nav>
+  </header>
+  <main id="studyPlanMain" class="study-plan-shell">
+    <section class="study-plan-panel setup-panel">
+      <div><p class="eyebrow dark">WEEKLY WORKLOAD</p><h2>이번 주 학습량을 자동 배분합니다</h2><p class="muted">복습 예정, 오답·플래그, 미학습, 어려운 플래시카드를 분석해 날짜별 실행 목록을 생성합니다.</p></div>
+      <div class="plan-settings">
+        <label>문제은행<select id="contentSource"><option value="base">기본 샘플</option><option value="golden-airspace">Golden Airspace 포함</option></select><small id="contentSourceStatus"></small></label>
+        <label>시작일<input id="planStartDate" type="date" /></label>
+        <label>기간<select id="planDays"><option value="5">5일</option><option value="7" selected>7일</option><option value="10">10일</option><option value="14">14일</option></select></label>
+        <label>일일 문제 목표<input id="planDailyQuestions" type="number" min="5" max="100" step="5" value="20" /></label>
+        <label class="toggle-setting"><span>마지막 날 모의시험</span><input id="planIncludeExam" type="checkbox" checked /></label>
+      </div>
+      <div class="plan-actions"><button id="generatePlan" class="btn btn-primary" type="button">주간 계획 생성</button><button id="resetPlan" class="btn btn-secondary" type="button">저장 계획 초기화</button></div>
+    </section>
+
+    <section id="planOverview" class="study-plan-panel hidden" aria-live="polite">
+      <div class="overview-head"><div><p class="eyebrow dark">PLAN PROGRESS</p><h2 id="planTitle">주간 학습계획</h2><p id="planMeta" class="muted"></p></div><div class="plan-progress-ring"><strong id="planPercent">0%</strong><span>완료</span></div></div>
+      <div class="progress-track"><div id="planProgressBar" class="progress-bar"></div></div>
+      <div id="planSummary" class="plan-summary"></div>
+    </section>
+
+    <section id="planDaysContainer" class="plan-days" aria-label="날짜별 학습계획"></section>
+  </main>
+  <div id="toast" class="toast no-print" role="status"></div>
+  <script type="module" src="js/theme-bootstrap.js"></script>
+  <script type="module" src="js/study-plan.js"></script>
+</body>
+</html>
