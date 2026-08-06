@@ -56,8 +56,15 @@ export function buildMonthlyGoalPlanRecommendation({options={},forecast={},polic
 }
 
 export function attachMonthlyGoalPlanLink(plan={},recommendation={},now=Date.now()){
-  if(!recommendation.available||!recommendation.allocation)return plan;
-  return {...plan,monthlyGoal:{schemaVersion:1,linkedAt:new Date(now).toISOString(),status:{...recommendation.status},bounded:Boolean(recommendation.bounded),applied:Boolean(recommendation.applied),changes:array(recommendation.changes).map(row=>({...row})),allocation:{...recommendation.allocation}}};
+  if(!recommendation.available||!recommendation.allocation||recommendation.reason==='achieved')return plan;
+  const allocation={...recommendation.allocation},month=String(allocation.month||''),monthDays=array(plan.days).filter(day=>String(day.date||'').startsWith(month));
+  const plannedQuestions=monthDays.flatMap(day=>array(day.tasks)).filter(task=>task.type!=='flashcards').reduce((sum,task)=>sum+Math.max(0,Number(task.count)||0),0),plannedInMonthDays=monthDays.length;
+  allocation.plannedQuestions=Math.min(allocation.remainingQuestions,plannedQuestions);
+  allocation.plannedInMonthDays=plannedInMonthDays;
+  allocation.residualQuestions=Math.max(0,allocation.remainingQuestions-plannedQuestions);
+  allocation.residualActiveDays=Math.max(0,allocation.remainingActiveDays-plannedInMonthDays);
+  const bounded=Boolean(recommendation.bounded||allocation.residualQuestions||allocation.residualActiveDays);
+  return {...plan,monthlyGoal:{schemaVersion:1,linkedAt:new Date(now).toISOString(),status:{...(bounded?{id:'bounded',label:'안전 범위 내 일부 반영'}:recommendation.status)},bounded,applied:Boolean(recommendation.applied),changes:array(recommendation.changes).map(row=>({...row})),allocation}};
 }
 
 export function buildMonthlyGoalLinkedWeeklyStudyPlan({bank={},state={},options={},forecast={},policy={},now=Date.now()}={}){
