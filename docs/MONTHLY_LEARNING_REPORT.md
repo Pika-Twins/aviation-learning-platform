@@ -77,6 +77,23 @@ Chapter trends combine:
 
 The report links each chapter directly to adaptive remediation.
 
+## Print and PDF retention
+
+After selecting the report window, use `인쇄·PDF 저장` to open the browser print dialog.
+
+The print workflow:
+
+- prints only the monthly report panel
+- adds the active question-bank label, analysis range, generated time, and summary
+- uses an A4 portrait layout
+- prevents monthly rows and weak-chapter rows from splitting across pages
+- changes the browser document title to a predictable PDF filename
+- restores the original screen and document title after printing or cancellation
+
+The dedicated print layout is activated only by the report button. Normal browser printing elsewhere in the platform is not redirected to the monthly report.
+
+Detailed guidance: [`MONTHLY_LEARNING_REPORT_PRINT.md`](MONTHLY_LEARNING_REPORT_PRINT.md)
+
 ## Dataset isolation
 
 The report uses the active question bank as its context.
@@ -101,6 +118,7 @@ The same evidence may exist in more than one Local Edition store.
 The following assets are included in the PWA app shell:
 
 - `js/monthly-learning-report-engine.js`
+- `js/monthly-learning-report-print.js`
 - `js/platform-monthly-learning-report-ui.js`
 - `css/monthly-learning-report.css`
 
@@ -115,5 +133,7 @@ Automated coverage verifies:
 - elapsed-day pace comparison
 - monthly totals and weighted averages
 - persistent weak-chapter ordering
+- print metadata, document-title restoration, and explicit print-request scoping
+- A4 print isolation and page-break contracts
 - analytics mounting and responsive UI contracts
 - syntax and offline app-shell inclusion
