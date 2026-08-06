@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Changed
+- Refocused the Local Edition v1.0 experience on a simple PDF-to-CBT workflow: title, PDF, automatic extraction, review, and immediate study.
+- Removed flashcard and weekly-plan links and flashcard analytics mounting from the normal learner shell while retaining legacy source files for compatibility.
+- Simplified the platform home around PDF import, personal question banks, study, mock exams, wrong answers, favorites, learning records, and backup.
+
+### Added
+- Added direct PDF.js text extraction inside the primary PDF import screen.
+- Added English and Korean question parsing, including Korean question, answer, explanation, page, and circled-choice markers.
+- Added source-language detection, Korean-only dataset mode, bilingual English/Korean review, and optional browser-native translation attempts.
+- Added one-screen editable review, resumable conversion drafts, canonical frozen-v1 bank generation, direct Local Edition replacement, JSON export, and automated tests.
+- Added the `SIMPLE_PDF_TO_CBT.md` product and data-flow specification.
+
 ### Added
 - Added monthly goal-linked regular and adaptive weekly-plan generation using the active dataset's remaining question and activity-day targets.
 - Added bounded workload increases of up to 15 questions and 3 days for regular plans, and 5 questions and 2 days after adaptive recommendations.

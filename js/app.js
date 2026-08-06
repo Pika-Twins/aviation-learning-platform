@@ -56,6 +56,7 @@ let sessionQuestions = [];
 let selectedChoice = null;
 let checked = false;
 let deferredPrompt = null;
+let bankLanguageMode = 'bilingual';
 
 const el = id => document.getElementById(id);
 
@@ -88,6 +89,8 @@ async function init() {
     const response = await fetch('data/questions.json');
     if (!response.ok) throw new Error('Question data unavailable');
     const data = await response.json();
+    bankLanguageMode = data.dataset?.languageMode || 'bilingual';
+    if (bankLanguageMode === 'ko') state.language = 'ko';
     engine = new QuestionEngine(data);
     questions = engine.questions.map(q => ({
       ...q,
@@ -108,6 +111,8 @@ async function init() {
   }
 
   bindEvents();
+  const languageToggle = el('langToggle');
+  if (languageToggle && bankLanguageMode === 'ko') { languageToggle.classList.add('hidden'); languageToggle.setAttribute('aria-hidden', 'true'); }
   populateFilters();
   applyLanguage();
   updateStats();
@@ -117,6 +122,7 @@ async function init() {
 
 function bindEvents() {
   el('langToggle').addEventListener('click', () => {
+    if (bankLanguageMode === 'ko') return;
     state.language = state.language === 'ko' ? 'en' : 'ko';
     saveState();
     populateFilters();
