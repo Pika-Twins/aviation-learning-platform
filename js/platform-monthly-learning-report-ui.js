@@ -91,7 +91,7 @@ function cleanupPrint(){
 function requestPrint(){
   printRequested=true;
   if(!preparePrint()){printRequested=false;return;}
-  const invoke=()=>{try{window.print()}finally{cleanupPrint()}};
+  const invoke=()=>{try{window.print()}catch(error){cleanupPrint();throw error}};
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(invoke);else invoke();
 }
 
