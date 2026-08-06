@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/theme.css" />
   <link rel="stylesheet" href="css/study-plan.css" />
+  <link rel="stylesheet" href="css/study-plan-monthly-goal.css" />
   <title>ALP Weekly Study Plan</title>
 </head>
 <body>
@@ -31,11 +32,19 @@
       <div class="plan-actions"><button id="generatePlan" class="btn btn-primary" type="button">주간 계획 생성</button><button id="resetPlan" class="btn btn-secondary" type="button">저장 계획 초기화</button></div>
     </section>
 
+    <section id="monthlyGoalPlanPanel" class="study-plan-panel monthly-goal-plan-panel" aria-labelledby="monthlyGoalPlanHeading" aria-live="polite">
+      <div class="monthly-goal-plan-head"><div><p class="eyebrow dark">MONTHLY GOAL LINK</p><h2 id="monthlyGoalPlanHeading">월간 목표를 이번 계획에 반영</h2><p id="monthlyGoalPlanDetail" class="muted">저장된 월간 목표와 현재 학습 속도를 확인하고 있습니다.</p></div><span id="monthlyGoalPlanStatus" class="monthly-goal-plan-status" data-status="not-set">확인 중</span></div>
+      <div class="monthly-goal-plan-grid"><section><h3>남은 월간 목표</h3><div id="monthlyGoalPlanMetrics" class="monthly-goal-plan-metrics"></div></section><section><h3>이번 계획 자동 조정</h3><div id="monthlyGoalPlanChanges" class="monthly-goal-plan-changes"></div></section></div>
+      <p id="monthlyGoalPlanResidual" class="monthly-goal-plan-residual hidden"></p>
+      <div class="monthly-goal-plan-actions"><label class="monthly-goal-plan-toggle" for="planUseMonthlyGoal"><input id="planUseMonthlyGoal" type="checkbox" checked><span>계획 생성 시 월간 목표 자동 반영</span></label><div class="monthly-goal-plan-links"><a class="btn btn-secondary" href="platform.html#analytics">월간 목표 확인</a></div></div>
+      <p class="monthly-goal-plan-note">일반 계획은 기존 설정 대비 최대 15문제·3일, 적응형 계획은 최대 5문제·2일까지만 늘립니다. 안전 범위를 넘는 격차는 다음 계획에 남겨 둡니다.</p>
+    </section>
+
     <section id="adaptivePlanPanel" class="study-plan-panel adaptive-plan-panel hidden" aria-labelledby="adaptivePlanHeading" aria-live="polite">
       <div class="adaptive-plan-head"><div><p class="eyebrow dark">ADAPTIVE NEXT PLAN</p><h2 id="adaptivePlanHeading">다음 계획 자동 조정</h2><p id="adaptivePlanDetail" class="muted">현재 계획의 실행 결과를 분석하고 있습니다.</p></div><div class="adaptive-plan-status"><strong id="adaptivePlanStrategy">분석 중</strong><span id="adaptivePlanConfidence">근거 확인 중</span></div></div>
       <div id="adaptivePlanMetrics" class="adaptive-plan-metrics" aria-label="현재 계획 분석 요약"></div>
       <div class="adaptive-plan-grid"><section><h3>추천 변경</h3><div id="adaptivePlanChanges" class="adaptive-plan-changes"></div></section><section><h3>우선 단원</h3><div id="adaptivePlanFocus" class="adaptive-plan-focus"></div></section></div>
-      <div class="adaptive-plan-actions"><p>새 계획을 생성하면 현재 계획은 백업에 남지 않고 새 계획으로 교체됩니다. 필요하면 먼저 전체 백업을 저장하세요.</p><button id="generateAdaptivePlan" class="btn btn-primary" type="button">추천 설정으로 다음 계획 생성</button></div>
+      <div class="adaptive-plan-actions"><p>새 계획을 생성하면 현재 계획 결과는 계획 이력에 자동 보관됩니다.</p><button id="generateAdaptivePlan" class="btn btn-primary" type="button">추천 설정으로 다음 계획 생성</button></div>
     </section>
 
     <section id="planOverview" class="study-plan-panel hidden" aria-live="polite">

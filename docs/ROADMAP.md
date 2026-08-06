@@ -34,13 +34,14 @@ Delivered or in active development:
 - Monthly learning reports with 3, 6, and 12-month volume, accuracy, active-day, exam, flashcard, plan-execution, and persistent chapter trends
 - A4 monthly-report printing and browser PDF retention with dataset, range, generated-time, page-break, and automatic screen-restoration controls
 - [Dataset-specific monthly learning goals](MONTHLY_LEARNING_GOALS.md) with recent-history recommendations, month-end forecasts, remaining daily pace, print support, and backup retention
+- [Monthly goal-linked weekly plans](MONTHLY_GOAL_LINKED_STUDY_PLAN.md) with bounded regular and adaptive workload adjustments, month-boundary protection, residual carryover, and backup retention
 
 Next candidates:
 
-- Full browser automation for the flashcard, analytics, study-plan, adaptive-regeneration, history, monthly-report, print-state, and monthly-goal journeys
+- Full browser automation for the flashcard, analytics, study-plan, adaptive-regeneration, history, monthly-report, print-state, monthly-goal, and goal-linked-plan journeys
 - Improved keyboard and screen-reader acceptance rehearsal
 - Optional learner-controlled adaptation sensitivity presets
-- Goal-aware weekly plan generation that can translate the remaining monthly target into the next weekly workload
+- Month rollover summaries that close the previous goal and recommend the next month's target
 
 ## v1.1 Content operations
 
