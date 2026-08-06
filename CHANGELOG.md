@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Added
+- Added monthly goal-linked regular and adaptive weekly-plan generation using the active dataset's remaining question and activity-day targets.
+- Added bounded workload increases of up to 15 questions and 3 days for regular plans, and 5 questions and 2 days after adaptive recommendations.
+- Added month-boundary protection, objective-only generated-workload accounting, residual target carryover, user opt-out controls, and linked-plan summaries.
+- Added complete-backup retention, corrected previous-plan archival ordering, explicit offline study-plan assets, documentation, and automated engine and integration contracts without introducing a new LocalStorage key or backup schema.
 - Added dataset-specific monthly question, active-day, and accuracy goals inside the existing platform settings store.
 - Added recommendations from up to three completed activity months, month-end question and active-day projections, and current cumulative accuracy evaluation.
 - Added remaining-days and required-daily-attempt guidance with achieved, on-track, attention, behind, and evidence-wait forecast states.
