@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Added
+- Added A4 monthly learning report printing and browser PDF retention from the existing 3, 6, and 12-month analytics view.
+- Added print-only dataset, analysis-range, generated-time, and summary metadata plus predictable PDF document titles.
+- Added isolated report printing that hides navigation, unrelated analytics, controls, and remediation actions while preventing monthly and weak-chapter rows from splitting across pages.
+- Added automatic document-title and screen-state restoration, offline print metadata assets, documentation, and print contracts without changing LocalStorage or backup schemas.
 - Added 3, 6, and 12-month Local Edition learning reports that combine objective attempts, active days, flashcard ratings, mock exams, and weekly-plan outcomes.
 - Added elapsed-day-adjusted current-month study pace, month-over-month improvement classification, weighted long-term averages, and persistent weak-chapter remediation links.
 - Added duplicate protection across detailed attempts, latest-answer fallback, platform exam sessions, and detailed exam history, with active-question-bank dataset isolation.
