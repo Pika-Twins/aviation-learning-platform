@@ -4,54 +4,58 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#0b1f3a" />
+  <meta name="description" content="PDF 문제은행을 CBT 문제은행으로 변환합니다." />
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/theme.css" />
   <link rel="stylesheet" href="css/pdf-import.css" />
-  <title>ALP PDF Import</title>
+  <title>PDF 문제은행 만들기 — ALP</title>
 </head>
 <body>
-<header class="app-header"><div><p class="eyebrow">AVIATION LEARNING PLATFORM</p><h1>PDF Import <span>Text Parser</span></h1></div><nav class="header-actions"><a class="btn btn-secondary" href="pdf-ocr.html">PDF OCR</a><a class="btn btn-secondary" href="pdf-page-render.html">PDF Page Renderer</a><a class="btn btn-secondary" href="figure-crop.html">Figure Crop</a><a class="btn btn-secondary" href="import.html">JSON Import</a><a class="btn btn-secondary" href="content-studio.html">Content Studio</a><a class="btn btn-secondary" href="rc-status.html">Release Status</a></nav></header>
-<main class="pdf-import-shell">
-  <section class="panel pdf-intake-hero"><div><p class="eyebrow dark">SOURCE INTAKE</p><h2>PDF를 검수 가능한 Draft Batch로 준비합니다</h2><p class="muted">파일은 브라우저 밖으로 전송되지 않습니다. 체크섬과 출처 메타데이터를 생성하고, 텍스트 레이어 또는 OCR 결과를 문항 후보로 분석하며 필요한 페이지를 Figure Crop용 이미지로 직접 렌더링할 수 있습니다.</p></div><label class="btn btn-primary" for="pdfFile">PDF 선택</label><input id="pdfFile" class="visually-hidden" type="file" accept="application/pdf,.pdf" /></section>
-  <section class="pdf-import-grid">
-    <form id="pdfIntakeForm" class="panel" novalidate>
-      <div class="section-head"><div><p class="eyebrow dark">IMPORT MANIFEST</p><h2>출처 정보</h2></div><span id="pdfState" class="pdf-state">파일 대기</span></div>
-      <div class="pdf-form-grid">
-        <label class="span-2">파일명<input id="pdfFileName" readonly /></label>
-        <label>문제은행 ID<input id="pdfBankId" value="FAA-ATP" required /></label>
-        <label>예상 문항 수<input id="pdfQuestionCount" type="number" min="1" value="10" /></label>
-        <label class="span-2">자료 제목<input id="pdfTitle" /></label>
-        <label>출판사<input id="pdfPublisher" /></label>
-        <label>판본<input id="pdfEdition" /></label>
-        <label>시작 페이지<input id="pdfPageStart" type="number" min="1" value="1" /></label>
-        <label>종료 페이지<input id="pdfPageEnd" type="number" min="1" value="1" /></label>
-        <label class="span-2">SHA-256 체크섬<input id="pdfChecksum" readonly /></label>
-      </div>
-      <div id="pdfMessages" class="pdf-messages" role="status"></div>
-      <div class="pdf-actions"><button id="buildIntake" class="btn btn-primary" type="submit">Intake 생성</button><button id="downloadIntake" class="btn btn-secondary" type="button" disabled>Intake JSON</button><button id="downloadDraft" class="btn btn-secondary" type="button" disabled>빈 Draft JSON</button></div>
-    </form>
-    <aside class="panel pdf-preview-panel">
-      <div class="section-head"><div><p class="eyebrow dark">LOCAL PREVIEW</p><h2>PDF 미리보기</h2></div><span id="pdfFileSize">0 MB</span></div>
-      <object id="pdfPreview" type="application/pdf"><div class="empty-state">PDF를 선택하면 브라우저에서 미리볼 수 있습니다.</div></object>
-    </aside>
+<header class="app-header simple-import-header">
+  <div><p class="eyebrow">AVIATION LEARNING PLATFORM · LOCAL EDITION</p><h1>PDF 문제은행 만들기</h1></div>
+  <nav class="header-actions"><a class="btn btn-secondary" href="platform.html">플랫폼 홈</a><a class="btn btn-secondary" href="local-bank-manager.html">내 문제은행 관리</a></nav>
+</header>
+<main class="simple-pdf-shell">
+  <section class="simple-import-hero">
+    <div><p class="eyebrow dark">PDF → CBT</p><h2>제목과 PDF만 선택하세요</h2><p>PDF의 텍스트를 자동으로 읽고 문제·보기·정답·해설을 분리합니다. 한글 PDF는 한글 CBT로, 영어 PDF는 영어 원문과 한글 번역을 함께 검수한 뒤 저장합니다.</p></div>
+    <div class="flow-chips" aria-label="변환 과정"><span>1. PDF 선택</span><span>2. 자동 추출</span><span>3. 간단 검수</span><span>4. CBT 저장</span></div>
   </section>
-  <section class="panel pdf-parser-panel">
-    <div class="section-head"><div><p class="eyebrow dark">TEXT-LAYER / OCR ASSISTED PARSER</p><h2>PDF 텍스트를 문항 후보로 분석</h2><p class="muted">PDF 뷰어에서 텍스트를 복사해 붙여넣거나 TXT 파일을 불러오세요. 이미지 PDF는 PDF OCR 작업공간에서 페이지별 추출·검수를 완료한 뒤 Parsed Draft 검수로 전달할 수 있습니다.</p></div><div class="pdf-actions"><a class="btn btn-secondary" href="pdf-ocr.html">이미지 PDF OCR</a><label class="btn btn-secondary" for="pdfTextFile">TXT 불러오기</label><input id="pdfTextFile" class="visually-hidden" type="file" accept="text/plain,.txt" /><button id="clearPdfText" class="btn btn-secondary" type="button">텍스트 지우기</button></div></div>
-    <div class="parser-controls">
-      <label>ID Prefix<input id="pdfParserPrefix" value="PDF" /></label>
-      <label>시작 번호<input id="pdfParserStart" type="number" min="1" value="1" /></label>
-      <button id="parsePdfText" class="btn btn-primary" type="button">문항 후보 분석</button>
-      <button id="downloadParsedDraft" class="btn btn-secondary" type="button" disabled>Parsed Draft JSON</button>
-      <a id="openParsedReview" class="btn btn-secondary hidden" href="pdf-review.html">Parsed Draft 검수</a>
+
+  <section class="panel import-source-card" aria-labelledby="sourceHeading">
+    <div class="section-head"><div><p class="eyebrow dark">STEP 1</p><h2 id="sourceHeading">문제은행 정보</h2></div><span id="pdfState" class="pdf-state">파일 대기</span></div>
+    <div class="simple-source-grid">
+      <label class="span-2">문제은행 제목<input id="pdfTitle" type="text" autocomplete="off" placeholder="예: 티웨이항공 2025 필기시험 복기" /></label>
+      <label class="span-2 file-drop" for="pdfFile"><strong>PDF 파일 선택</strong><span id="pdfFileName">선택된 파일 없음</span><small>텍스트 PDF는 바로 추출합니다. 스캔 PDF는 OCR 안내를 표시합니다.</small></label>
+      <input id="pdfFile" class="visually-hidden" type="file" accept="application/pdf,.pdf" />
+      <label>원문 언어<select id="pdfLanguage"><option value="auto">자동 판별</option><option value="en">영어</option><option value="ko">한글</option></select></label>
+      <label>페이지 범위<input id="pdfPageRange" type="text" value="전체" readonly /></label>
     </div>
-    <label class="parser-text-label" for="pdfExtractedText">추출 텍스트</label>
-    <textarea id="pdfExtractedText" class="parser-textarea" spellcheck="false" placeholder="--- Page 12 ---&#10;Q1. What is the base of Class A airspace?&#10;A. 12,000 feet AGL.&#10;B. 14,500 feet MSL.&#10;C. FL 180.&#10;Answer: C&#10;Explanation: Class A begins at FL 180."></textarea>
-    <div id="parserSummary" class="pdf-summary parser-summary"></div>
-    <div id="parserCandidates" class="parser-candidates"></div>
-    <p id="parserLimitNotice" class="muted hidden">성능을 위해 화면에는 처음 50개 후보만 표시되며, 다운로드 JSON에는 전체 후보가 포함됩니다.</p>
+    <div id="pdfMessages" class="pdf-messages" role="status"></div>
+    <div class="simple-actions"><button id="extractPdf" class="btn btn-primary" type="button" disabled>PDF 자동 변환</button><button id="resetImport" class="btn btn-secondary" type="button">처음부터</button><a id="openOcr" class="btn btn-secondary hidden" href="pdf-ocr.html">스캔 PDF OCR 열기</a></div>
+    <div id="extractProgress" class="extract-progress hidden" aria-live="polite"><div><i id="extractProgressBar"></i></div><span id="extractProgressText">준비 중</span></div>
   </section>
-  <section class="panel"><div class="section-head"><div><p class="eyebrow dark">PIPELINE STATUS</p><h2>Draft 생성 결과</h2></div><div class="header-actions"><a class="btn btn-secondary" href="pdf-ocr.html">PDF OCR</a><a class="btn btn-secondary" href="pdf-page-render.html">PDF 페이지 렌더링</a><a class="btn btn-secondary" href="figure-crop.html">Figure 추출</a><a id="openContentStudio" class="btn btn-secondary hidden" href="content-studio.html">Content Studio 열기</a></div></div><div id="pdfSummary" class="pdf-summary"><div class="empty-state">아직 생성된 Intake가 없습니다.</div></div></section>
+
+  <section id="extractSummaryPanel" class="panel hidden" aria-labelledby="summaryHeading">
+    <div class="section-head"><div><p class="eyebrow dark">STEP 2</p><h2 id="summaryHeading">자동 추출 결과</h2></div><button id="reparseText" class="btn btn-secondary" type="button">텍스트 다시 분석</button></div>
+    <div id="parserSummary" class="pdf-summary parser-summary"></div>
+    <details class="raw-text-details"><summary>추출된 PDF 텍스트 확인</summary><textarea id="pdfExtractedText" class="parser-textarea" spellcheck="false"></textarea></details>
+    <div id="translationNotice" class="translation-notice hidden"></div>
+    <div class="simple-actions"><button id="translateAll" class="btn btn-secondary hidden" type="button">한글 자동 번역 시도</button></div>
+  </section>
+
+  <section id="reviewPanel" class="panel hidden" aria-labelledby="reviewHeading">
+    <div class="section-head"><div><p class="eyebrow dark">STEP 3</p><h2 id="reviewHeading">문제 검수</h2><p class="muted">틀린 부분만 수정하고 정답을 확인하세요. 모든 필수 항목이 채워지면 저장할 수 있습니다.</p></div><span id="reviewStatus" class="pdf-state">검수 대기</span></div>
+    <div id="parserCandidates" class="simple-review-list"></div>
+    <p id="parserLimitNotice" class="muted hidden"></p>
+  </section>
+
+  <section id="savePanel" class="panel save-bank-panel hidden" aria-labelledby="saveHeading">
+    <div><p class="eyebrow dark">STEP 4</p><h2 id="saveHeading">CBT 문제은행 저장</h2><p id="saveSummary">검수를 완료하면 현재 브라우저의 개인 문제은행으로 저장됩니다.</p></div>
+    <div class="simple-actions"><button id="saveQuestionBank" class="btn btn-primary" type="button" disabled>내 문제은행으로 저장</button><button id="downloadQuestionBank" class="btn btn-secondary" type="button" disabled>문제은행 JSON 저장</button></div>
+  </section>
+
+  <section class="simple-boundary-note"><strong>개인정보와 PDF는 외부 서버로 전송하지 않습니다.</strong><span>영문 자동 번역은 브라우저의 내장 번역 기능이 지원되는 경우에만 실행됩니다. 지원되지 않으면 한글 번역 칸을 직접 수정한 뒤 저장할 수 있습니다.</span></section>
 </main>
 <div id="toast" class="toast" role="status"></div>
 <script type="module" src="js/platform-shell.js"></script>

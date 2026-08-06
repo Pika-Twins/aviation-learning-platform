@@ -35,7 +35,7 @@ test('preserves multiline question and choice continuations',()=>{
 
 test('flags unresolved answer and page evidence',()=>{
   const [question]=parsePdfQuestionText(`Q3. Select the correct statement.\nA. First.\nB. Second.`);
-  assert.deepEqual(question.review.issues.sort(),['answer-unresolved','page-unresolved']);
+  assert.deepEqual(question.review.issues.sort(),['answer-unresolved','choices-incomplete','explanation-missing','page-unresolved']);
   assert.equal(question.status,'review');
 });
 
@@ -53,6 +53,15 @@ Answer: 1`,{bankId:'FAA'});
   assert.equal(questions[0].question.en,'Select the correct altitude.');
   assert.equal(questions[0].choices.length,2);
   assert.equal(questions[0].answer,1);
+});
+
+test('parses Korean question, circled choices, answer, and explanation markers',()=>{
+  const [question]=parsePdfQuestionText(`--- 페이지 4 ---\n문제 1. 다음 중 옳은 것은?\n① 첫 번째 보기\n② 두 번째 보기\n③ 세 번째 보기\n④ 네 번째 보기\n정답: 3\n해설: 세 번째가 정답이다.`,{bankId:'KOR',sourceLanguage:'ko'});
+  assert.equal(question.question.ko,'다음 중 옳은 것은?');
+  assert.equal(question.choices.length,4);
+  assert.equal(question.answer,2);
+  assert.equal(question.source.page,4);
+  assert.match(question.explanation.ko,/세 번째/);
 });
 
 test('summarizes and packages parsed drafts against intake evidence',()=>{

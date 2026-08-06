@@ -2,7 +2,6 @@ import {buildLocalEditionBackup,readLocalEditionAuxiliary,restoreLocalEditionBac
 import {readPlatformLearningState} from './platform-learning-store.js';
 import {describeQuestionBankSource,readLocalQuestionBank} from './content-loader.js';
 import {applyOwnerToolVisibility,readLocalEditionUiMode,writeLocalEditionUiMode} from './local-edition-ui-mode.js';
-import {mountFlashcardAnalytics} from './platform-flashcard-analytics-ui.js';
 
 const restoreInput=document.getElementById('restoreDataInput');
 const exportButton=document.getElementById('exportData');
@@ -14,7 +13,7 @@ let ownerToolsSetting=null;
 let ownerToolsStatus=null;
 const SETTINGS_KEY='alp.platform.settings.v1';
 const RECENT_KEY='alp.platform.recent.v1';
-const LOCAL_BANK_MANAGER_ASSETS=['local-bank-manager.html','css/local-bank-manager.css','js/local-bank-manager.js','js/local-bank-manager-engine.js','js/question-bank-schema.js','js/question-bank-contract.js','js/content-loader.js','js/local-edition-ui-mode.js','css/local-edition-ui-mode.css','pc-readiness.html','css/pc-readiness.css','js/pc-readiness.js','js/pc-readiness-engine.js','flashcards.html','css/flashcards.css','js/flashcards.js','js/flashcard-engine.js','css/flashcard-analytics.css','js/platform-flashcard-analytics.js','js/platform-flashcard-analytics-ui.js','study-plan.html','css/study-plan.css','js/study-plan.js','js/study-plan-engine.js','js/platform-spaced-repetition.js','js/platform-learning-store.js','css/styles.css','css/theme.css','js/theme-bootstrap.js'];
+const LOCAL_BANK_MANAGER_ASSETS=['local-bank-manager.html','css/local-bank-manager.css','js/local-bank-manager.js','js/local-bank-manager-engine.js','js/question-bank-schema.js','js/question-bank-contract.js','js/content-loader.js','js/local-edition-ui-mode.js','css/local-edition-ui-mode.css','pc-readiness.html','css/pc-readiness.css','js/pc-readiness.js','js/pc-readiness-engine.js','pdf-import.html','css/pdf-import.css','js/pdf-import.js','js/simple-pdf-cbt-engine.js','js/pdf-question-parser.js','js/pdfjs-loader.js','css/styles.css','css/theme.css','js/theme-bootstrap.js'];
 let managerReady=false;
 
 function readJson(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}}
@@ -25,31 +24,13 @@ function ensureOwnerToolsControls(){
   if(!document.querySelector('link[data-local-edition-ui-mode]')){
     const link=document.createElement('link');link.rel='stylesheet';link.href='css/local-edition-ui-mode.css';link.dataset.localEditionUiMode='true';document.head.append(link);
   }
-  for(const link of document.querySelectorAll('.sidebar-footer a[href="pdf-import.html"],.sidebar-footer a[href="advanced-tools.html"],.hero-actions a[href="pdf-import.html"]'))link.dataset.ownerTool='true';
+  for(const link of document.querySelectorAll('.sidebar-footer a[href="advanced-tools.html"]'))link.dataset.ownerTool='true';
   const settingsPanel=document.querySelector('.settings-panel');
   if(!settingsPanel)return;
   settingsPanel.querySelector('a[href="advanced-tools.html"]')?.remove();
-  if(!document.getElementById('ownerToolsPreference'))settingsPanel.insertAdjacentHTML('beforeend',`<div class="settings-divider"></div><section id="ownerToolsPreference" class="owner-tools-preference" aria-labelledby="ownerToolsHeading"><div><h3 id="ownerToolsHeading">개인 문제은행 관리</h3><p class="settings-note">문제은행 교체·진단은 항상 사용할 수 있고, 제작·검수 도구는 필요할 때만 표시합니다.</p></div><div class="settings-actions"><a class="secondary-link" href="local-bank-manager.html">내 문제은행 관리</a><a class="secondary-link" href="pc-readiness.html">PC 준비 상태 점검</a></div><label class="toggle-row owner-mode-toggle" for="ownerToolsSetting"><span class="owner-mode-copy"><strong>제작·검수 도구 표시</strong><small>PDF 변환, 콘텐츠 제작, 검수와 릴리스 도구를 엽니다.</small></span><input id="ownerToolsSetting" type="checkbox" /></label><p id="ownerToolsStatus" class="settings-note" role="status"></p><div id="ownerToolsLinks" class="owner-tools-panel" data-owner-tool hidden aria-hidden="true"><a class="secondary-link" href="pdf-import.html">PDF·JSON 문제 가져오기</a><a class="secondary-link" href="advanced-tools.html">고급 제작·검수 도구</a></div></section>`);
+  if(!document.getElementById('ownerToolsPreference'))settingsPanel.insertAdjacentHTML('beforeend',`<div class="settings-divider"></div><section id="ownerToolsPreference" class="owner-tools-preference" aria-labelledby="ownerToolsHeading"><div><h3 id="ownerToolsHeading">개인 문제은행 관리</h3><p class="settings-note">PDF 문제은행 만들기와 관리 기능은 항상 사용할 수 있습니다. 고급 제작 도구만 필요할 때 표시합니다.</p></div><div class="settings-actions"><a class="secondary-link" href="pdf-import.html">PDF 문제은행 만들기</a><a class="secondary-link" href="local-bank-manager.html">내 문제은행 관리</a><a class="secondary-link" href="pc-readiness.html">PC 준비 상태 점검</a></div><label class="toggle-row owner-mode-toggle" for="ownerToolsSetting"><span class="owner-mode-copy"><strong>고급 제작 도구 표시</strong><small>콘텐츠 제작, 정밀 검수와 릴리스 도구를 엽니다.</small></span><input id="ownerToolsSetting" type="checkbox" /></label><p id="ownerToolsStatus" class="settings-note" role="status"></p><div id="ownerToolsLinks" class="owner-tools-panel" data-owner-tool hidden aria-hidden="true"><a class="secondary-link" href="advanced-tools.html">고급 제작·검수 도구</a></div></section>`);
   ownerToolsSetting=document.getElementById('ownerToolsSetting');
   ownerToolsStatus=document.getElementById('ownerToolsStatus');
-}
-
-function ensureFlashcardLinks(){
-  const learning=readPlatformLearningState(localStorage),hasResume=Boolean(learning.resume?.flashcards?.questionIds?.length&&learning.resume.flashcards.index<learning.resume.flashcards.questionIds.length),href=hasResume?'flashcards.html?resume=1':'flashcards.html',label=hasResume?'플래시카드 이어보기':'플래시카드';
-  const footer=document.querySelector('.sidebar-footer');
-  if(footer){let link=footer.querySelector('[data-flashcards-link]');if(!link){link=document.createElement('a');link.dataset.flashcardsLink='true';footer.prepend(link);}link.href=href;link.textContent=label;}
-  const header=document.querySelector('.header-actions');
-  if(header){let link=header.querySelector('[data-flashcards-link]');if(!link){link=document.createElement('a');link.className='secondary-link';link.dataset.flashcardsLink='true';header.insertBefore(link,header.querySelector('.primary-link'));}link.href=href;link.textContent=label;}
-  const hero=document.querySelector('.hero-actions');
-  if(hero&&!hero.querySelector('[data-flashcards-link]')){const link=document.createElement('a');link.className='secondary-link';link.dataset.flashcardsLink='true';link.href=href;link.textContent=label;hero.append(link);}
-}
-
-function ensureStudyPlanLinks(){
-  const settings=readJson(SETTINGS_KEY,{}),hasPlan=Boolean(settings.weeklyStudyPlan?.days?.length),label=hasPlan?'주간 계획 열기':'주간 계획 만들기';
-  const footer=document.querySelector('.sidebar-footer');
-  if(footer){let link=footer.querySelector('[data-study-plan-link]');if(!link){link=document.createElement('a');link.dataset.studyPlanLink='true';footer.prepend(link);}link.href='study-plan.html';link.textContent=label;}
-  const hero=document.querySelector('.hero-actions');
-  if(hero&&!hero.querySelector('[data-study-plan-link]')){const link=document.createElement('a');link.className='secondary-link';link.dataset.studyPlanLink='true';link.href='study-plan.html';link.textContent=label;hero.append(link);}
 }
 
 function normalizeEmptyResumeLink(){
@@ -75,7 +56,7 @@ function syncOwnerTools(){
   const {ownerTools}=readLocalEditionUiMode(localStorage);
   if(ownerToolsSetting)ownerToolsSetting.checked=ownerTools;
   applyOwnerToolVisibility(document,ownerTools);
-  if(ownerToolsStatus)ownerToolsStatus.textContent=ownerTools?'제작·검수 도구가 표시됩니다. 일상 학습이 끝나면 다시 숨길 수 있습니다.':'학습에 필요한 메뉴만 표시 중입니다. 문제 제작이나 PDF 변환이 필요할 때만 켜세요.';
+  if(ownerToolsStatus)ownerToolsStatus.textContent=ownerTools?'고급 제작·검수 도구가 표시됩니다.':'PDF 가져오기, 학습, 시험, 백업 중심의 기본 화면입니다.';
 }
 
 function persistOwnerTools(){
@@ -90,8 +71,8 @@ function managerLinkMarkup(className='secondary-link'){
 
 function localBankMarkup(type,source){
   const title=escapeHtml(source.label),count=source.questionCount,signature=escapeHtml(`${source.bank.dataset?.id}|${count}|${managerReady?'manager':'basic'}`);
-  if(type==='catalog')return `<article class="catalog-card local-question-bank-card" data-local-bank-signature="${signature}"><p class="eyebrow">LOCAL EDITION</p><h3>${title}</h3><p>이 브라우저에 저장된 개인 문제은행입니다.</p><div class="bank-progress"><i style="width:0%"></i></div><footer><span>${count} questions</span><span><a class="primary-link" href="index.html?source=base">학습</a> <a class="secondary-link" href="flashcards.html">카드</a> <a class="secondary-link" href="exam.html?source=base">시험</a>${managerLinkMarkup()}</span></footer></article>`;
-  return `<article class="bank-row local-question-bank-row" data-local-bank-signature="${signature}"><span><strong>Local Edition · ${title}</strong><small>현재 브라우저에 저장된 개인 문제은행</small></span><span><a class="primary-link" href="index.html?source=base">${count}문제 학습</a> <a class="secondary-link" href="flashcards.html">플래시카드</a>${managerLinkMarkup()}</span></article>`;
+  if(type==='catalog')return `<article class="catalog-card local-question-bank-card" data-local-bank-signature="${signature}"><p class="eyebrow">LOCAL EDITION</p><h3>${title}</h3><p>PDF에서 만든 개인 CBT 문제은행입니다.</p><div class="bank-progress"><i style="width:0%"></i></div><footer><span>${count} questions</span><span><a class="primary-link" href="index.html?source=base">학습</a> <a class="secondary-link" href="exam.html?source=base">모의시험</a>${managerLinkMarkup()}</span></footer></article>`;
+  return `<article class="bank-row local-question-bank-row" data-local-bank-signature="${signature}"><span><strong>Local Edition · ${title}</strong><small>PDF에서 변환한 개인 CBT 문제은행</small></span><span><a class="primary-link" href="index.html?source=base">${count}문제 학습</a> <a class="secondary-link" href="exam.html?source=base">모의시험</a>${managerLinkMarkup()}</span></article>`;
 }
 
 function renderManagerLink(){
@@ -117,13 +98,10 @@ async function cacheManagerBeforeLinking(){
     await cache.addAll(LOCAL_BANK_MANAGER_ASSETS);
     managerReady=true;
   }catch(error){console.warn('Local bank manager offline cache unavailable:',error);managerReady=false;}
-  renderManagerLink();renderLocalBankCards();ensureFlashcardLinks();ensureStudyPlanLinks();
+  renderManagerLink();renderLocalBankCards();
 }
 
 ensureOwnerToolsControls();
-ensureFlashcardLinks();
-ensureStudyPlanLinks();
-mountFlashcardAnalytics();
 renderManagerLink();
 syncOwnerTools();
 if(resumeContainer){new MutationObserver(normalizeEmptyResumeLink).observe(resumeContainer,{childList:true});queueMicrotask(normalizeEmptyResumeLink);setTimeout(normalizeEmptyResumeLink,500);}
@@ -131,7 +109,7 @@ exportButton?.addEventListener('click',exportLocalEdition,{capture:true});
 saveSettingsButton?.addEventListener('click',persistOwnerTools);
 const bankTargets=[document.getElementById('bankCatalog'),document.getElementById('dashboardBanks')].filter(Boolean);
 if(bankTargets.length){const observer=new MutationObserver(()=>queueMicrotask(renderLocalBankCards));bankTargets.forEach(target=>observer.observe(target,{childList:true}));queueMicrotask(renderLocalBankCards);}
-window.addEventListener('storage',()=>{renderLocalBankCards();syncOwnerTools();ensureFlashcardLinks();ensureStudyPlanLinks();});
+window.addEventListener('storage',()=>{renderLocalBankCards();syncOwnerTools();});
 cacheManagerBeforeLinking();
 
 restoreInput?.addEventListener('change',async event=>{
