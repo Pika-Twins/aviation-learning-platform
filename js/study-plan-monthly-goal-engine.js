@@ -1,4 +1,5 @@
 import {buildWeeklyStudyPlan,normalizeStudyPlanOptions} from './study-plan-engine.js';
+import {buildAdaptivePlanRecommendation} from './study-plan-adaptive-engine.js';
 
 const DAY=86400000;
 const object=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:{};
@@ -22,6 +23,14 @@ export function normalizeMonthlyGoalPlanPolicy(value={}){
 
 function unavailable(base,reason,label){return {available:false,applied:false,bounded:false,reason,status:{id:reason,label},options:base,changes:[],allocation:null};}
 function change(field,label,before,after,unit){return before===after?null:{field,label,before,after,unit};}
+function mergeChanges(primary=[],secondary=[]){
+  const rows=new Map(array(primary).map(row=>[String(row.field),{...row}]));
+  for(const row of array(secondary)){
+    const key=String(row.field),previous=rows.get(key);
+    rows.set(key,previous?{...previous,after:row.after,reason:'monthly-goal'}:{...row,reason:'monthly-goal'});
+  }
+  return [...rows.values()].filter(row=>String(row.before)!==String(row.after));
+}
 
 export function buildMonthlyGoalPlanRecommendation({options={},forecast={},policy={},now=Date.now()}={}){
   const base=normalizeStudyPlanOptions(options),normalizedPolicy=normalizeMonthlyGoalPlanPolicy(policy),goal=object(forecast.goal),metrics=object(forecast.metrics);
@@ -54,6 +63,20 @@ export function attachMonthlyGoalPlanLink(plan={},recommendation={},now=Date.now
 export function buildMonthlyGoalLinkedWeeklyStudyPlan({bank={},state={},options={},forecast={},policy={},now=Date.now()}={}){
   const recommendation=buildMonthlyGoalPlanRecommendation({options,forecast,policy,now}),plan=buildWeeklyStudyPlan({bank,state,options:recommendation.available?recommendation.options:options,now});
   return {plan:attachMonthlyGoalPlanLink(plan,recommendation,now),recommendation};
+}
+
+export function buildMonthlyGoalLinkedAdaptiveRecommendation({plan={},state={},learningRecords={},bank={},forecast={},adaptivePolicy={},monthlyGoalPolicy={},now=Date.now()}={}){
+  const adaptive=buildAdaptivePlanRecommendation({plan,state,learningRecords,bank,policy:adaptivePolicy,now});
+  if(!adaptive.available)return {...adaptive,monthlyGoal:unavailable(normalizeStudyPlanOptions({}),'adaptive-unavailable','적응형 추천 없음')};
+  const monthlyGoal=buildMonthlyGoalPlanRecommendation({options:adaptive.options,forecast,policy:{maxDailyIncrease:5,maxDaysIncrease:2,...monthlyGoalPolicy},now}),options=monthlyGoal.available?monthlyGoal.options:adaptive.options,changes=mergeChanges(adaptive.changes,monthlyGoal.changes);
+  return {...adaptive,options,changes,monthlyGoal};
+}
+
+export function buildMonthlyGoalLinkedAdaptiveWeeklyStudyPlan({plan={},state={},learningRecords={},bank={},forecast={},adaptivePolicy={},monthlyGoalPolicy={},now=Date.now()}={}){
+  const recommendation=buildMonthlyGoalLinkedAdaptiveRecommendation({plan,state,learningRecords,bank,forecast,adaptivePolicy,monthlyGoalPolicy,now});
+  if(!recommendation.available)throw new Error(recommendation.strategy.detail);
+  const next=buildWeeklyStudyPlan({bank,state,options:recommendation.options,now}),adaptivePlan={...next,adaptation:{schemaVersion:1,sourcePlanId:recommendation.sourcePlanId,generatedAt:recommendation.generatedAt,strategy:{...recommendation.strategy},confidence:{...recommendation.confidence},previousSummary:{...recommendation.analytics.summary},preferredChapters:recommendation.focusChapters.map(row=>({...row})),changes:recommendation.changes.map(row=>({...row}))}};
+  return {plan:attachMonthlyGoalPlanLink(adaptivePlan,recommendation.monthlyGoal,now),recommendation};
 }
 
 export function summarizeMonthlyGoalPlanLink(value={}){
