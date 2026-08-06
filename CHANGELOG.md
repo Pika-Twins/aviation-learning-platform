@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Added
+- Added dataset-specific monthly question, active-day, and accuracy goals inside the existing platform settings store.
+- Added recommendations from up to three completed activity months, month-end question and active-day projections, and current cumulative accuracy evaluation.
+- Added remaining-days and required-daily-attempt guidance with achieved, on-track, attention, behind, and evidence-wait forecast states.
+- Added 24-goal bounded retention, complete-backup preservation, responsive and printable goal analytics, offline assets, documentation, and automated contracts without introducing a new LocalStorage key or backup schema version.
 - Added A4 monthly learning report printing and browser PDF retention from the existing 3, 6, and 12-month analytics view.
 - Added print-only dataset, analysis-range, generated-time, and summary metadata plus predictable PDF document titles.
 - Added isolated report printing that hides navigation, unrelated analytics, controls, and remediation actions while preventing monthly and weak-chapter rows from splitting across pages.

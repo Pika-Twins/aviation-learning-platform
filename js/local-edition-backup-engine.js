@@ -2,6 +2,7 @@ import {normalizeLearningState} from './platform-learning-store.js';
 import {validateFrozenQuestionBank} from './question-bank-contract.js';
 import {normalizeWeeklyStudyPlan} from './study-plan-engine.js';
 import {normalizeStudyPlanHistory} from './study-plan-history-engine.js';
+import {normalizeMonthlyLearningGoals} from './monthly-learning-goal-engine.js';
 
 const clean=value=>String(value??'').trim();
 const object=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:{};
@@ -24,6 +25,10 @@ export function normalizeLocalEditionSettings(value={}){
   if(hasOwn(settings,'weeklyStudyPlanHistory')){
     const history=normalizeStudyPlanHistory(settings.weeklyStudyPlanHistory);
     if(history.length)normalized.weeklyStudyPlanHistory=clone(history);
+  }
+  if(hasOwn(settings,'monthlyLearningGoals')){
+    const goals=normalizeMonthlyLearningGoals(settings.monthlyLearningGoals);
+    if(goals.length)normalized.monthlyLearningGoals=clone(goals);
   }
   return normalized;
 }
@@ -55,7 +60,7 @@ export function readLocalEditionAuxiliary(storage=globalThis.localStorage){
 export function buildLocalEditionBackup({learning={},settings={},recent=[],questionBank=null,auxiliary={},exportedAt=new Date().toISOString()}={}){
   const normalizedBank=normalizeLocalEditionQuestionBank(questionBank),normalizedAuxiliary=normalizeLocalEditionAuxiliary(auxiliary);
   const payload={schemaVersion:LOCAL_EDITION_BACKUP_SCHEMA_VERSION,type:LOCAL_EDITION_BACKUP_TYPE,edition:'local',exportedAt,learning:normalizeLearningState(learning),settings:normalizeLocalEditionSettings(settings),recent:normalizeLocalEditionRecent(recent),questionBank:normalizedBank,auxiliary:normalizedAuxiliary};
-  payload.summary={answers:Object.keys(payload.learning.answers).length,wrong:payload.learning.wrong.length,favorites:payload.learning.favorites.length,flags:payload.learning.flags.length,sessions:payload.learning.sessions.length,recent:payload.recent.length,questions:normalizedBank?.questions?.length||0,activeQuestions:(normalizedBank?.questions||[]).filter(question=>question.status==='active').length,datasetId:normalizedBank?.dataset?.id||null,examHistory:normalizedAuxiliary.examHistory?.length||0,weeklyPlanTasks:payload.settings.weeklyStudyPlan?.days?.flatMap(day=>day.tasks||[]).length||0,weeklyPlanHistory:payload.settings.weeklyStudyPlanHistory?.length||0};
+  payload.summary={answers:Object.keys(payload.learning.answers).length,wrong:payload.learning.wrong.length,favorites:payload.learning.favorites.length,flags:payload.learning.flags.length,sessions:payload.learning.sessions.length,recent:payload.recent.length,questions:normalizedBank?.questions?.length||0,activeQuestions:(normalizedBank?.questions||[]).filter(question=>question.status==='active').length,datasetId:normalizedBank?.dataset?.id||null,examHistory:normalizedAuxiliary.examHistory?.length||0,weeklyPlanTasks:payload.settings.weeklyStudyPlan?.days?.flatMap(day=>day.tasks||[]).length||0,weeklyPlanHistory:payload.settings.weeklyStudyPlanHistory?.length||0,monthlyLearningGoals:payload.settings.monthlyLearningGoals?.length||0};
   return payload;
 }
 
