@@ -47,6 +47,7 @@ test('records actual objective workload and excludes flashcard counts from month
   assert.ok(cards>0);
   assert.equal(summary.plannedQuestions,actual);
   assert.equal(summary.residualQuestions,Math.max(0,100-actual));
+  assert.equal(summary.bounded,false);
 });
 
 function priorPlan(){return normalizeWeeklyStudyPlan({id:'weekly-goal-bank-2026-08-01',datasetId:'goal-bank',options:{startDate:'2026-08-01',days:5,dailyQuestions:20,includeMockExam:true},days:[{index:0,date:'2026-08-01',focus:'기상',tasks:[{id:'day-1-adaptive',type:'adaptive',title:'기상 보완',count:2,questionIds:['q1','q2'],target:'index.html'}],total:2},{index:1,date:'2026-08-02',focus:'항법',tasks:[{id:'day-2-practice',type:'practice',title:'항법 연습',count:2,questionIds:['q61','q62'],target:'index.html'}],total:2}],completions:{}})}
