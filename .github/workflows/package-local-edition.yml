@@ -1,0 +1,45 @@
+name: Build ALP Local Edition Package
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package Local Edition
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout package source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Build versioned ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./package.json').version" 2>/dev/null || printf '0.42.0-rc.2')"
+          PACKAGE_NAME="ALP-Local-Edition-${VERSION}"
+          mkdir -p dist
+          git archive --format=zip --prefix="${PACKAGE_NAME}/" HEAD > "dist/${PACKAGE_NAME}.zip"
+          sha256sum "dist/${PACKAGE_NAME}.zip" > "dist/${PACKAGE_NAME}.zip.sha256"
+          unzip -t "dist/${PACKAGE_NAME}.zip"
+          printf '%s\n' "${PACKAGE_NAME}" > dist/package-name.txt
+
+      - name: Upload Local Edition package
+        uses: actions/upload-artifact@v4
+        with:
+          name: alp-local-edition-final-package
+          path: |
+            dist/ALP-Local-Edition-*.zip
+            dist/ALP-Local-Edition-*.zip.sha256
+            dist/package-name.txt
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
