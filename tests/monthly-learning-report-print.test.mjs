@@ -2,13 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {applyMonthlyReportPrintState,buildMonthlyReportPrintMetadata,clearMonthlyReportPrintState} from '../js/monthly-learning-report-print.js';
 
+const pad=value=>String(value).padStart(2,'0');
+
 test('builds stable print metadata and a PDF-friendly document title',()=>{
   const report={range:{startMonth:'2026-03',endMonth:'2026-08'},summary:{questions:142,accuracy:81,activeDays:24}};
   const bank={dataset:{id:'atpl-bank',name:{ko:'ATPL 통합 문제은행',en:'ATPL Bank'}}};
-  const metadata=buildMonthlyReportPrintMetadata({report,bank,now:Date.parse('2026-08-06T09:30:00+09:00')});
+  const now=Date.parse('2026-08-06T09:30:00+09:00'),date=new Date(now),expectedGenerated=`${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())} 생성`;
+  const metadata=buildMonthlyReportPrintMetadata({report,bank,now});
   assert.equal(metadata.datasetLabel,'ATPL 통합 문제은행');
   assert.equal(metadata.rangeLabel,'2026-03 ~ 2026-08');
-  assert.match(metadata.generatedLabel,/2026-08-06 09:30 생성$/);
+  assert.equal(metadata.generatedLabel,expectedGenerated);
   assert.equal(metadata.summaryLabel,'문제 풀이 142회 · 정답률 81% · 활동 24일');
   assert.equal(metadata.documentTitle,'ALP_월간학습리포트_2026-03_2026-08');
   assert.equal(metadata.suggestedFileName,'ALP_월간학습리포트_2026-03_2026-08.pdf');
