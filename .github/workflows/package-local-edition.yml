@@ -28,7 +28,8 @@ jobs:
           PACKAGE_NAME="ALP-Local-Edition-${VERSION}"
           mkdir -p dist
           git archive --format=zip --prefix="${PACKAGE_NAME}/" HEAD > "dist/${PACKAGE_NAME}.zip"
-          sha256sum "dist/${PACKAGE_NAME}.zip" > "dist/${PACKAGE_NAME}.zip.sha256"
+          (cd dist && sha256sum "${PACKAGE_NAME}.zip" > "${PACKAGE_NAME}.zip.sha256")
+          (cd dist && sha256sum -c "${PACKAGE_NAME}.zip.sha256")
           unzip -t "dist/${PACKAGE_NAME}.zip"
           printf '%s\n' "${PACKAGE_NAME}" > dist/package-name.txt
 
