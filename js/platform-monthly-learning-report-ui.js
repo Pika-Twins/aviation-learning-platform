@@ -14,6 +14,7 @@ let bank={};
 let mounted=false;
 let currentReport=null;
 let printState=null;
+let printRequested=false;
 
 function ensureStylesheet(){
   if(document.querySelector('link[data-monthly-learning-report]'))return;
@@ -71,7 +72,7 @@ function render(){
 }
 
 function preparePrint(){
-  if(!currentReport||currentReport.empty)return false;
+  if(!printRequested||!currentReport||currentReport.empty)return false;
   const metadata=buildMonthlyReportPrintMetadata({report:currentReport,bank,now:Date.now()});
   if(!printState)printState=applyMonthlyReportPrintState(document,metadata);
   $('monthlyLearningReportPrintHeader')?.setAttribute('aria-hidden','false');
@@ -82,13 +83,15 @@ function preparePrint(){
 function cleanupPrint(){
   if(printState)clearMonthlyReportPrintState(document,printState);
   printState=null;
+  printRequested=false;
   $('monthlyLearningReportPrintHeader')?.setAttribute('aria-hidden','true');
   $('monthlyLearningReportPrintFooter')?.setAttribute('aria-hidden','true');
 }
 
 function requestPrint(){
-  if(!preparePrint())return;
-  const invoke=()=>window.print();
+  printRequested=true;
+  if(!preparePrint()){printRequested=false;return;}
+  const invoke=()=>{try{window.print()}finally{cleanupPrint()}};
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(invoke);else invoke();
 }
 
