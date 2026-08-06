@@ -20,6 +20,12 @@ test('monthly goal UI mounts from analytics and writes only existing settings st
   assert.doesNotMatch(goalUi,/localStorage\.setItem\(['"][^'"]+/);
 });
 
+test('platform settings save preserves weekly plans, history, and monthly goals',async()=>{
+  const source=await read('js/platform-app.js');
+  assert.match(source,/const current=readJson\(SETTINGS_KEY,\{\}\),settings=\{\.\.\.current,/);
+  assert.match(source,/localStorage\.setItem\(SETTINGS_KEY,JSON\.stringify\(settings\)\)/);
+});
+
 test('monthly goal UI provides responsive and print-safe forecast styling',async()=>{
   const css=await read('css/monthly-learning-goal.css');
   assert.match(css,/monthly-learning-goal-form/);
