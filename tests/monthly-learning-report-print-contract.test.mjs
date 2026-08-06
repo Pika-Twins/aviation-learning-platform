@@ -5,12 +5,15 @@ import {readFile} from 'node:fs/promises';
 const root=new URL('../',import.meta.url);
 const read=path=>readFile(new URL(path,root),'utf8');
 
-test('monthly report UI exposes print and PDF workflow controls',async()=>{
+test('monthly report UI exposes scoped print and PDF workflow controls',async()=>{
   const source=await read('js/platform-monthly-learning-report-ui.js');
   assert.match(source,/monthly-learning-report-print\.js/);
   assert.match(source,/id="monthlyLearningReportPrint"/);
   assert.match(source,/인쇄·PDF 저장/);
+  assert.match(source,/let printRequested=false/);
+  assert.match(source,/if\(!printRequested\|\|!currentReport/);
   assert.match(source,/window\.print\(\)/);
+  assert.match(source,/finally\{cleanupPrint\(\)\}/);
   assert.match(source,/beforeprint/);
   assert.match(source,/afterprint/);
   assert.match(source,/monthlyLearningReportPrintHeader/);
