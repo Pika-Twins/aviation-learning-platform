@@ -13,9 +13,10 @@ test('monthly report UI exposes scoped print and PDF workflow controls',async()=
   assert.match(source,/let printRequested=false/);
   assert.match(source,/if\(!printRequested\|\|!currentReport/);
   assert.match(source,/window\.print\(\)/);
-  assert.match(source,/finally\{cleanupPrint\(\)\}/);
+  assert.match(source,/catch\(error\)\{cleanupPrint\(\);throw error\}/);
   assert.match(source,/beforeprint/);
   assert.match(source,/afterprint/);
+  assert.match(source,/pagehide/);
   assert.match(source,/monthlyLearningReportPrintHeader/);
   assert.match(source,/monthlyLearningReportPrintFooter/);
   assert.doesNotMatch(source,/localStorage\.setItem/);
