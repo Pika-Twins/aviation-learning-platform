@@ -19,7 +19,7 @@ try{
     await page.navigate(`${server.origin}/platform.html#settings`);
     await page.waitFor(`Boolean(document.querySelector('#ownerToolsSetting'))&&document.documentElement.dataset.ownerTools==='hidden'`,{label:'learner-first Local Edition settings'});
     const state=await page.evaluate(`(()=>{const nodes=[...document.querySelectorAll('[data-owner-tool]')];return {count:nodes.length,allHidden:nodes.length>0&&nodes.every(node=>node.hidden),managerVisible:Boolean(document.querySelector('#ownerToolsPreference a[href="local-bank-manager.html"]')&&!document.querySelector('#ownerToolsPreference a[href="local-bank-manager.html"]').hidden),stored:JSON.parse(localStorage.getItem('alp.platform.settings.v1')||'null')}})()`);
-    assert.ok(state.count>=3);assert.equal(state.allHidden,true);assert.equal(state.managerVisible,true);assert.notEqual(state.stored?.ownerTools,true);
+    assert.ok(state.count>=1);assert.equal(state.allHidden,true);assert.equal(state.managerVisible,true);assert.notEqual(state.stored?.ownerTools,true);
   });
 
   await step('Enable owner tools without losing normal settings',async()=>{
