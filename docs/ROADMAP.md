@@ -32,13 +32,14 @@ Delivered or in active development:
 - Adaptive next-plan regeneration with bounded workload changes and weak-chapter priority
 - Weekly plan history with automatic snapshots, week-over-week deltas, repeated weak-chapter trends, dataset isolation, and backup retention
 - Monthly learning reports with 3, 6, and 12-month volume, accuracy, active-day, exam, flashcard, plan-execution, and persistent chapter trends
+- A4 monthly-report printing and browser PDF retention with dataset, range, generated-time, page-break, and automatic screen-restoration controls
 
 Next candidates:
 
-- Full browser automation for the flashcard, analytics, study-plan, adaptive-regeneration, history, and monthly-report journeys
+- Full browser automation for the flashcard, analytics, study-plan, adaptive-regeneration, history, monthly-report, and print-state journeys
 - Improved keyboard and screen-reader acceptance rehearsal
 - Optional learner-controlled adaptation sensitivity presets
-- Exportable monthly learner report for printing or PDF retention
+- Monthly learning goals with pace forecast and end-of-month completion projection
 
 ## v1.1 Content operations
 
