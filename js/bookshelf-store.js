@@ -61,7 +61,7 @@ function collectionForBank(bank,preferred,settings){
   if(haystack.includes('tway')||haystack.includes('티웨이')||haystack.includes('airline'))return ensureCollection(settings,'항공사 기출');
   return DEFAULT_COLLECTION.id;
 }
-function buildRecord(bank,collectionId,previous={}){return {id:bankId(bank),title:bankTitle(bank),collectionId,checksum:bank?.dataset?.checksum||bank?.source?.checksum||previous.checksum||'',questionCount:questionCount(bank),totalQuestions:list(bank?.questions).length,updatedAt:now(),createdAt:previous.createdAt||now(),bank:clone(bank)};}
+function buildRecord(bank,collectionId,previous={}){return {id:bankId(bank),title:bankTitle(bank),collectionId,checksum:bank?.dataset?.checksum||bank?.dataset?.source?.checksum||bank?.source?.checksum||previous.checksum||'',questionCount:questionCount(bank),totalQuestions:list(bank?.questions).length,updatedAt:now(),createdAt:previous.createdAt||now(),bank:clone(bank)};}
 function captureScopedStorage(storage){const values={};for(const key of BANK_SCOPED_STORAGE_KEYS){const value=storage?.getItem?.(key);if(value!==null&&value!==undefined)values[key]=value;}return values;}
 function restoreScopedStorage(storage,values={}){for(const key of BANK_SCOPED_STORAGE_KEYS){if(Object.prototype.hasOwnProperty.call(values,key))storage?.setItem?.(key,values[key]);else storage?.removeItem?.(key);}}
 async function saveCurrentProgress(db,bankIdValue,storage){if(!bankIdValue)return;await putProgressRecord(db,{bankId:bankIdValue,storage:captureScopedStorage(storage),updatedAt:now()});}
@@ -90,7 +90,13 @@ export async function putBankInBookshelf(bank,{collectionId,storage=globalThis.l
   const db=await openBookshelfDb(indexedDBImpl);const settings=normalizeSettings(await readSettings(db));const previous=await getBankRecord(db,bankId(bank));const targetCollection=collectionForBank(bank,collectionId||previous?.collectionId,settings);const record=buildRecord(bank,targetCollection,previous||{});
   if(record.checksum){const duplicate=(await allBanks(db)).find(item=>item.id!==record.id&&item.checksum&&item.checksum===record.checksum);if(duplicate){db.close();throw new Error(`같은 PDF에서 만든 문제은행이 이미 있습니다: ${duplicate.title}`);}}
   await putBankRecord(db,record);
-  if(activate||!settings.activeBankId){if(settings.activeBankId&&settings.activeBankId!==record.id)await saveCurrentProgress(db,settings.activeBankId,storage);settings.activeBankId=record.id;settings.activeCollectionId=targetCollection;await restoreBankProgress(db,record.id,storage);storage?.setItem?.(ACTIVE_BANK_STORAGE_KEY,JSON.stringify(record.bank));}
+  if(activate||!settings.activeBankId){
+    const switching=Boolean(settings.activeBankId&&settings.activeBankId!==record.id),firstActivation=!settings.activeBankId;
+    if(switching)await saveCurrentProgress(db,settings.activeBankId,storage);
+    settings.activeBankId=record.id;settings.activeCollectionId=targetCollection;
+    if(switching||firstActivation)await restoreBankProgress(db,record.id,storage);else await saveCurrentProgress(db,record.id,storage);
+    storage?.setItem?.(ACTIVE_BANK_STORAGE_KEY,JSON.stringify(record.bank));
+  }
   await writeSettings(db,settings);db.close();return clone(record);
 }
 
