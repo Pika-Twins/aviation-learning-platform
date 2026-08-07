@@ -29,6 +29,9 @@ test('bookshelf store keeps the collection and progress contract',()=>{
   assert.match(source,/alp-active-exam-v1/);
   assert.match(source,/alp-exam-history-v1/);
   assert.match(source,/BOOKSHELF_BACKUP_SCHEMA_VERSION=2/);
+  assert.match(source,/dataset\?\.source\?\.checksum/);
+  assert.match(source,/switching\|\|firstActivation/);
+  assert.match(source,/saveCurrentProgress\(db,record\.id,storage\)/);
 });
 
 test('bookshelf manager exposes collection and bank controls',()=>{
