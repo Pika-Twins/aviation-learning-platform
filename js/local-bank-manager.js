@@ -1,29 +1,78 @@
-import {analyzeLocalBank,readStoredBank,replaceLocalBank,removeLocalBank,restoreBankSnapshot,buildBankExport,LOCAL_BANK_SNAPSHOT_KEY} from './local-bank-manager-engine.js';
+import {analyzeLocalBank} from './local-bank-manager-engine.js';
+import {activateBookshelfBank,buildBookshelfBackup,createCollection,deleteEmptyCollection,ensureBookshelf,getBookshelfBank,getBookshelfState,moveBookshelfBank,putBankInBookshelf,removeBookshelfBank,renameBookshelfBank,renameCollection,restoreBookshelfBackup} from './bookshelf-store.js';
 
 const $=selector=>document.querySelector(selector);
-const toast=message=>{const node=$('#toast');node.textContent=message;node.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.classList.remove('show'),2400)};
 const escapeHtml=value=>String(value??'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
+const toast=message=>{const node=$('#toast');node.textContent=message;node.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.classList.remove('show'),2600)};
+let state=null;
+let filter='all';
 
-function render(){
-  const bank=readStoredBank(),analysis=analyzeLocalBank(bank),summary=analysis.summary;
-  $('#bankTitle').textContent=analysis.empty?'개인 문제은행 없음':analysis.dataset.title;
-  $('#bankMeta').textContent=analysis.empty?'기본 샘플 문제은행으로 학습합니다.':`${analysis.dataset.id||'ID 없음'} · ${analysis.dataset.updatedAt||'업데이트 날짜 없음'}`;
-  const badge=$('#validBadge');badge.textContent=analysis.valid?'정상':'확인 필요';badge.className=`badge ${analysis.valid?'valid':'invalid'}`;
-  const cards=[['전체',summary.questions],['활성',summary.active],['초안',summary.draft],['보관',summary.archived],['과목',summary.subjects],['챕터',summary.chapters]];
-  $('#summaryGrid').innerHTML=cards.map(([label,value])=>`<article class="summary-card"><span>${label}</span><strong>${value}</strong></article>`).join('');
-  const blocks=[];
-  if(analysis.errors.length)blocks.push(`<h3>오류</h3><ul class="diagnostic-list error">${analysis.errors.map(item=>`<li>${escapeHtml(item)}</li>`).join('')}</ul>`);
-  if(analysis.warnings.length)blocks.push(`<h3>주의</h3><ul class="diagnostic-list warning">${analysis.warnings.map(item=>`<li>${escapeHtml(item)}</li>`).join('')}</ul>`);
-  if(analysis.valid&&!analysis.warnings.length)blocks.push('<p>스키마, 문제 ID, 활성 상태가 정상입니다. 학습과 모의시험에서 사용할 수 있습니다.</p>');
-  $('#diagnosticResult').innerHTML=blocks.join('');
-  $('#exportBank').disabled=!analysis.valid;$('#restoreSnapshot').disabled=!localStorage.getItem(LOCAL_BANK_SNAPSHOT_KEY);$('#deleteBank').disabled=analysis.empty;
+function downloadJson(fileName,data){const blob=new Blob([`${JSON.stringify(data,null,2)}\n`],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=fileName;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),500);}
+function collectionName(id){return state?.collections?.find(item=>item.id===id)?.name||id;}
+
+function renderSummary(){
+  const active=state.banks.find(bank=>bank.id===state.activeBankId),total=state.banks.reduce((sum,bank)=>sum+bank.questionCount,0);
+  $('#bankTitle').textContent=active?active.title:'활성 문제은행 없음';
+  $('#bankMeta').textContent=active?`${collectionName(active.collectionId)} · ${active.questionCount.toLocaleString()}문항 · ID ${active.id}`:'문제은행을 추가하거나 기존 문제은행을 활성화하세요.';
+  $('#validBadge').textContent=active?'사용 중':'대기';$('#validBadge').className=`badge ${active?'valid':''}`;
+  const cards=[['컬렉션',state.collections.length],['문제은행',state.banks.length],['활성 문항',total.toLocaleString()],['현재 컬렉션',active?collectionName(active.collectionId):'-']];
+  $('#summaryGrid').innerHTML=cards.map(([label,value])=>`<article class="summary-card"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></article>`).join('');
 }
 
-function downloadBank(){try{const output=buildBankExport();const blob=new Blob([output.content],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=output.fileName;link.click();setTimeout(()=>URL.revokeObjectURL(url),500);toast('문제은행 JSON을 저장했습니다.')}catch(error){toast(error.message)}}
+function renderCollections(){
+  const allCount=state.banks.length;
+  const rows=[`<button class="collection-chip ${filter==='all'?'active':''}" data-filter="all"><strong>전체</strong><span>${allCount}</span></button>`];
+  for(const collection of state.collections){
+    rows.push(`<article class="collection-card ${filter===collection.id?'active':''}" data-collection="${escapeHtml(collection.id)}"><button class="collection-filter" data-filter="${escapeHtml(collection.id)}"><strong>${escapeHtml(collection.name)}</strong><span>${collection.bankCount}개 · ${collection.questionCount.toLocaleString()}문항</span></button><div class="collection-edit"><input data-collection-name="${escapeHtml(collection.id)}" value="${escapeHtml(collection.name)}" aria-label="컬렉션 이름" /><button data-action="rename-collection" data-id="${escapeHtml(collection.id)}">저장</button>${collection.id==='asa'?'':`<button class="danger-link" data-action="delete-collection" data-id="${escapeHtml(collection.id)}" ${collection.bankCount?'disabled':''}>삭제</button>`}</div></article>`);
+  }
+  $('#collectionList').innerHTML=rows.join('');
+}
 
-async function replaceBank(event){const file=event.target.files?.[0];event.target.value='';if(!file)return;try{const candidate=JSON.parse(await file.text()),result=replaceLocalBank(candidate);render();toast(`${result.analysis.summary.questions}문항 문제은행을 적용했습니다.`)}catch(error){toast(error.analysis?.errors?.[0]||error.message)}}
+function renderBanks(){
+  const banks=state.banks.filter(bank=>filter==='all'||bank.collectionId===filter);
+  if(!banks.length){$('#bankCatalog').innerHTML='<div class="empty-state"><strong>이 컬렉션에 문제은행이 없습니다.</strong><span>JSON을 추가하거나 PDF 문제은행을 만든 뒤 이동하세요.</span></div>';return;}
+  $('#bankCatalog').innerHTML=banks.map(bank=>{
+    const active=bank.id===state.activeBankId;
+    const options=state.collections.map(collection=>`<option value="${escapeHtml(collection.id)}" ${collection.id===bank.collectionId?'selected':''}>${escapeHtml(collection.name)}</option>`).join('');
+    return `<article class="bank-card ${active?'active':''}" data-bank="${escapeHtml(bank.id)}"><div class="bank-card-head"><div><span class="bank-collection">${escapeHtml(collectionName(bank.collectionId))}</span><strong>${escapeHtml(bank.title)}</strong></div><span class="badge ${active?'valid':''}">${active?'사용 중':`${bank.questionCount.toLocaleString()}문항`}</span></div><label>문제은행 이름<input data-bank-title="${escapeHtml(bank.id)}" value="${escapeHtml(bank.title)}" /></label><label>컬렉션<select data-bank-collection="${escapeHtml(bank.id)}">${options}</select></label><div class="bank-meta"><span>ID는 이름·컬렉션 변경 시 유지됩니다.</span><span>${escapeHtml(bank.id)}</span></div><div class="bank-actions"><button class="primary-action" data-action="activate-bank" data-id="${escapeHtml(bank.id)}" ${active?'disabled':''}>${active?'현재 사용 중':'이 문제은행 사용'}</button><button data-action="save-bank" data-id="${escapeHtml(bank.id)}">변경 저장</button><button data-action="export-bank" data-id="${escapeHtml(bank.id)}">JSON 저장</button><button class="danger-link" data-action="delete-bank" data-id="${escapeHtml(bank.id)}">삭제</button></div></article>`;
+  }).join('');
+}
 
-function deleteBank(){if($('#deleteConfirm').value.trim()!=='DELETE')return toast('삭제하려면 DELETE를 입력하세요.');removeLocalBank();$('#deleteConfirm').value='';render();toast('개인 문제은행을 삭제했습니다. 자동 스냅샷에서 복원할 수 있습니다.')}
-function restoreSnapshot(){try{const result=restoreBankSnapshot();render();toast(`${result.analysis.summary.questions}문항 스냅샷을 복원했습니다.`)}catch(error){toast(error.message)}}
+function render(){renderSummary();renderCollections();renderBanks();}
+async function refresh(){state=await getBookshelfState();render();}
 
-$('#refreshBank').addEventListener('click',render);$('#exportBank').addEventListener('click',downloadBank);$('#replaceBankInput').addEventListener('change',replaceBank);$('#deleteBank').addEventListener('click',deleteBank);$('#restoreSnapshot').addEventListener('click',restoreSnapshot);window.addEventListener('storage',render);render();
+async function addJson(event){
+  const files=[...(event.target.files||[])];event.target.value='';if(!files.length)return;
+  let added=0;
+  for(const file of files){
+    try{const bank=JSON.parse(await file.text()),analysis=analyzeLocalBank(bank);if(!analysis.valid)throw new Error(analysis.errors?.[0]||'유효하지 않은 문제은행입니다.');await putBankInBookshelf(bank,{collectionId:filter==='all'?undefined:filter});added+=1;}catch(error){toast(`${file.name}: ${error.message}`);}
+  }
+  await refresh();if(added)toast(`${added}개 문제은행을 책장에 추가했습니다.`);
+}
+
+async function createNewCollection(){const input=$('#newCollectionName'),name=input.value.trim();if(!name)return toast('컬렉션 이름을 입력하세요.');try{filter=await createCollection(name);input.value='';await refresh();toast('컬렉션을 만들었습니다.');}catch(error){toast(error.message);}}
+
+async function handleAction(event){
+  const button=event.target.closest('[data-action],[data-filter]');if(!button)return;
+  if(button.dataset.filter){filter=button.dataset.filter;render();return;}
+  const action=button.dataset.action,id=button.dataset.id;
+  try{
+    if(action==='rename-collection'){const input=document.querySelector(`[data-collection-name="${CSS.escape(id)}"]`);await renameCollection(id,input.value);}
+    else if(action==='delete-collection'){if(!confirm('빈 컬렉션을 삭제할까요?'))return;await deleteEmptyCollection(id);if(filter===id)filter='all';}
+    else if(action==='activate-bank'){await activateBookshelfBank(id);toast('활성 문제은행을 변경했습니다. 학습·시험에서 바로 사용됩니다.');}
+    else if(action==='save-bank'){
+      const title=document.querySelector(`[data-bank-title="${CSS.escape(id)}"]`).value,collectionId=document.querySelector(`[data-bank-collection="${CSS.escape(id)}"]`).value;
+      const current=state.banks.find(bank=>bank.id===id);if(title!==current.title)await renameBookshelfBank(id,title);if(collectionId!==current.collectionId)await moveBookshelfBank(id,collectionId);toast('문제은행 정보를 저장했습니다.');
+    }
+    else if(action==='export-bank'){const bank=await getBookshelfBank(id);downloadJson(`${id}.alp-bank.json`,bank);return;}
+    else if(action==='delete-bank'){if(!confirm('이 문제은행을 책장에서 삭제할까요? 학습기록은 별도 데이터에 남아 있을 수 있습니다.'))return;await removeBookshelfBank(id);toast('문제은행을 삭제했습니다.');}
+    await refresh();
+  }catch(error){toast(error.message);}
+}
+
+async function exportBackup(){try{const backup=await buildBookshelfBackup();downloadJson(`ALP-Bookshelf-Backup-${new Date().toISOString().slice(0,10)}.json`,backup);toast('책장 전체 백업을 저장했습니다.');}catch(error){toast(error.message);}}
+async function restoreBackup(event){const file=event.target.files?.[0];event.target.value='';if(!file)return;try{const payload=JSON.parse(await file.text());if(!confirm('현재 책장을 백업 내용으로 교체할까요?'))return;await restoreBookshelfBackup(payload);filter='all';await refresh();toast('책장 백업을 복원했습니다.');}catch(error){toast(error.message);}}
+
+$('#collectionList').addEventListener('click',handleAction);$('#bankCatalog').addEventListener('click',handleAction);$('#createCollection').addEventListener('click',createNewCollection);$('#newCollectionName').addEventListener('keydown',event=>{if(event.key==='Enter')createNewCollection();});$('#importBankInput').addEventListener('change',addJson);$('#exportLibrary').addEventListener('click',exportBackup);$('#restoreLibraryInput').addEventListener('change',restoreBackup);$('#refreshBank').addEventListener('click',refresh);
+
+try{await ensureBookshelf();await refresh();}catch(error{console.error(error);toast(error.message);}
