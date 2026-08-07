@@ -9,6 +9,7 @@ let filter='all';
 
 function downloadJson(fileName,data){const blob=new Blob([`${JSON.stringify(data,null,2)}\n`],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=fileName;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),500);}
 function collectionName(id){return state?.collections?.find(item=>item.id===id)?.name||id;}
+function byData(selector,id){return document.querySelector(`${selector}[data-id="${CSS.escape(id)}"]`);}
 
 function renderSummary(){
   const active=state.banks.find(bank=>bank.id===state.activeBankId),total=state.banks.reduce((sum,bank)=>sum+bank.questionCount,0);
@@ -20,8 +21,7 @@ function renderSummary(){
 }
 
 function renderCollections(){
-  const allCount=state.banks.length;
-  const rows=[`<button class="collection-chip ${filter==='all'?'active':''}" data-filter="all"><strong>전체</strong><span>${allCount}</span></button>`];
+  const rows=[`<button class="collection-chip ${filter==='all'?'active':''}" data-filter="all"><strong>전체</strong><span>${state.banks.length}</span></button>`];
   for(const collection of state.collections){
     rows.push(`<article class="collection-card ${filter===collection.id?'active':''}" data-collection="${escapeHtml(collection.id)}"><button class="collection-filter" data-filter="${escapeHtml(collection.id)}"><strong>${escapeHtml(collection.name)}</strong><span>${collection.bankCount}개 · ${collection.questionCount.toLocaleString()}문항</span></button><div class="collection-edit"><input data-collection-name="${escapeHtml(collection.id)}" value="${escapeHtml(collection.name)}" aria-label="컬렉션 이름" /><button data-action="rename-collection" data-id="${escapeHtml(collection.id)}">저장</button>${collection.id==='asa'?'':`<button class="danger-link" data-action="delete-collection" data-id="${escapeHtml(collection.id)}" ${collection.bankCount?'disabled':''}>삭제</button>`}</div></article>`);
   }
@@ -75,4 +75,4 @@ async function restoreBackup(event){const file=event.target.files?.[0];event.tar
 
 $('#collectionList').addEventListener('click',handleAction);$('#bankCatalog').addEventListener('click',handleAction);$('#createCollection').addEventListener('click',createNewCollection);$('#newCollectionName').addEventListener('keydown',event=>{if(event.key==='Enter')createNewCollection();});$('#importBankInput').addEventListener('change',addJson);$('#exportLibrary').addEventListener('click',exportBackup);$('#restoreLibraryInput').addEventListener('change',restoreBackup);$('#refreshBank').addEventListener('click',refresh);
 
-try{await ensureBookshelf();await refresh();}catch(error{console.error(error);toast(error.message);}
+try{await ensureBookshelf();await refresh();}catch(error){console.error(error);toast(error.message);}
