@@ -1,4 +1,5 @@
 import {validateFrozenQuestionBank} from './question-bank-contract.js';
+import {queueBankIntoBookshelf,readActiveBookshelfBank} from './bookshelf-store.js';
 
 const CONTENT_MODE_KEY = 'alp-content-mode-v1';
 export const LOCAL_QUESTION_BANK_KEY = 'alp-v0.3-editor-bank';
@@ -95,7 +96,13 @@ export function mergeGoldenAirspace(baseBank, goldenDatasets = []) {
 
 export async function loadQuestionBank({ mode = readContentMode(), fetchImpl = fetch, storage = globalThis.localStorage } = {}) {
   const bundledBank = await fetchJson('data/questions.json', fetchImpl);
-  const baseBank = readLocalQuestionBank(storage) || bundledBank;
+  const localBank = readLocalQuestionBank(storage);
+  if(localBank) queueBankIntoBookshelf(localBank,{storage});
+  let bookshelfBank=null;
+  if(!localBank&&globalThis.indexedDB){
+    try{bookshelfBank=await readActiveBookshelfBank({storage});}catch(error){console.warn('ALP bookshelf active bank restore failed',error);}
+  }
+  const baseBank = localBank || bookshelfBank || bundledBank;
   if (mode !== CONTENT_MODES.GOLDEN_AIRSPACE) return baseBank;
   const golden = await Promise.all(GOLDEN_AIRSPACE_DATASETS.map(path => fetchJson(path, fetchImpl)));
   return mergeGoldenAirspace(baseBank, golden);
