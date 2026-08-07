@@ -1,5 +1,6 @@
 import {validateFrozenQuestionBank} from './question-bank-contract.js';
 import {LOCAL_QUESTION_BANK_KEY} from './content-loader.js';
+import {queueBankIntoBookshelf} from './bookshelf-store.js';
 
 export const LOCAL_BANK_SNAPSHOT_KEY='alp-local-bank-snapshot-v1';
 const clone=value=>JSON.parse(JSON.stringify(value));
@@ -42,6 +43,7 @@ export function createBankSnapshot(storage=globalThis.localStorage){
 export function replaceLocalBank(candidate,storage=globalThis.localStorage){
   const analysis=analyzeLocalBank(candidate);if(!analysis.valid){const error=new Error('유효하지 않은 문제은행은 적용할 수 없습니다.');error.analysis=analysis;throw error;}
   const snapshot=createBankSnapshot(storage);storage.setItem(LOCAL_QUESTION_BANK_KEY,JSON.stringify(candidate));
+  queueBankIntoBookshelf(candidate,{storage,activate:true});
   return {bank:clone(candidate),analysis,snapshotCreated:Boolean(snapshot)};
 }
 
@@ -52,7 +54,7 @@ export function removeLocalBank(storage=globalThis.localStorage){
 export function restoreBankSnapshot(storage=globalThis.localStorage){
   const raw=storage.getItem(LOCAL_BANK_SNAPSHOT_KEY);if(!raw)throw new Error('복원할 자동 스냅샷이 없습니다.');
   const snapshot=JSON.parse(raw),analysis=analyzeLocalBank(snapshot.bank);if(!analysis.valid)throw new Error('자동 스냅샷이 손상되었습니다.');
-  storage.setItem(LOCAL_QUESTION_BANK_KEY,JSON.stringify(snapshot.bank));return {bank:clone(snapshot.bank),analysis,snapshot};
+  storage.setItem(LOCAL_QUESTION_BANK_KEY,JSON.stringify(snapshot.bank));queueBankIntoBookshelf(snapshot.bank,{storage,activate:true});return {bank:clone(snapshot.bank),analysis,snapshot};
 }
 
 export function buildBankExport(bank=readStoredBank()){
