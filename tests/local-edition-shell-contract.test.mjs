@@ -15,7 +15,7 @@ test('platform home is Local Edition focused and exposes backup restore',async()
 
 test('learner-first shell hides owner tools by default and builds a settings toggle',async()=>{
   const [shell,mode,css]=await Promise.all([read('js/local-edition-shell.js'),read('js/local-edition-ui-mode.js'),read('css/local-edition-ui-mode.css')]);
-  for(const token of ['ownerToolsSetting','data-owner-tool','내 문제은행 관리','PDF 문제은행 만들기','advanced-tools.html'])assert.match(shell,new RegExp(token));
+  for(const token of ['ownerToolsSetting','data-owner-tool','문제은행 책장','PDF 문제은행 만들기','advanced-tools.html'])assert.match(shell,new RegExp(token));
   assert.match(shell,/applyOwnerToolVisibility/);assert.match(shell,/writeLocalEditionUiMode/);assert.match(mode,/ownerTools:settings\.ownerTools===true/);assert.match(css,/\[data-owner-tool\]\[hidden\]/);
 });
 
@@ -40,11 +40,11 @@ test('Local Edition scope explicitly defers commercial and server work',async()=
 });
 
 test('Local Edition modules pass direct syntax checks',()=>{
-  for(const path of ['js/local-edition-backup-engine.js','js/local-edition-ui-mode.js','js/local-edition-shell.js'])execFileSync(process.execPath,['--check',fileURLToPath(new URL(path,root))]);
+  for(const path of ['js/local-edition-backup-engine.js','js/local-edition-ui-mode.js','js/local-edition-shell.js','js/bookshelf-store.js','js/local-bank-manager.js'])execFileSync(process.execPath,['--check',fileURLToPath(new URL(path,root))]);
 });
 
 test('PWA and release contracts register Local Edition assets',async()=>{
   const [sw,releaseManifest]=await Promise.all([read('sw.js'),read('release-manifest.json')]);
-  for(const token of ['advanced-tools.html','css/advanced-tools.css','js/local-edition-backup-engine.js','js/local-edition-shell.js'])assert.match(sw,new RegExp(token.replaceAll('.','\\.')));
-  assert.match(releaseManifest,/advanced-tools\.html/);
+  for(const token of ['advanced-tools.html','css/advanced-tools.css','js/local-edition-backup-engine.js','js/local-edition-shell.js','js/bookshelf-store.js','css/bookshelf.css'])assert.match(sw,new RegExp(token.replaceAll('.','\\.')));
+  assert.match(releaseManifest,/advanced-tools\.html/);assert.match(releaseManifest,/local-bank-manager\.html/);
 });
