@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "collection": "Gleim",
+  "publisher": "Gleim Publications",
+  "edition": "ATP 2020",
+  "source": "user-provided PDFs",
+  "expectedTotalQuestions": 1006,
+  "translationPolicy": "English source is preserved verbatim; Korean fields mirror English until separately reviewed and remain tagged translation-pending.",
+  "units": [
+    {"unit":5,"datasetId":"GLEIM-ATP-2020-SU5","title":"Aerodynamics and Airplanes","titleKo":"공기역학 및 항공기","expectedQuestions":276},
+    {"unit":6,"datasetId":"GLEIM-ATP-2020-SU6","title":"Airspace and Airports","titleKo":"공역 및 공항","expectedQuestions":104},
+    {"unit":7,"datasetId":"GLEIM-ATP-2020-SU7","title":"Air Traffic Control","titleKo":"항공교통관제","expectedQuestions":86},
+    {"unit":8,"datasetId":"GLEIM-ATP-2020-SU8","title":"IFR Navigation Equipment, Holding, and Approaches","titleKo":"IFR 항법 장비, 홀딩 및 접근","expectedQuestions":149},
+    {"unit":15,"datasetId":"GLEIM-ATP-2020-SU15","title":"Aviation Weather","titleKo":"항공 기상","expectedQuestions":151},
+    {"unit":16,"datasetId":"GLEIM-ATP-2020-SU16","title":"Weather Reports and Forecasts","titleKo":"기상 보고 및 예보","expectedQuestions":86},
+    {"unit":17,"datasetId":"GLEIM-ATP-2020-SU17","title":"Wind Shear","titleKo":"윈드시어","expectedQuestions":54},
+    {"unit":18,"datasetId":"GLEIM-ATP-2020-SU18","title":"Aeromedical Factors and Aeronautical Decision Making (ADM)","titleKo":"항공의학 요소 및 항공 의사결정(ADM)","expectedQuestions":100}
+  ]
+}

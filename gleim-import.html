@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/gleim-import.css" />
+  <title>ALP Gleim 8개 단원 일괄 가져오기</title>
+</head>
+<body>
+  <header class="page-header">
+    <div><p>AVIATION LEARNING PLATFORM · LOCAL EDITION</p><h1>Gleim ATP 8개 단원 일괄 가져오기</h1></div>
+    <nav><a href="platform.html">플랫폼 홈</a><a href="local-bank-manager.html">문제은행 책장</a><a href="pdf-import.html">일반 PDF 가져오기</a></nav>
+  </header>
+
+  <main class="shell">
+    <section class="hero panel">
+      <div><p class="eyebrow">GLEIM ATP 2020</p><h2>8개 PDF · 8개 문제은행 · 정확히 1,006문항</h2><p>Study Unit 5, 6, 7, 8, 15, 16, 17, 18을 한 번에 읽고 Gleim 형식의 정답·DISCUSSION을 전용 파서로 복원합니다.</p></div>
+      <span id="batchBadge" class="badge">파일 대기</span>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><div><p class="eyebrow">SOURCE PDFS</p><h2>원본 PDF 선택</h2></div><span id="fileSummary">0 / 8개 선택</span></div>
+      <label class="drop-zone" for="gleimPdfFiles"><strong>Gleim PDF 8개 선택</strong><span>5장.pdf, 6장.pdf, 7장.pdf, 8장.pdf, 15장.pdf, 16장.pdf, 17장.pdf, 18장.pdf · 여러 파일 선택 가능</span></label>
+      <input id="gleimPdfFiles" type="file" accept="application/pdf,.pdf" multiple hidden />
+      <div class="actions"><button id="extractGleim" class="primary" type="button" disabled>8개 단원 분석</button><button id="clearGleim" type="button">초기화</button></div>
+      <div id="progressWrap" class="progress-wrap hidden"><div class="progress-track"><i id="progressBar"></i></div><span id="progressText"></span></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><div><p class="eyebrow">VALIDATION</p><h2>단원별 검증</h2></div><strong id="totalCount">0 / 1,006</strong></div>
+      <div id="unitGrid" class="unit-grid"></div>
+      <div id="batchIssues" class="issues" role="status"></div>
+    </section>
+
+    <section class="panel final-panel">
+      <div><p class="eyebrow">IMPORT</p><h2>Gleim 컬렉션에 등록</h2><p>8개 단원과 1,006문항이 모두 정확할 때만 등록 버튼이 활성화됩니다. 문제은행 ID는 <code>GLEIM-ATP-2020-SU*</code>로 고정됩니다.</p><p class="translation-note">한글 번역은 별도 단계입니다. 현재 한국어 필드는 영어 원문 fallback이며 모든 문항에 <code>translation-pending</code>이 기록됩니다.</p></div>
+      <div class="actions"><button id="saveGleim" class="primary" type="button" disabled>Gleim 컬렉션에 8개 저장</button><button id="downloadGleim" type="button" disabled>1,006문항 배치 JSON 저장</button></div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="js/gleim-batch-import.js"></script>
+</body>
+</html>
