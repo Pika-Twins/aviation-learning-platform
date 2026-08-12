@@ -25,6 +25,14 @@ jobs:
         with:
           go-version: '1.23.2'
 
+      - name: Validate lifecycle and package builder JavaScript
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check js/local-pc-lifecycle.js
+          node --check scripts/build-alp-bank-package.mjs
+          node --test tests/local-pc-server.test.mjs tests/local-pc-lifecycle.test.mjs
+
       - name: Test native Windows tools
         shell: bash
         run: |
