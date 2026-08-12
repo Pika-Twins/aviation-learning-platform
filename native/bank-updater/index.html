@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ALP Question Bank Updater</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#10213a;background:#eef3f8}*{box-sizing:border-box}body{margin:0}.wrap{width:min(920px,calc(100% - 32px));margin:40px auto}.hero,.card{background:#fff;border:1px solid #d8e1eb;border-radius:18px;box-shadow:0 12px 36px rgba(34,57,84,.08)}.hero{padding:28px}.hero h1{margin:4px 0 10px;font-size:28px}.eyebrow{margin:0;color:#58708b;font-size:12px;font-weight:800;letter-spacing:.12em}.muted{color:#66788d;line-height:1.65}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.metric{padding:14px;border-radius:12px;background:#f5f8fb}.metric small{display:block;color:#6d7f91}.metric strong{display:block;margin-top:6px;word-break:break-word}.card{margin-top:16px;padding:22px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.file{display:block;width:100%;padding:14px;border:1px dashed #9fb1c4;border-radius:12px;background:#f8fafc}.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:750;cursor:pointer;background:#183b65;color:#fff}.btn.secondary{background:#e8eef5;color:#183b65}.btn.danger{background:#7c2631}.btn:disabled{opacity:.45;cursor:not-allowed}.status{white-space:pre-wrap;margin-top:14px;padding:14px;background:#0f1d2c;color:#d9e8f8;border-radius:12px;min-height:76px;line-height:1.55;overflow:auto}.hidden{display:none}.tag{display:inline-block;padding:5px 9px;border-radius:999px;background:#e8f0f8;color:#2f557c;font-size:12px;font-weight:700}@media(max-width:680px){.grid{grid-template-columns:1fr 1fr}.wrap{margin:20px auto}.hero,.card{border-radius:14px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">AVIATION LEARNING PLATFORM · BANK UPDATER v1.1</p>
+    <h1>문제은행만 독립적으로 설치·업데이트</h1>
+    <p class="muted">ALP 본체를 다시 설치하지 않고 <strong>.alppack</strong> 문제은행 패키지를 검사한 뒤 기존 책장에 추가하거나 같은 ID의 문제은행을 교체합니다. 패키지의 SHA-256과 문항 수를 설치 전에 검증합니다.</p>
+    <span class="tag">Fixed origin · 127.0.0.1:41731</span>
+  </section>
+
+  <section class="card">
+    <h2>1. 패키지 선택</h2>
+    <p class="muted">ALP 프로그램을 완전히 종료한 상태에서 사용하세요. 본체와 Updater는 같은 브라우저 저장소를 사용하기 위해 동일한 로컬 주소를 사용합니다.</p>
+    <input id="packFile" class="file" type="file" accept=".alppack,.zip,application/zip" />
+    <div class="row" style="margin-top:12px"><button id="inspectBtn" class="btn" type="button" disabled>패키지 검사</button></div>
+    <pre id="status" class="status">.alppack 파일을 선택하세요.</pre>
+  </section>
+
+  <section id="summaryCard" class="card hidden">
+    <h2>2. 검사 결과</h2>
+    <div class="grid">
+      <div class="metric"><small>Package</small><strong id="packageId">-</strong></div>
+      <div class="metric"><small>Version</small><strong id="packageVersion">-</strong></div>
+      <div class="metric"><small>Banks</small><strong id="bankCount">0</strong></div>
+      <div class="metric"><small>Questions</small><strong id="questionCount">0</strong></div>
+    </div>
+    <p id="collectionLabel" class="muted"></p>
+    <p id="coreLabel" class="muted"></p>
+    <div class="row"><button id="installBtn" class="btn" type="button" disabled>이 문제은행 설치/업데이트</button></div>
+  </section>
+
+  <section class="card">
+    <h2>3. 종료</h2>
+    <div class="row"><button id="shutdownBtn" class="btn danger" type="button">Updater 종료</button></div>
+    <p class="muted">브라우저 창을 X로 닫아도 마지막 Updater 창이 사라진 뒤 로컬 프로세스가 자동 종료됩니다.</p>
+  </section>
+</main>
+<script>
+const DB_NAME='alp-bookshelf-v1',DB_VERSION=1,ACTIVE_BANK_STORAGE_KEY='alp-v0.3-editor-bank';
+const DEFAULT_COLLECTION={id:'asa',name:'ASA',createdAt:'2026-08-07'};
+const $=id=>document.getElementById(id),clone=value=>value==null?value:JSON.parse(JSON.stringify(value)),now=()=>new Date().toISOString();
+const request=req=>new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('IndexedDB request failed'));});
+const txDone=tx=>new Promise((resolve,reject)=>{tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error('IndexedDB transaction failed'));tx.onabort=()=>reject(tx.error||new Error('IndexedDB transaction aborted'));});
+let inspected=null;
+
+function setStatus(value){$('status').textContent=String(value||'');}
+function titleOf(bank){return bank?.dataset?.title?.ko||bank?.dataset?.title?.en||bank?.dataset?.id||'문제은행';}
+function activeQuestionCount(bank){return (bank?.questions||[]).filter(question=>question?.status==='active').length;}
+function uniqueCollections(items=[]){const map=new Map();for(const item of items){if(item?.id&&!map.has(String(item.id)))map.set(String(item.id),{id:String(item.id),name:String(item.name||item.id),createdAt:item.createdAt||now()});}return [...map.values()];}
+function normalizeLibrary(row,legacy=[]){
+  const collections=uniqueCollections(Array.isArray(row?.collections)?row.collections:legacy);
+  if(!collections.some(item=>item.id===DEFAULT_COLLECTION.id))collections.unshift(clone(DEFAULT_COLLECTION));
+  return {key:'library',schemaVersion:2,collections,activeCollectionId:row?.activeCollectionId||DEFAULT_COLLECTION.id,activeBankId:row?.activeBankId||null,updatedAt:now()};
+}
+function ensureCollection(library,collection){
+  const existing=library.collections.find(item=>item.id===collection.id);
+  if(existing){existing.name=collection.name||existing.name;return existing;}
+  const created={id:collection.id,name:collection.name||collection.id,createdAt:now()};library.collections.push(created);return created;
+}
+function openDB(){return new Promise((resolve,reject)=>{const open=indexedDB.open(DB_NAME,DB_VERSION);open.onupgradeneeded=()=>{const db=open.result;if(!db.objectStoreNames.contains('banks')){const store=db.createObjectStore('banks',{keyPath:'id'});store.createIndex('collectionId','collectionId',{unique:false});store.createIndex('checksum','checksum',{unique:false});}if(!db.objectStoreNames.contains('progress'))db.createObjectStore('progress',{keyPath:'bankId'});if(!db.objectStoreNames.contains('settings'))db.createObjectStore('settings',{keyPath:'key'});};open.onsuccess=()=>resolve(open.result);open.onerror=()=>reject(open.error||new Error('ALP 책장 데이터베이스를 열 수 없습니다.'));});}
+
+async function readCurrentState(packageData){
+  const db=await openDB();
+  try{
+    const tx=db.transaction(['banks','progress','settings'],'readonly'),banksStore=tx.objectStore('banks'),progressStore=tx.objectStore('progress'),settingsStore=tx.objectStore('settings');
+    const ids=packageData.banks.map(bank=>bank.dataset.id);
+    const banksPromise=Promise.all(ids.map(id=>request(banksStore.get(id)))),progressPromise=Promise.all(ids.map(id=>request(progressStore.get(id))));
+    const libraryPromise=request(settingsStore.get('library')),legacyPromise=request(settingsStore.get('collections')),inventoryPromise=request(settingsStore.get('installedQuestionBankPackagesV1'));
+    const [banks,progress,libraryRow,legacyRow,inventoryRow]=await Promise.all([banksPromise,progressPromise,libraryPromise,legacyPromise,inventoryPromise]);
+    await txDone(tx);
+    return {banks,progress,library:normalizeLibrary(libraryRow,Array.isArray(legacyRow?.value)?legacyRow.value:[]),inventory:Array.isArray(inventoryRow?.value)?inventoryRow.value:[]};
+  }finally{db.close();}
+}
+
+async function installPackage(packageData){
+  const current=await readCurrentState(packageData),manifest=packageData.manifest;
+  const collection=ensureCollection(current.library,manifest.collection||{id:'imported',name:'Imported'});
+  if(current.library.activeBankId&&packageData.banks.some(bank=>bank.dataset.id===current.library.activeBankId))current.library.activeCollectionId=collection.id;
+  current.library.updatedAt=now();
+  const recovery={schemaVersion:2,createdAt:now(),package:{id:manifest.packageId,version:manifest.packageVersion},banks:clone(current.banks),progress:clone(current.progress),library:clone(current.library)};
+  const db=await openDB();
+  try{
+    const tx=db.transaction(['banks','settings'],'readwrite'),banksStore=tx.objectStore('banks'),settingsStore=tx.objectStore('settings');
+    for(let index=0;index<packageData.banks.length;index+=1){
+      const incoming=clone(packageData.banks[index]),previous=current.banks[index],meta=packageData.bankMeta[index];
+      incoming.dataset=incoming.dataset||{};
+      incoming.dataset.collection={id:collection.id,name:collection.name};
+      const record={
+        id:incoming.dataset.id,
+        title:previous?.title||titleOf(incoming),
+        collectionId:collection.id,
+        checksum:`sha256:${meta.sha256}`,
+        questionCount:activeQuestionCount(incoming),
+        totalQuestions:(incoming.questions||[]).length,
+        createdAt:previous?.createdAt||now(),updatedAt:now(),bank:incoming,
+        package:{id:manifest.packageId,version:manifest.packageVersion,installedAt:now()}
+      };
+      banksStore.put(record);
+    }
+    settingsStore.put(current.library);
+    settingsStore.put({key:'questionBankPackageRecoveryV1',value:recovery,updatedAt:now()});
+    const inventory=current.inventory.filter(row=>row?.packageId!==manifest.packageId);
+    inventory.push({packageId:manifest.packageId,packageVersion:manifest.packageVersion,installedAt:now(),banks:packageData.banks.map(bank=>bank.dataset.id),collectionId:collection.id,tags:manifest.tags||[]});
+    settingsStore.put({key:'installedQuestionBankPackagesV1',value:inventory,updatedAt:now()});
+    await txDone(tx);
+  }finally{db.close();}
+
+  if(current.library.activeBankId){
+    const active=packageData.banks.find(bank=>bank.dataset.id===current.library.activeBankId);
+    if(active)localStorage.setItem(ACTIVE_BANK_STORAGE_KEY,JSON.stringify(active));
+  }
+  return {banks:packageData.banks.length,questions:packageData.banks.reduce((sum,bank)=>sum+(bank.questions?.length||0),0),collection};
+}
+
+async function inspectPackage(){
+  const file=$('packFile').files?.[0];if(!file)return;
+  $('inspectBtn').disabled=true;$('installBtn').disabled=true;setStatus('패키지 구조, 문항 수, SHA-256을 검사하는 중...');
+  try{
+    const form=new FormData();form.append('file',file,file.name);
+    const response=await fetch('/api/parse-pack',{method:'POST',body:form}),data=await response.json();
+    if(!response.ok)throw new Error(data.error||'패키지 검사 실패');
+    inspected=data;
+    $('packageId').textContent=data.manifest.packageId;$('packageVersion').textContent=data.manifest.packageVersion;$('bankCount').textContent=String(data.banks.length);$('questionCount').textContent=String(data.banks.reduce((sum,bank)=>sum+(bank.questions?.length||0),0));
+    $('collectionLabel').textContent=`Collection: ${data.manifest.collection?.name||data.manifest.collection?.id||'-'} · Tags: ${(data.manifest.tags||[]).join(', ')||'-'}`;
+    $('coreLabel').textContent=`Manifest minimum core: ${data.manifest.minCoreVersion||'not specified'}`;
+    $('summaryCard').classList.remove('hidden');$('installBtn').disabled=false;
+    setStatus('PASS\n'+data.banks.map((bank,index)=>`${bank.dataset.id}: ${bank.questions.length}문항 · SHA-256 ${data.bankMeta[index].sha256.slice(0,12)}… OK`).join('\n'));
+  }catch(error){inspected=null;$('summaryCard').classList.add('hidden');setStatus(`ERROR\n${error.message}`);}finally{$('inspectBtn').disabled=false;}
+}
+
+$('packFile').addEventListener('change',()=>{$('inspectBtn').disabled=!$('packFile').files?.length;inspected=null;$('summaryCard').classList.add('hidden');setStatus('파일이 선택되었습니다. [패키지 검사]를 누르세요.');});
+$('inspectBtn').addEventListener('click',inspectPackage);
+$('installBtn').addEventListener('click',async()=>{if(!inspected)return;$('installBtn').disabled=true;setStatus('ALP 책장에 문제은행을 설치하는 중...');try{const result=await installPackage(inspected);setStatus(`설치 완료\n컬렉션: ${result.collection.name}\n문제은행: ${result.banks}개\n문항: ${result.questions}개\n\n학습 기록은 기존 bank ID 기준으로 보존했습니다. ALP를 다시 실행하세요.`);}catch(error){setStatus(`설치 실패\n${error.message}`);}finally{$('installBtn').disabled=false;}});
+$('shutdownBtn').addEventListener('click',async()=>{setStatus('Updater를 종료합니다...');try{await fetch('/api/shutdown',{method:'POST'});}catch{}setTimeout(()=>window.close(),180);});
+
+const CLIENT_ID=sessionStorage.getItem('alp-updater-client-id')||(`updater-${Date.now()}-${Math.random().toString(36).slice(2)}`);sessionStorage.setItem('alp-updater-client-id',CLIENT_ID);
+let heartbeat=null,live=false;
+async function lifecycle(path){try{await fetch(`${path}?id=${encodeURIComponent(CLIENT_ID)}`,{method:'POST',cache:'no-store',keepalive:true});}catch{}}
+function startLifecycle(){if(live)return;live=true;void lifecycle('/__alp_client/ping');heartbeat=setInterval(()=>void lifecycle('/__alp_client/ping'),3000);}
+function stopLifecycle(){if(!live)return;live=false;if(heartbeat){clearInterval(heartbeat);heartbeat=null;}const url=`/__alp_client/close?id=${encodeURIComponent(CLIENT_ID)}`;try{if(navigator.sendBeacon(url,''))return;}catch{}try{void fetch(url,{method:'POST',keepalive:true});}catch{}}
+addEventListener('pagehide',stopLifecycle);addEventListener('beforeunload',stopLifecycle);addEventListener('pageshow',startLifecycle);startLifecycle();
+</script>
+</body>
+</html>

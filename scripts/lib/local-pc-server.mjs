@@ -6,8 +6,13 @@ import {mkdir,readFile,rename,rm,stat,writeFile} from 'node:fs/promises';
 export const DEFAULT_LOCAL_PORT=4173;
 export const LOCAL_SERVER_HOST='127.0.0.1';
 export const LOCAL_SERVER_HEALTH_PATH='/__alp_health';
+export const LOCAL_SERVER_CLIENT_PING_PATH='/__alp_client/ping';
+export const LOCAL_SERVER_CLIENT_CLOSE_PATH='/__alp_client/close';
 export const LOCAL_SERVER_STATE_DIRECTORY='.alp-local';
 export const LOCAL_SERVER_STATE_FILE='server.json';
+export const DEFAULT_CLIENT_TIMEOUT_MS=8000;
+export const DEFAULT_EMPTY_GRACE_MS=2000;
+export const DEFAULT_LIFECYCLE_POLL_MS=500;
 
 const MIME_TYPES=new Map([
   ['.html','text/html; charset=utf-8'],['.js','text/javascript; charset=utf-8'],['.mjs','text/javascript; charset=utf-8'],
@@ -16,8 +21,10 @@ const MIME_TYPES=new Map([
   ['.woff','font/woff'],['.woff2','font/woff2'],['.pdf','application/pdf'],['.wasm','application/wasm'],['.map','application/json; charset=utf-8']
 ]);
 
+const LIFECYCLE_SCRIPT_TAG='<script type="module" src="/js/local-pc-lifecycle.js"></script>';
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const normalizedRoot=value=>path.resolve(value);
+const positiveMs=(value,fallback)=>Number.isFinite(Number(value))&&Number(value)>0?Number(value):fallback;
 
 export function validateLocalPort(value){
   const port=Number(value);
@@ -73,6 +80,31 @@ function resolveRequestTarget(root,requestUrl){
   return {target,pathname};
 }
 
+function validClientId(value){return typeof value==='string'&&/^[A-Za-z0-9._:-]{1,160}$/.test(value);}
+
+export function createLocalClientTracker({clientTimeoutMs=DEFAULT_CLIENT_TIMEOUT_MS,emptyGraceMs=DEFAULT_EMPTY_GRACE_MS,nowImpl=Date.now}={}){
+  const timeout=positiveMs(clientTimeoutMs,DEFAULT_CLIENT_TIMEOUT_MS),grace=positiveMs(emptyGraceMs,DEFAULT_EMPTY_GRACE_MS),clients=new Map();
+  let everSeen=false,emptySince=null;
+  const markEmpty=timestamp=>{if(everSeen&&clients.size===0&&emptySince===null)emptySince=timestamp;};
+  const sweep=timestamp=>{
+    for(const [id,lastSeen] of clients){if(timestamp-lastSeen>timeout)clients.delete(id);}
+    if(clients.size===0)markEmpty(timestamp);else emptySince=null;
+  };
+  return {
+    touch(id){if(!validClientId(id))return false;const timestamp=nowImpl();clients.set(id,timestamp);everSeen=true;emptySince=null;return true;},
+    remove(id){if(!validClientId(id))return false;clients.delete(id);markEmpty(nowImpl());return true;},
+    shouldShutdown(){const timestamp=nowImpl();sweep(timestamp);return everSeen&&clients.size===0&&emptySince!==null&&timestamp-emptySince>=grace;},
+    snapshot(){const timestamp=nowImpl();sweep(timestamp);return {everSeen,activeClients:clients.size,emptySince};}
+  };
+}
+
+function injectLifecycleScript(body){
+  const text=body.toString('utf8');
+  if(text.includes('/js/local-pc-lifecycle.js'))return body;
+  if(/<\/body\s*>/i.test(text))return Buffer.from(text.replace(/<\/body\s*>/i,`${LIFECYCLE_SCRIPT_TAG}\n</body>`));
+  return Buffer.from(`${text}\n${LIFECYCLE_SCRIPT_TAG}\n`);
+}
+
 export function buildBrowserCommand(url,platform=process.platform){
   if(platform==='win32')return {command:'cmd',args:['/d','/s','/c','start','',url]};
   if(platform==='darwin')return {command:'open',args:[url]};
@@ -107,22 +139,37 @@ export async function findExistingLocalServer(root,{port=DEFAULT_LOCAL_PORT}={})
   return null;
 }
 
-export async function startLocalPcServer({root,port=DEFAULT_LOCAL_PORT,writeState=true}={}){
+export async function startLocalPcServer({root,port=DEFAULT_LOCAL_PORT,writeState=true,autoCloseOnLastClient=false,clientTimeoutMs=DEFAULT_CLIENT_TIMEOUT_MS,emptyGraceMs=DEFAULT_EMPTY_GRACE_MS,lifecyclePollMs=DEFAULT_LIFECYCLE_POLL_MS}={}){
   const base=normalizedRoot(root||process.cwd()),requestedPort=port===0?0:validateLocalPort(port),startedAt=new Date().toISOString();
+  const lifecycleEnabled=Boolean(autoCloseOnLastClient),tracker=createLocalClientTracker({clientTimeoutMs,emptyGraceMs});
   let health=null;
   const server=http.createServer(async(request,response)=>{
-    const method=request.method||'GET';
+    const method=request.method||'GET',requestUrl=request.url||'/';
+    let parsedUrl;
+    try{parsedUrl=new URL(requestUrl,'http://127.0.0.1');}catch{response.writeHead(400,responseHeaders('text/plain; charset=utf-8'));response.end('Bad request');return;}
+    const requestPath=parsedUrl.pathname;
+
+    if(requestPath===LOCAL_SERVER_CLIENT_PING_PATH||requestPath===LOCAL_SERVER_CLIENT_CLOSE_PATH){
+      if(!lifecycleEnabled){response.writeHead(404,responseHeaders('text/plain; charset=utf-8'));response.end('Not found');return;}
+      if(method!=='POST'){response.writeHead(405,{Allow:'POST'});response.end();return;}
+      const requestOrigin=request.headers.origin;
+      if(requestOrigin&&health?.origin&&requestOrigin!==health.origin){response.writeHead(403,responseHeaders('text/plain; charset=utf-8'));response.end('Forbidden');return;}
+      const id=parsedUrl.searchParams.get('id')||'';
+      const accepted=requestPath===LOCAL_SERVER_CLIENT_PING_PATH?tracker.touch(id):tracker.remove(id);
+      if(!accepted){writeJson(response,400,{ok:false,error:'invalid-client-id'},method);return;}
+      writeJson(response,200,{ok:true,...tracker.snapshot()},method);return;
+    }
+
     if(!['GET','HEAD'].includes(method)){response.writeHead(405,{Allow:'GET, HEAD'});response.end();return;}
-    const requestUrl=request.url||'/';
-    let requestPath;
-    try{requestPath=new URL(requestUrl,'http://127.0.0.1').pathname;}catch{response.writeHead(400,responseHeaders('text/plain; charset=utf-8'));response.end('Bad request');return;}
-    if(requestPath===LOCAL_SERVER_HEALTH_PATH){writeJson(response,200,health,method);return;}
+    if(requestPath===LOCAL_SERVER_HEALTH_PATH){writeJson(response,200,{...health,lifecycle:lifecycleEnabled?tracker.snapshot():{enabled:false}},method);return;}
     const resolved=resolveRequestTarget(base,requestUrl);
     if(resolved.error){response.writeHead(resolved.error,responseHeaders('text/plain; charset=utf-8'));response.end(method==='HEAD'?undefined:resolved.error===403?'Forbidden':'Bad request');return;}
     try{
       const info=await stat(resolved.target);
       if(!info.isFile())throw new Error('Not a file');
-      const body=await readFile(resolved.target),type=MIME_TYPES.get(path.extname(resolved.target).toLowerCase())||'application/octet-stream';
+      let body=await readFile(resolved.target);
+      const extension=path.extname(resolved.target).toLowerCase(),type=MIME_TYPES.get(extension)||'application/octet-stream';
+      if(lifecycleEnabled&&extension==='.html')body=injectLifecycleScript(body);
       response.writeHead(200,{...responseHeaders(type),'Content-Length':body.length});
       response.end(method==='HEAD'?undefined:body);
     }catch{response.writeHead(404,responseHeaders('text/plain; charset=utf-8'));response.end(method==='HEAD'?undefined:'Not found');}
@@ -130,20 +177,32 @@ export async function startLocalPcServer({root,port=DEFAULT_LOCAL_PORT,writeStat
 
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(requestedPort,LOCAL_SERVER_HOST,resolve);});
   const address=server.address(),actualPort=typeof address==='object'&&address?address.port:requestedPort,origin=`http://${LOCAL_SERVER_HOST}:${actualPort}`;
-  health={type:'alp-local-server',schemaVersion:1,root:base,pid:process.pid,host:LOCAL_SERVER_HOST,port:actualPort,origin,startedAt};
+  health={type:'alp-local-server',schemaVersion:2,root:base,pid:process.pid,host:LOCAL_SERVER_HOST,port:actualPort,origin,startedAt,autoCloseOnLastClient:lifecycleEnabled};
   if(writeState){
     try{await writeLocalServerState(base,health);}
     catch(error){await new Promise(resolve=>server.close(()=>resolve()));throw error;}
   }
 
-  let closing=false;
-  const close=async()=>{
-    if(closing)return;
-    closing=true;
-    await new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
-    if(writeState)await removeLocalServerState(base,{pid:process.pid,origin});
+  let closePromise=null,lifecycleTimer=null,resolveClosed;
+  const closed=new Promise(resolve=>{resolveClosed=resolve;});
+  const close=(reason='manual')=>{
+    if(closePromise)return closePromise;
+    closePromise=(async()=>{
+      if(lifecycleTimer){clearInterval(lifecycleTimer);lifecycleTimer=null;}
+      if(server.listening)await new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
+      if(writeState)await removeLocalServerState(base,{pid:process.pid,origin});
+      resolveClosed({reason});
+    })();
+    return closePromise;
   };
-  return {server,root:base,origin,port:actualPort,health,close};
+
+  if(lifecycleEnabled){
+    lifecycleTimer=setInterval(()=>{
+      if(tracker.shouldShutdown())void close('last-client').catch(error=>console.error(`[ALP] 자동 종료 오류: ${error.message}`));
+    },positiveMs(lifecyclePollMs,DEFAULT_LIFECYCLE_POLL_MS));
+  }
+
+  return {server,root:base,origin,port:actualPort,health,tracker,closed,close};
 }
 
 export async function waitForLocalServer(origin,{attempts=30,intervalMs=100}={}){
