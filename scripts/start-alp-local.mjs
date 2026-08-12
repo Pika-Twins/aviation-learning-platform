@@ -15,7 +15,7 @@ import {
 const ROOT=path.resolve(fileURLToPath(new URL('../',import.meta.url)));
 
 function usage(){
-  console.log(`ALP Local Edition PC 실행기\n\n사용법:\n  node scripts/start-alp-local.mjs [옵션]\n\n옵션:\n  --port <번호>  기본 포트 ${DEFAULT_LOCAL_PORT} 대신 다른 포트 사용\n  --no-open      브라우저를 자동으로 열지 않음\n  --check        임시 서버로 상태 점검 후 종료\n  --help         도움말 표시\n\n주의: 포트를 바꾸면 브라우저 저장소가 별도 작업공간으로 인식됩니다.`);
+  console.log(`ALP Local Edition PC 실행기\n\n사용법:\n  node scripts/start-alp-local.mjs [옵션]\n\n옵션:\n  --port <번호>  기본 포트 ${DEFAULT_LOCAL_PORT} 대신 다른 포트 사용\n  --no-open      브라우저를 자동으로 열지 않음 (수동 종료 모드)\n  --check        임시 서버로 상태 점검 후 종료\n  --help         도움말 표시\n\n기본 실행에서는 마지막 ALP 브라우저 창을 닫으면 로컬 서버도 자동 종료됩니다.\n주의: 포트를 바꾸면 브라우저 저장소가 별도 작업공간으로 인식됩니다.`);
 }
 
 function parseArgs(values){
@@ -63,7 +63,7 @@ async function main(){
   await removeLocalServerState(ROOT);
 
   let instance;
-  try{instance=await startLocalPcServer({root:ROOT,port:options.port,writeState:true});}
+  try{instance=await startLocalPcServer({root:ROOT,port:options.port,writeState:true,autoCloseOnLastClient:options.open});}
   catch(error){
     if(error?.code==='EADDRINUSE'){
       const origin=`http://${LOCAL_SERVER_HOST}:${options.port}`,health=await probeLocalServer(origin);
@@ -78,16 +78,20 @@ async function main(){
   console.log('============================================================');
   console.log('  Aviation Learning Platform · Local Edition');
   console.log(`  주소: ${instance.origin}/platform.html`);
-  console.log('  이 창을 닫으면 ALP 로컬 서버가 종료됩니다.');
+  console.log(options.open?'  마지막 ALP 브라우저 창을 닫으면 서버도 자동 종료됩니다.':'  --no-open 모드: 이 창을 닫으면 ALP 로컬 서버가 종료됩니다.');
   console.log('============================================================');
   console.log('');
   if(options.open)await openBrowserSafely(instance.origin);
+
+  void instance.closed.then(({reason})=>{
+    if(reason==='last-client')console.log('\n[ALP] 모든 ALP 브라우저 창이 닫혀 로컬 서버를 자동 종료했습니다.');
+  });
 
   let stopping=false;
   const stop=async signal=>{
     if(stopping)return;stopping=true;
     console.log(`\n[ALP] ${signal} · 로컬 서버를 종료합니다.`);
-    await instance.close().catch(error=>console.error(`[ALP] 종료 오류: ${error.message}`));
+    await instance.close(signal).catch(error=>console.error(`[ALP] 종료 오류: ${error.message}`));
     process.exit(0);
   };
   process.once('SIGINT',()=>stop('사용자 종료'));
