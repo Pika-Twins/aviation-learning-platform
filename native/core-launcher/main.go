@@ -20,15 +20,15 @@ import (
 )
 
 const (
-	listenAddress     = "127.0.0.1:41731"
-	healthPath        = "/__alp_health"
-	clientPingPath    = "/__alp_client/ping"
-	clientClosePath   = "/__alp_client/close"
-	clientTimeout     = 8 * time.Second
-	emptyGrace        = 2 * time.Second
-	startupIdleLimit  = 60 * time.Second
-	lifecyclePoll     = 500 * time.Millisecond
-	lifecycleScript   = `<script type="module" src="/js/local-pc-lifecycle.js"></script>`
+	listenAddress    = "127.0.0.1:41731"
+	healthPath       = "/__alp_health"
+	clientPingPath   = "/__alp_client/ping"
+	clientClosePath  = "/__alp_client/close"
+	clientTimeout    = 8 * time.Second
+	emptyGrace       = 2 * time.Second
+	startupIdleLimit = 60 * time.Second
+	lifecyclePoll    = 500 * time.Millisecond
+	lifecycleScript  = `<script type="module" src="/js/local-pc-lifecycle.js"></script>`
 )
 
 type clientTracker struct {
@@ -110,6 +110,10 @@ func (t *clientTracker) snapshot() map[string]any {
 	return map[string]any{"everSeen": t.everSeen, "activeClients": len(t.clients), "emptySince": t.emptySince}
 }
 
+func bootstrapURL(origin string) string {
+	return fmt.Sprintf("%s/platform.html?alpLocalSession=%x", origin, time.Now().UnixNano())
+}
+
 func main() {
 	root, err := applicationRoot()
 	if err != nil {
@@ -121,7 +125,7 @@ func main() {
 
 	origin := "http://" + listenAddress
 	if existingServer(origin) {
-		_ = openBrowser(origin + "/platform.html")
+		_ = openBrowser(bootstrapURL(origin))
 		return
 	}
 
@@ -178,7 +182,7 @@ func main() {
 	listener, err := net.Listen("tcp", listenAddress)
 	if err != nil {
 		if existingServer(origin) {
-			_ = openBrowser(origin + "/platform.html")
+			_ = openBrowser(bootstrapURL(origin))
 			return
 		}
 		log.Fatalf("ALP 로컬 서버를 시작할 수 없습니다: %v", err)
@@ -196,7 +200,7 @@ func main() {
 	}()
 	go func() {
 		time.Sleep(200 * time.Millisecond)
-		_ = openBrowser(origin + "/platform.html")
+		_ = openBrowser(bootstrapURL(origin))
 	}()
 
 	if err := server.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
