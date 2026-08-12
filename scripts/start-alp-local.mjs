@@ -44,9 +44,11 @@ async function checkLauncher(){
   }finally{await instance.close();}
 }
 
+function bootstrapUrl(origin){return `${origin}/platform.html?alpLocalSession=${Date.now().toString(36)}`;}
 async function openBrowserSafely(origin){
-  try{openSystemBrowser(`${origin}/platform.html`);}
-  catch(error){console.warn(`[ALP] 브라우저 자동 열기 실패: ${error.message}`);console.warn(`[ALP] 직접 열기: ${origin}/platform.html`);}
+  const url=bootstrapUrl(origin);
+  try{openSystemBrowser(url);}
+  catch(error){console.warn(`[ALP] 브라우저 자동 열기 실패: ${error.message}`);console.warn(`[ALP] 직접 열기: ${url}`);}
 }
 
 async function main(){
