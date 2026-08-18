@@ -1,72 +1,80 @@
-# ALP 1.0.0-rc.4-r17 — T'way 2026 H1 content patch
+# ALP 1.0.0-rc.4-r17 — T'way 2026 H1 quality release
 
-This directory is a **non-destructive checkpoint** for the next ALP release after `1.0.0-rc.4-r16`.
+`r17` was built from the **exact verified `1.0.0-rc.4-r16` Windows/iPad artifacts**, not from the older GitHub `main` branch.
 
-## Why this is a patch instead of an in-place app change
+## Verified base
 
-The current GitHub `main` branch is older than the verified `r16` release. Applying content changes directly to `main` could roll back already-completed r8–r16 work. Therefore this branch does **not** modify the application, catalog, IndexedDB schema, or packaged bank files.
+- r16 Windows SHA-256: `961d8a78eb3bc63febddda47e912882da2ebcbc68be614261dfb529b3838178c`
+- r16 iPad SHA-256: `bce50690bb676f7818da763d86f088ee39b2eff9fd9574304bcc567ec457407a`
+- Library: 49 banks / 9,234 stable question IDs
+- IndexedDB: `alp-bookshelf-v1`, schema 1
+- r16 seed catalog version: 34
 
-The patch may be integrated only after the exact `r16` base is available and verified.
+## Exact-r16 inspection result
 
-## Required r16 base verification
+The preliminary nine promotion candidates recorded on this branch were already scored in r16. No redundant scoring mutation was applied to them.
 
-- Windows r16 SHA-256: `961d8a78eb3bc63febddda47e912882da2ebcbc68be614261dfb529b3838178c`
-- iPad r16 SHA-256: `bce50690bb676f7818da763d86f088ee39b2eff9fd9574304bcc567ec457407a`
-- Expected library: 49 banks / 9,234 question IDs
-- Stable question IDs must remain unchanged.
-- IndexedDB schema must remain unchanged.
-- Existing progress and portable backups must remain compatible.
+The actual r16 `TWAY-PILOT-RECALL-2026-H1` state was:
 
-If the exact base cannot be verified, integration must stop without mutation.
+- 49 real questions, Q001–Q049
+- 25 Scored
+- 24 Review
+- source Q050 is only `마지막 1문제 복기 중` and is not an embedded question
 
-## Patch scope
+## r17 changes
 
-Target bank: `TWAY-PILOT-RECALL-2026-H1`
+Two Review items had enough external authority evidence to become scored study questions:
 
-Source integrity rule:
+1. **Q011 — Cold Temperature Correction**
+   - answer: ② `4,040 ft`
+   - basis: FAA AIM ICAO Cold Temperature Error Table
+   - 3,500 ft airport height at -10°C interpolates to about +340 ft; 3,700 + 340 = 4,040 ft.
 
-- Q001–Q049 are the 49 real recall questions.
-- Source Q050 is only the placeholder `마지막 1문제 복기 중` and must not become a question.
+2. **Q020 — EDTO Threshold Time**
+   - answer: ① `60분`
+   - basis: current Korean `회항시간 연장운항 승인요령`
+   - the twin-turbine 60-minute diversion-distance baseline is explicitly defined using approved OEI cruise speed under ISA/no-wind conditions.
 
-`./tway-2026-h1-review-promotions.json` contains nine conservative **Review → Scored candidates**. Every operation is conditional on `scored:false`. If r16 already scores a candidate, that operation is a no-op.
+Also corrected stale metadata for **Q049**: it was already scored in r16 but still appeared as unresolved in the review manifest/source fields.
 
-Candidate IDs:
+No incomplete question was forced into scored mode merely to reduce the Review count.
 
-- Q002 — recent flight experience
-- Q017 — altimeter setting error
-- Q021 — ICAO Annex 13
-- Q024 — alcohol threshold
-- Q027 — TODA
-- Q030 — RNAV 1 vs RNP 1
-- Q039 — light-gun signal
-- Q043 — embedded thunderstorm
-- Q048 — VC range
+## r17 result
 
-The manifest also records items that must remain Review until missing context, choices, chart material, or a unique regulatory answer is recovered.
+- T'way 2026 H1: **27 Scored / 22 Review**
+- Full library: **49 banks / 9,234 question IDs**
+- Full library scoring: **7,235 Scored / 1,999 Review**
+- Lost IDs: 0
+- New IDs: 0
+- Duplicate IDs: 0
+- Changed seed banks: only `TWAY-PILOT-RECALL-2026-H1`
+- r17 bank SHA-256: `4f6079f7e83c6fd80ad26fbfe6c4e7571e20ba669d73125c162be2f9dd37eb3f`
+- r17 seed catalog version: **35**
+- IndexedDB schema remains **1**
+- Progress store is not cleared
+- Portable backup remains compatible
+- r12 bookshelf/navigation handoff behavior is preserved
 
-## Integration procedure once exact r16 is available
+## Validation
 
-1. Verify the r16 package/hash before extracting or rebuilding.
-2. Load the r16 `data/tway/questions-2026-h1.json` as the source of truth.
-3. For each patch operation, locate the exact stable `questionId`.
-4. Apply an operation only when its precondition still matches (`scored:false`).
-5. Do not alter stems or choices merely to force a single answer unless a later release explicitly records a study reconstruction.
-6. Preserve all existing question IDs and progress keys.
-7. Recalculate the bank checksum and bump the seed catalog only if the bank file actually changes.
-8. Run full-library QA: bank count, question-ID set, duplicate IDs, answer bounds, review/scored counts, IndexedDB migration check, progress-resume check, and portable backup round-trip.
-9. Build both Windows x64 and iPad local/PWA packages from the same verified web payload.
-10. Record final hashes and actual Review → Scored count in the r17 quality report.
+- Full catalog / stable ID QA: PASS
+- Answer bounds: PASS
+- JavaScript syntax: PASS
+- Offline inventory: PASS — 856 assets / 77,917,061 bytes
+- Same final Windows/iPad web payload: PASS — 857 files
+- Web payload digest: `03f9b26a638907e41c22d665ace7fdf17c0c1a7dd3ccceea07c167eacc1e8b63`
+- Windows launcher unit tests: PASS
+- Windows lifecycle/handoff integration: PASS
+- Windows PE: PASS — x86-64 GUI, Go 1.23.2, CGO disabled
+- Native Windows GUI acceptance: **PENDING_USER_TEST**
 
-## Explicit non-goals
+## Final artifacts
 
-This checkpoint does not:
+- Windows: `Aviation-Learning-Platform-Windows-x64-1.0.0-rc.4-r17.exe`
+  - SHA-256: `31329f893bd88b37ea701a2e762daf40da10c889ebb92436507abecd916f6474`
+- iPad Local: `Aviation-Learning-Platform-iPad-Local-1.0.0-rc.4-r17.zip`
+  - SHA-256: `7b41dff0460aebffbf28e310578ce3bdb3fb362011c6fa03ab986e940d2811f6`
 
-- merge into stale `main`;
-- change app/UI behavior;
-- change IndexedDB schema;
-- clear or remap progress;
-- add Q050;
-- guess incomplete T'way recall choices;
-- force ambiguous questions into scored mode.
+The branch remains separate because GitHub `main` is older than the verified r16 release base. It should not be merged into `main` until the repository is first rebased/reconstructed from an exact r16-or-newer source snapshot.
 
-Status: `PATCH_READY_BASE_REQUIRED`
+Status: **BUILT_AND_VALIDATED**
