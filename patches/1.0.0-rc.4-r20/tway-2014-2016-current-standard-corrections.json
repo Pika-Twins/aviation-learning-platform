@@ -1,0 +1,76 @@
+{
+  "release": "1.0.0-rc.4-r20",
+  "date": "2026-08-18",
+  "baseRelease": "1.0.0-rc.4-r19",
+  "bankId": "TWAY-PILOT-RECALL-2014-2016",
+  "policy": {
+    "preserveStableQuestionIds": true,
+    "preserveHistoricalRecallInMetadata": true,
+    "currentOfficialMaterialTakesPrecedenceForStudyAnswer": true,
+    "indexedDbSchemaChange": false,
+    "progressStoreCleared": false
+  },
+  "corrections": [
+    {
+      "questionId": "TWAY-PILOT-RECALL-2014-2016-Q001",
+      "historicalRecallAnswer": "24 시간",
+      "r20StudyAnswer": "8 시간",
+      "answerIndexBefore": 2,
+      "answerIndexAfter": 0,
+      "basis": "Current GRF/SNOWTAM format maximum validity is 8 hours; historical recall answer is retained in metadata."
+    },
+    {
+      "questionId": "TWAY-PILOT-RECALL-2014-2016-Q027",
+      "historicalRecallAnswer": "V1",
+      "r20StudyAnswer": "VEF",
+      "answerIndexBefore": 0,
+      "answerIndexAfter": 1,
+      "basis": "Transport-category certification terminology distinguishes VEF, the speed at which the critical engine is assumed to fail, from V1 takeoff decision speed."
+    },
+    {
+      "questionId": "TWAY-PILOT-RECALL-2014-2016-Q063",
+      "answerChanged": false,
+      "basis": "Altimeter-setting correction 0.1 inHg approximately 100 ft reverified."
+    },
+    {
+      "questionId": "TWAY-PILOT-RECALL-2014-2016-Q069",
+      "answerChanged": false,
+      "basis": "SIGMET significant en-route weather affecting aircraft-operation safety reverified."
+    },
+    {
+      "questionId": "TWAY-PILOT-RECALL-2014-2016-Q075",
+      "answerChanged": false,
+      "basis": "Runway centerline red/white sequence and runway-edge yellow caution zone distinction reverified."
+    },
+    {
+      "questionId": "TWAY-PILOT-RECALL-2014-2016-Q083",
+      "answerChanged": false,
+      "basis": "Magnetic-compass Decelerate South (ANDS) correction reverified."
+    }
+  ],
+  "migration": {
+    "seedCatalogVersionBefore": 37,
+    "seedCatalogVersionAfter": 38,
+    "updatedBankIds": ["TWAY-PILOT-RECALL-2014-2016"],
+    "answerReconciliationQuestionIds": [
+      "TWAY-PILOT-RECALL-2014-2016-Q001",
+      "TWAY-PILOT-RECALL-2014-2016-Q027"
+    ],
+    "answerReconciliationPolicy": "Preserve selected choice; recalculate saved correct/correctChoice and wrongIds only. Historical submitted exam records remain unchanged."
+  },
+  "library": {
+    "banks": 49,
+    "questions": 9234,
+    "scored": 7235,
+    "review": 1999,
+    "lostQuestionIds": 0,
+    "newQuestionIds": 0
+  },
+  "artifacts": {
+    "windowsSha256": "754793dc1c6f4ffab56f2cac375ae9763a41b59852341bd777230e65a69b13cc",
+    "ipadSha256": "1769d28c0c79266c697b0de0695b628a62ee33a8aaff29769eea143e5bd932b4",
+    "qualityReportSha256": "672b64dc9b2bfbaaef953bb960952c165ca5f688ac8f83e8011df92f69db85c5",
+    "sourceAuditSha256": "1128e428eed0ca2c646e8dd36b9a889cb72053b3103392ff4e444b37e1607dcf"
+  },
+  "status": "CONTENT_PASS_BUILD_PASS"
+}
