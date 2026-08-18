@@ -1,0 +1,80 @@
+{
+  "release": "1.0.0-rc.4-r22",
+  "date": "2026-08-18",
+  "baseRelease": "1.0.0-rc.4-r21",
+  "targetBank": "TWAY-PILOT-RECALL-2023",
+  "questions": 55,
+  "auditedOrCorrected": 19,
+  "answerKeyCorrections": 0,
+  "scoredStateChanges": 0,
+  "library": {
+    "banks": 49,
+    "questionIds": 9234,
+    "scored": 7235,
+    "review": 1999,
+    "lostIds": 0,
+    "newIds": 0,
+    "duplicateIds": 0
+  },
+  "migration": {
+    "indexedDbName": "alp-bookshelf-v1",
+    "dbSchemaVersion": 1,
+    "seedCatalogVersionBefore": 39,
+    "seedCatalogVersionAfter": 40,
+    "refreshBanks": ["TWAY-PILOT-RECALL-2023"],
+    "answerReconciliation": false,
+    "progressStoreCleared": false
+  },
+  "questionIds": [
+    "TWAY-PILOT-RECALL-2023-Q003",
+    "TWAY-PILOT-RECALL-2023-Q004",
+    "TWAY-PILOT-RECALL-2023-Q009",
+    "TWAY-PILOT-RECALL-2023-Q010",
+    "TWAY-PILOT-RECALL-2023-Q016",
+    "TWAY-PILOT-RECALL-2023-Q018",
+    "TWAY-PILOT-RECALL-2023-Q021",
+    "TWAY-PILOT-RECALL-2023-Q027",
+    "TWAY-PILOT-RECALL-2023-Q028",
+    "TWAY-PILOT-RECALL-2023-Q031",
+    "TWAY-PILOT-RECALL-2023-Q035",
+    "TWAY-PILOT-RECALL-2023-Q038",
+    "TWAY-PILOT-RECALL-2023-Q039",
+    "TWAY-PILOT-RECALL-2023-Q040",
+    "TWAY-PILOT-RECALL-2023-Q041",
+    "TWAY-PILOT-RECALL-2023-Q043",
+    "TWAY-PILOT-RECALL-2023-Q044",
+    "TWAY-PILOT-RECALL-2023-Q054",
+    "TWAY-PILOT-RECALL-2023-Q055"
+  ],
+  "majorChanges": {
+    "Q018": "Preserve 12-hour raw recall as historical metadata; current learning separates Korean 8-hour duty restriction and BAC 0.02% threshold.",
+    "Q027": "CLEARANCE VOID IF NOT OFF BY clarified as withdrawal of IFR departure authority under that release; new release/release time required, without implying automatic cancellation of the underlying IFR flight plan/departure clearance.",
+    "Q031": "Preserve raw MEL A=1 day memory separately; current Category A interval is item-specific.",
+    "Q039": "FAA visual approach clarified as airport OR assigned preceding aircraft visual reference, not both.",
+    "Q043": "Raw TAF P2000/M0050 label corrected to METAR/SPECI RVR group context.",
+    "Q044": "Historical S-turn memory preserved separately; current fly-over waypoint rule requires overflight before turn initiation."
+  },
+  "sourceBankSha256": {
+    "before": "1835289553543bb69011b70f36d39c59bc4a841d80f804c4198e0198fd6bfb53",
+    "after": "b154e8b03a14fbe973d3e89220a23a21f8f50b2d3ca0832f446a9f8849a0eb05"
+  },
+  "artifacts": {
+    "windowsSha256": "424fda7d661d961b34e019020934f9a4318ed667d8b88d5fae1c230bf7a2a333",
+    "ipadSha256": "8c30f1a685a2cfd3a5de1988e586ec0b672598a6fdc688ea8b14ae0e963d2dd1",
+    "qualityReportSha256": "c25d7499b3ebb5af395d7ce4a0de93670d9f9dcfc8d66520c1e8d8e9a5e7cb44",
+    "sourceAuditSha256": "9cac17233c6f62e65dac9350dada86d538a8d1c034fd94bebda43a54821675d4"
+  },
+  "buildQa": {
+    "webFiles": 867,
+    "offlineAssets": 866,
+    "offlineBytes": 78026418,
+    "javascriptFiles": 70,
+    "jsonFiles": 98,
+    "windowsIpadWebParity": "PASS 867/867",
+    "ipadZipIntegrity": "PASS",
+    "windowsPe": "PASS PE32+ x86-64 GUI",
+    "windowsLauncherUnitTests": "PASS",
+    "windowsLauncherHttpLifecycle": "PASS",
+    "manualWindowsAcceptance": "PENDING_USER_TEST"
+  }
+}
