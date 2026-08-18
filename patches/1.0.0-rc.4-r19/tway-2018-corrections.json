@@ -1,0 +1,36 @@
+{
+  "release": "1.0.0-rc.4-r19",
+  "date": "2026-08-18",
+  "baseRelease": "1.0.0-rc.4-r18",
+  "bankId": "TWAY-PILOT-RECALL-2018",
+  "questionCount": 142,
+  "scoredBefore": 142,
+  "scoredAfter": 142,
+  "reviewBefore": 0,
+  "reviewAfter": 0,
+  "stableQuestionIdsPreserved": true,
+  "seedCatalogVersion": 37,
+  "operations": [
+    {"questionId":"TWAY-PILOT-RECALL-2018-Q042","action":"wording-scope-correction","answerChanged":false,"basis":"FAA AIM 6-4-1 / 14 CFR 91.185"},
+    {"questionId":"TWAY-PILOT-RECALL-2018-Q055","action":"wording-scope-and-answer-verification","answerChanged":false,"basis":"FAA AIM 6-4-1 / 14 CFR 91.185"},
+    {"questionId":"TWAY-PILOT-RECALL-2018-Q058","action":"procedure-segment-wording-correction","answerChanged":false,"basis":"FAA Pilot/Controller Glossary — Segments of an Instrument Approach Procedure"},
+    {"questionId":"TWAY-PILOT-RECALL-2018-Q063","action":"flight-plan-field-correction","answerChanged":false,"basis":"Republic of Korea AIP GEN 1.5 RNP APCH flight planning — Item 10 R; Item 18 PBN/S1"},
+    {"questionId":"TWAY-PILOT-RECALL-2018-Q091","action":"current-official-verification","answerChanged":false,"basis":"FAA AIM ILS Critical Areas / JO 7110.65 3-7-5"},
+    {"questionId":"TWAY-PILOT-RECALL-2018-Q093","action":"answer-key-correction","answerChanged":true,"oldCorrectChoice":1,"newCorrectChoice":0,"basis":"FAA AIM Departure Procedures — CLIMB AND MAINTAIN cancels published SID altitude restrictions while lateral path and published speed restrictions remain unless canceled"},
+    {"questionId":"TWAY-PILOT-RECALL-2018-Q094","action":"korean-typo-correction","answerChanged":false,"basis":"source wording context"}
+  ],
+  "progressCompatibility": {
+    "dbName": "alp-bookshelf-v1",
+    "dbSchemaVersion": 1,
+    "progressStoreCleared": false,
+    "q093SavedStudySelectionPreserved": true,
+    "q093CachedCorrectnessReevaluated": true,
+    "historicalExamRecordsPreserved": true,
+    "portableBackupCompatible": true
+  },
+  "finalLibrary": {"banks":49,"questions":9234,"scored":7235,"review":1999},
+  "artifacts": {
+    "windowsSha256": "7f0bf67f08cc13d55712a9275379af88b7273444d6a35f405fa3840fecaf7812",
+    "ipadSha256": "c4ae7106fb8dd53668e3834e4b2a9c299a672f75f9f1932afb59156865d700e4"
+  }
+}
