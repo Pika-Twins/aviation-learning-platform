@@ -1,0 +1,72 @@
+{
+  "type": "alp-content-quality-checkpoint",
+  "schemaVersion": 1,
+  "release": "1.0.0-rc.4-r21",
+  "createdAt": "2026-08-18",
+  "baseRelease": "1.0.0-rc.4-r20",
+  "targetBank": "TWAY-PILOT-RECALL-2017",
+  "library": {
+    "banks": 49,
+    "questions": 9234,
+    "uniqueQuestionIds": 9234,
+    "scored": 7235,
+    "review": 1999,
+    "questionIdsAdded": 0,
+    "questionIdsLost": 0
+  },
+  "database": {
+    "name": "alp-bookshelf-v1",
+    "schemaVersion": 1,
+    "seedCatalogBefore": 38,
+    "seedCatalogAfter": 39,
+    "updateBanks": ["TWAY-PILOT-RECALL-2017"],
+    "answerReconciliationIds": []
+  },
+  "audit": {
+    "questions": 7,
+    "answerKeyCorrections": 0,
+    "authorityClarifications": 6,
+    "sourceRecoveries": 1,
+    "currentStandardModernizations": 1,
+    "items": [
+      "Q014 — recovered original TEYUS chart evidence; corrected false missing-chart note",
+      "Q016 — AVEF explicitly scoped to FAA/14 CFR 91.185",
+      "Q022 — Gate Hold explicitly scoped to FAA AIM",
+      "Q040 — FDC NOTAM explicitly scoped to U.S. FAA",
+      "Q041 — LDA explicitly scoped to FAA terminology",
+      "Q042 — historical ASDE-X wording modernized to current FAA airport movement-area transponder/ADS-B guidance",
+      "Q043 — IFR route filing explicitly scoped to FAA AIM"
+    ]
+  },
+  "sourcePolicy": {
+    "originalRecallIsNotOfficial": true,
+    "currentOfficialMaterialTakesPrecedence": true,
+    "noSilentAnswerChanges": true,
+    "stableQuestionIdsPreserved": true
+  },
+  "tests": {
+    "catalog": "PASS",
+    "answerKeyDelta": "PASS: 0",
+    "changedSeedBanks": "PASS: only data/tway/questions-2017.json",
+    "javascriptSyntax": "PASS: 70 files",
+    "jsonParse": "PASS: 96 files",
+    "windowsLauncherUnit": "PASS",
+    "windowsLauncherHttpLifecycle": "PASS",
+    "ipadZipIntegrity": "PASS",
+    "windowsIpadWebParity": "PASS: 865/865"
+  },
+  "artifacts": {
+    "windows": {
+      "file": "Aviation-Learning-Platform-Windows-x64-1.0.0-rc.4-r21.exe",
+      "sha256": "0542d56665477c259b3884709ccff60bf8acb7271bb8d947ff23568709985d78"
+    },
+    "ipad": {
+      "file": "Aviation-Learning-Platform-iPad-Local-1.0.0-rc.4-r21.zip",
+      "sha256": "06e95047f44df040c76a35653ffe5a07bf4fc998f995d3d984c3f8fa2cccb79e"
+    },
+    "qualityReportSha256": "579f10d3d13b3dbf0f04d825675a02cfbf9ca134e8a12ea97e6970bcfca7f724",
+    "sourceAuditSha256": "80e8c410467b75a968441283d3c43e051c6867739b75763fbedeefa8291a38cb"
+  },
+  "status": "CONTENT_PASS_BUILD_PASS",
+  "manualWindowsAcceptance": "PENDING_USER_TEST"
+}
