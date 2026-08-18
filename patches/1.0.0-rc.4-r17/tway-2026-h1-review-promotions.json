@@ -1,213 +1,99 @@
 {
-  "type": "alp-content-review-patch",
+  "type": "alp-content-review-patch-result",
   "schemaVersion": 1,
   "release": "1.0.0-rc.4-r17",
   "createdAt": "2026-08-18",
+  "status": "BUILT_AND_VALIDATED",
+  "base": {
+    "release": "1.0.0-rc.4-r16",
+    "windowsSha256": "961d8a78eb3bc63febddda47e912882da2ebcbc68be614261dfb529b3838178c",
+    "ipadSha256": "bce50690bb676f7818da763d86f088ee39b2eff9fd9574304bcc567ec457407a",
+    "verification": "PASS"
+  },
   "target": {
-    "baseRelease": "1.0.0-rc.4-r16",
     "bankId": "TWAY-PILOT-RECALL-2026-H1",
-    "expectedLibraryQuestions": 9234,
-    "preserveStableQuestionIds": true,
-    "preserveProgressStore": true,
-    "indexedDbSchemaChange": false
+    "realQuestions": 49,
+    "sourceOnlyPlaceholder": "Q050 · 마지막 1문제 복기 중"
   },
-  "integrationGate": {
-    "mustUseExactR16Base": true,
-    "r16WindowsSha256": "961d8a78eb3bc63febddda47e912882da2ebcbc68be614261dfb529b3838178c",
-    "r16IPadSha256": "bce50690bb676f7818da763d86f088ee39b2eff9fd9574304bcc567ec457407a",
-    "onMissingOrMismatchedBase": "STOP_NO_MUTATION",
-    "currentGithubMainIsNotValidBase": true
+  "r16ActualState": {
+    "scored": 25,
+    "review": 24,
+    "note": "The nine preliminary candidate IDs recorded earlier were already scored in the exact r16 package and therefore required no promotion."
   },
-  "policy": {
-    "mode": "conservative-review-promotion",
-    "neverGuessMissingChoices": true,
-    "neverRewriteQuestionId": true,
-    "onlyPromoteWhenSingleAnswerIsSupported": true,
-    "alreadyScoredQuestionIsNoOp": true
-  },
-  "operations": [
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q002",
-      "action": "review-to-scored-if-review",
-      "precondition": {
-        "scored": false
-      },
-      "answerIndex": 0,
-      "answerText": "90일 이전에 같은 형식의 항공기로 이착륙 3회",
-      "verification": "official-current",
-      "basis": "고정익항공기를 위한 운항기술기준(국토교통부고시 제2026-154호) 8.4.2.2: preceding 90 days, same type or approved simulator, at least three takeoffs and three landings.",
-      "explanationKo": "운항업무에 종사하려는 조종사의 최근비행경험은 직전 90일 이내에 해당 형식(또는 승인된 모의비행장치)으로 최소 3회의 이륙과 3회의 착륙을 수행하는 기준이다. 복기 보기에서는 ①이 이에 해당한다."
-    },
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q017",
-      "action": "review-to-scored-if-review",
-      "precondition": {
-        "scored": false
-      },
-      "answerIndex": 2,
-      "answerText": "0 ft",
-      "verification": "authority-cross-verified",
-      "basis": "FAA AIM altimeter-error rule as reproduced in 20241006_비행정보 및 관제절차.pdf: approximately 1,000 ft per 1 inHg. 30.17 - 29.72 = 0.45 inHg, so the unchanged lower setting makes the indication about 450 ft low.",
-      "explanationKo": "실제 QNH 30.17 inHg보다 0.45 inHg 낮은 29.72를 계속 사용하면 고도계는 약 450 ft 낮게 지시한다. 공항표고가 450 ft이므로 착륙 시 지시는 약 0 ft가 된다."
-    },
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q021",
-      "action": "review-to-scored-if-review",
-      "precondition": {
-        "scored": false
-      },
-      "answerIndex": 0,
-      "answerText": "ANNEX 13",
-      "verification": "official-current",
-      "basis": "ICAO Annex 13 — Aircraft Accident and Incident Investigation.",
-      "explanationKo": "항공기 사고 및 준사고 조사에 관한 ICAO 부속서는 Annex 13이다."
-    },
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q024",
-      "action": "review-to-scored-if-review",
-      "precondition": {
-        "scored": false
-      },
-      "answerIndex": 2,
-      "answerText": "0.02 이상",
-      "verification": "official-current",
-      "basis": "항공안전법 제57조제5항제1호, 2026-07-01 시행 현행 조문: 주정성분이 있는 음료의 섭취로 혈중알코올농도가 0.02퍼센트 이상인 경우.",
-      "explanationKo": "현행 항공안전법상 항공종사자가 주류의 영향으로 업무를 정상적으로 수행할 수 없는 상태의 기준은 혈중알코올농도 0.02% 이상이다."
-    },
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q027",
-      "action": "review-to-scored-if-review",
-      "precondition": {
-        "scored": false
-      },
-      "answerIndex": 1,
-      "answerText": "8,700 ft",
-      "verification": "authority-cross-verified",
-      "basis": "Declared-distance definition: TODA = TORA + usable clearway. With TORA/runway length 8,000 ft and clearway 700 ft, TODA is 8,700 ft; stopway affects ASDA, not TODA.",
-      "explanationKo": "TODA는 TORA에 사용 가능한 Clearway를 더한 거리다. 8,000 + 700 = 8,700 ft이며 Stopway는 ASDA 계산에 사용된다."
-    },
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q030",
-      "action": "review-to-scored-if-review",
-      "precondition": {
-        "scored": false
-      },
-      "answerIndex": 1,
-      "answerText": "RNP 1: 감시성능이 필요하다",
-      "verification": "authority-cross-verified",
-      "basis": "Korea Aeronautical Information Manual PBN material: RNP navigation specifications add on-board performance monitoring and alerting requirements to RNAV.",
-      "explanationKo": "RNAV와 RNP의 핵심 차이는 RNP가 탑재 성능감시 및 경고(On-board Performance Monitoring and Alerting)를 요구한다는 점이다. 따라서 ②가 맞다."
-    },
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q039",
-      "action": "review-to-scored-if-review",
-      "precondition": {
-        "scored": false
-      },
-      "answerIndex": 0,
-      "answerText": "지상 이동항공기: Flashing White는 제자리 정지를 의미한다.",
-      "verification": "official-current",
-      "basis": "FAA AIM 4-3 light-gun signal table and 20241006_항공교통통신정보업무.pdf: flashing white to an aircraft on the ground means return to the starting point on the airport; steady/continuous red means stop.",
-      "explanationKo": "지상 항공기에 대한 Flashing White는 '비행장 안의 출발지점으로 돌아갈 것'을 의미한다. '제자리 정지'는 Continuous Red의 의미이므로 ①이 틀린 설명이다."
-    },
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q043",
-      "action": "review-to-scored-if-review",
-      "precondition": {
-        "scored": false
-      },
-      "answerIndex": 1,
-      "answerText": "구름 사이에 끼어 가려진 뇌우",
-      "verification": "authority-cross-verified",
-      "basis": "FAA AC 00-6 / ATP meteorology definition: embedded thunderstorms are thunderstorms obscured by other types of clouds.",
-      "explanationKo": "Embedded Thunderstorm은 다른 구름에 가려져 외부에서 시각적으로 식별하기 어려운 뇌우를 말한다. 따라서 ②가 정의에 부합한다."
-    },
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q048",
-      "action": "review-to-scored-if-review",
-      "precondition": {
-        "scored": false
-      },
-      "answerIndex": 0,
-      "answerText": "5~10 SM",
-      "verification": "official-current",
-      "basis": "Current FAA AIP GEN 3.5: in U.S. METAR, VC is 5 to 10 SM from the point of observation; in U.S. TAF, 5 to 10 SM from the center of the runway complex. Korean aviation-weather material is consistent with the 5–10 SM answer choice.",
-      "explanationKo": "기상보고에서 VC(Vicinity)는 미국 METAR/TAF 기준 5~10 statute miles 범위의 현상을 나타내므로 ①이 맞다."
-    }
-  ],
-  "reviewHolds": [
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q010",
-      "reason": "RVSM 복기 보기 중 둘 이상이 현행 요건과 충돌할 수 있어 단일 오답 확정 불가."
-    },
+  "operationsApplied": [
     {
       "questionId": "TWAY-PILOT-RECALL-2026-H1-Q011",
-      "reason": "Cold Temperature Correction 원 시험 표가 패키지 원문에 없어 계산조건 완전복원이 필요함."
-    },
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q012",
-      "reason": "Ground Effect 보기 라/마가 누락되어 단일정답 판정 불가."
-    },
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q013",
-      "reason": "Fuel 문항의 발문이 '맞는 것 또는 틀린 것'으로 불완전하여 정답 기준 확정 불가."
-    },
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q016",
-      "reason": "Spoiler 기능은 확인되지만 기종/원문 문맥 없이 복기 보기의 단일 오답 확정 불가."
+      "action": "review-to-scored",
+      "answerIndex": 1,
+      "answerText": "4,040 ft",
+      "basis": "FAA AIM ICAO Cold Temperature Error Table. Airport height is 3,500 ft; at -10°C the 3,000/4,000 ft corrections are 290/390 ft, so visual interpolation gives about 340 ft and a corrected FAF altitude of 4,040 ft.",
+      "confidence": "high"
     },
     {
       "questionId": "TWAY-PILOT-RECALL-2026-H1-Q020",
-      "reason": "EDTO threshold time은 운항승인/운영맥락을 포함한 정확한 전제가 필요함."
+      "action": "review-to-scored",
+      "answerIndex": 0,
+      "answerText": "60분",
+      "basis": "Current Korean EDTO approval rule uses a 60-minute diversion-distance baseline for twin-turbine aeroplanes and defines the 60-minute distance using approved OEI cruise speed under ISA/no-wind conditions.",
+      "confidence": "high"
     },
     {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q022",
-      "reason": "Microburst 보기 ③과 ④가 모두 문제될 수 있어 단일정답 불가."
-    },
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q023",
-      "reason": "현행 기상기호 기준에서 복기 보기 SG/PE 관련 복수 충돌이 있어 단일정답 불가."
-    },
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q037",
-      "reason": "NOTAMR 및 'EXCEPT EMERGENCY AND STATE AIRPLANE' 문구 때문에 보기 ①과 ②가 동시에 틀릴 수 있음."
-    },
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q038",
-      "reason": "법령 용어 정의의 실제 선택지 문구가 누락되어 정답 확정 불가."
-    },
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q040",
-      "reason": "AGTOW/ACL 계산에 필요한 원 성능 Chart가 없어 복원 불가."
-    },
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q041",
-      "reason": "온도와 기압 조건에 따라 복수 보기가 참이 될 수 있어 누락 전제 없이 단일정답 불가."
-    },
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q044",
-      "reason": "Final Approach Segment 보기 ③/④가 누락되어 단일정답 판정 불가."
-    },
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q045",
-      "reason": "고고도 공항 착륙 문항의 보기 ③/④가 누락되어 원문 보존 상태로는 채점 전환하지 않음."
-    },
-    {
-      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q046",
-      "reason": "VLE/VLO 및 VA 문구가 모두 부정확하게 해석될 여지가 있어 복기 그대로 단일 오답을 확정하지 않음."
+      "questionId": "TWAY-PILOT-RECALL-2026-H1-Q049",
+      "action": "metadata-review-manifest-cleanup",
+      "answerIndex": 2,
+      "scoredBefore": true,
+      "scoredAfter": true,
+      "note": "r16 already scored Q49; r17 only reconciles stale review/source verification metadata."
     }
   ],
-  "sourceIntegrity": {
-    "realQuestions": 49,
-    "placeholderExcluded": "Q050",
-    "placeholderText": "마지막 1문제 복기 중",
-    "questionIdCountChange": 0
+  "result": {
+    "tway2026H1Scored": 27,
+    "tway2026H1Review": 22,
+    "libraryBanks": 49,
+    "libraryQuestionIds": 9234,
+    "libraryScored": 7235,
+    "libraryReview": 1999,
+    "lostIds": 0,
+    "newIds": 0,
+    "duplicateIds": 0,
+    "changedSeedBanks": [
+      "TWAY-PILOT-RECALL-2026-H1"
+    ],
+    "bankSha256": "4f6079f7e83c6fd80ad26fbfe6c4e7571e20ba669d73125c162be2f9dd37eb3f",
+    "reviewManifestSha256": "18fc858c7a9aa832a2014e893f51d863a70d1f33506095ba962cb982f91523f6"
   },
-  "expectedEffect": {
-    "maxReviewToScored": 9,
-    "actualReviewToScoredRequiresExactR16Application": true,
-    "questionIdCountChange": 0,
-    "libraryQuestionCountAfterPatch": 9234
+  "compatibility": {
+    "indexedDbName": "alp-bookshelf-v1",
+    "dbSchemaVersion": 1,
+    "seedCatalogVersion": 35,
+    "r16ToR17RefreshScope": [
+      "TWAY-PILOT-RECALL-2026-H1"
+    ],
+    "stableQuestionIdsPreserved": true,
+    "progressStoreCleared": false,
+    "portableBackupCompatible": true,
+    "r12NavigationHandoffPreserved": true
   },
-  "status": "PATCH_READY_BASE_REQUIRED"
+  "validation": {
+    "fullCatalog": "PASS · 49 banks / 9,234 IDs",
+    "answerBounds": "PASS",
+    "javascriptSyntax": "PASS",
+    "offlineInventory": "PASS · 856 assets / 77,917,061 bytes",
+    "sameWindowsAndIPadWebPayload": "PASS · 857 files",
+    "webPayloadDigest": "03f9b26a638907e41c22d665ace7fdf17c0c1a7dd3ccceea07c167eacc1e8b63",
+    "windowsLauncherUnitTests": "PASS",
+    "windowsLifecycleHandoffTest": "PASS",
+    "windowsPE": "PASS · x86-64 GUI",
+    "nativeWindowsManualAcceptance": "PENDING_USER_TEST"
+  },
+  "artifacts": {
+    "windows": {
+      "file": "Aviation-Learning-Platform-Windows-x64-1.0.0-rc.4-r17.exe",
+      "sha256": "31329f893bd88b37ea701a2e762daf40da10c889ebb92436507abecd916f6474"
+    },
+    "ipad": {
+      "file": "Aviation-Learning-Platform-iPad-Local-1.0.0-rc.4-r17.zip",
+      "sha256": "7b41dff0460aebffbf28e310578ce3bdb3fb362011c6fa03ab986e940d2811f6"
+    }
+  }
 }
