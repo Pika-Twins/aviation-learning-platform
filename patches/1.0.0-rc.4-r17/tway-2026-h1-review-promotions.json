@@ -71,8 +71,8 @@
       "answerIndex": 2,
       "answerText": "0.02 이상",
       "verification": "official-current",
-      "basis": "항공안전법 시행규칙, 2026-07-01 시행 기준: 항공종사자 주류 규제 혈중알코올농도 0.02% 이상.",
-      "explanationKo": "현행 기준에서 항공종사자의 주류 규제 기준은 혈중알코올농도 0.02% 이상이다."
+      "basis": "항공안전법 제57조제5항제1호, 2026-07-01 시행 현행 조문: 주정성분이 있는 음료의 섭취로 혈중알코올농도가 0.02퍼센트 이상인 경우.",
+      "explanationKo": "현행 항공안전법상 항공종사자가 주류의 영향으로 업무를 정상적으로 수행할 수 없는 상태의 기준은 혈중알코올농도 0.02% 이상이다."
     },
     {
       "questionId": "TWAY-PILOT-RECALL-2026-H1-Q027",
@@ -106,8 +106,8 @@
       },
       "answerIndex": 0,
       "answerText": "지상 이동항공기: Flashing White는 제자리 정지를 의미한다.",
-      "verification": "authority-cross-verified",
-      "basis": "20241006_항공교통통신정보업무.pdf light-gun table: flashing white to an aircraft on the ground means return to the starting point on the airport; continuous red means stop.",
+      "verification": "official-current",
+      "basis": "FAA AIM 4-3 light-gun signal table and 20241006_항공교통통신정보업무.pdf: flashing white to an aircraft on the ground means return to the starting point on the airport; steady/continuous red means stop.",
       "explanationKo": "지상 항공기에 대한 Flashing White는 '비행장 안의 출발지점으로 돌아갈 것'을 의미한다. '제자리 정지'는 Continuous Red의 의미이므로 ①이 틀린 설명이다."
     },
     {
@@ -130,9 +130,9 @@
       },
       "answerIndex": 0,
       "answerText": "5~10 SM",
-      "verification": "authority-cross-verified",
-      "basis": "Korea aviation weather/manual material and FAA AC 00-45H: VC (vicinity) denotes phenomena in the 5–10 statute-mile vicinity range.",
-      "explanationKo": "항공기상에서 VC(Vicinity)는 공항 인접 5~10 statute miles 범위의 현상을 나타낸다."
+      "verification": "official-current",
+      "basis": "Current FAA AIP GEN 3.5: in U.S. METAR, VC is 5 to 10 SM from the point of observation; in U.S. TAF, 5 to 10 SM from the center of the runway complex. Korean aviation-weather material is consistent with the 5–10 SM answer choice.",
+      "explanationKo": "기상보고에서 VC(Vicinity)는 미국 METAR/TAF 기준 5~10 statute miles 범위의 현상을 나타내므로 ①이 맞다."
     }
   ],
   "reviewHolds": [
