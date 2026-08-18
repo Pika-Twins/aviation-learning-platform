@@ -1,0 +1,60 @@
+{
+  "type": "alp-content-source-faithfulness-patch",
+  "schemaVersion": 1,
+  "release": "1.0.0-rc.4-r18",
+  "baseRelease": "1.0.0-rc.4-r17",
+  "bankId": "TWAY-PILOT-RECALL-2024",
+  "preserveQuestionIds": true,
+  "preserveScoringCounts": true,
+  "operations": [
+    {
+      "questionId": "TWAY-PILOT-RECALL-2024-Q046",
+      "action": "correct-reconstruction-context",
+      "correctChoice": 1,
+      "before": "TAF 의 RAB10E20 표기에 대한 해석으로 가장 적절한 것은?",
+      "after": "METAR/SPECI 비고(RMK)의 RAB10E20 표기에 대한 해석으로 가장 적절한 것은?",
+      "answerText": "비가 해당 시(hour)의 10분에 시작해 20분에 끝났다.",
+      "basis": [
+        "240207 TWAY복기정리.pdf.pdf — rain begin/end recall: start minute 10, end minute 20",
+        "FAA AIM / U.S. AIP GEN 3.5 — beginning/ending precipitation in METAR/SPECI remarks",
+        "FAA weather contractions — B=Beginning of Precipitation (minutes), E=Ending of Precipitation (minutes)"
+      ]
+    },
+    {
+      "questionId": "TWAY-PILOT-RECALL-2024-Q097",
+      "action": "restore-original-choice",
+      "correctChoice": 1,
+      "beforeChoice": "PR: partial",
+      "afterChoice": "PR: spray",
+      "basis": [
+        "2024 7월 티웨이.pdf Q47 — original recall choice PR : Spray",
+        "FAA weather contractions — PR=Partial, PY=Spray, PL=Ice Pellets, DS=Dust Storm"
+      ],
+      "effect": "Restores a single incorrect choice without changing the recorded answer index."
+    }
+  ],
+  "preservedSourceAnswers": [
+    {
+      "questionId": "TWAY-PILOT-RECALL-2024-Q052",
+      "answer": "1,332 ft",
+      "reason": "Directly recorded in the original July recall."
+    },
+    {
+      "questionId": "TWAY-PILOT-RECALL-2024-Q090",
+      "answer": "ALSF-2",
+      "reason": "Directly recorded in the original July recall."
+    }
+  ],
+  "libraryAfter": {
+    "banks": 49,
+    "questions": 9234,
+    "scored": 7235,
+    "review": 1999,
+    "seedCatalogVersion": 36
+  },
+  "releaseHashes": {
+    "windowsX64": "ca40e65cfe1136d1d2970e4b769b32cf2b0fefc79d070dc8c1c4a7b456897089",
+    "ipadLocal": "510b2e10722f5e74c8c82dda5de6d87c5dea35241407721f22050df6df3d4994"
+  },
+  "status": "BUILT"
+}
