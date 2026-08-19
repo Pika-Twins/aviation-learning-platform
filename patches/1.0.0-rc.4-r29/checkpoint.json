@@ -1,0 +1,43 @@
+{
+  "release": "1.0.0-rc.4-r29",
+  "baseBranch": "r28-airline-content-patch",
+  "scope": "Sehwa Aviation Law current-law precision pass batch 1 (Q0079-Q0129)",
+  "bankId": "SEHWA-AVIATION-LAW-2025-18",
+  "reviewed": 51,
+  "reviewToScored": 40,
+  "heldReview": 11,
+  "bankBefore": {"scored": 50, "review": 521},
+  "bankAfter": {"scored": 90, "review": 481},
+  "libraryAfter": {"banks": 49, "questions": 9234, "scored": 7655, "review": 1579},
+  "seedCatalog": {"before": 46, "after": 47},
+  "changedSeedBanks": ["data/sehwa/questions-2025-18.json"],
+  "preservation": {
+    "questionIdsLost": 0,
+    "questionIdsAdded": 0,
+    "duplicateIds": 0,
+    "indexedDb": "alp-bookshelf-v1",
+    "dbSchemaVersion": 1,
+    "progressCleared": false,
+    "portableBackupCompatible": true
+  },
+  "heldExamples": {
+    "Q0099": "current-law multi-answer conflict",
+    "Q0121": "current-law multi-answer cancellation-registration grounds",
+    "Q0124": "legacy wording conflicts with current lease-right registration system"
+  },
+  "windows": {
+    "fixedOrigin": "http://127.0.0.1:41731",
+    "pcaManifest": true,
+    "lifecycleHandoff": true,
+    "manualWindowsAcceptance": "PENDING_USER_TEST"
+  },
+  "webPayload": {"files": 888, "treeSha256": "24f33b76350b49fa9144ef1375b98a7b5748c44cdfe35413c859be0fd847e3a8"},
+  "artifacts": {
+    "windowsSha256": "f84c69ffbcb21e351fb25e7f367d1e88f368d9ab1eb4845af4dcc98ce77accc6",
+    "ipadZipSha256": "b146ab7fab6bbc9fb5dc7a672f022aa5e6d34920a943aaa21bf8bc8555b36149",
+    "qualityReportSha256": "204a2c5c173807378204077e5dc8a779e8b33f5ac9717b8e62740a9ab074a199",
+    "auditJsonSha256": "a3bdfddc275043ca9c53348e60a53b604f68b26fe94cb1394fe9c3075a7d5f7c",
+    "auditCsvSha256": "6615ecd64dc5b7b9deccf6c62e89310b22bfdf39f47b5fdec91de398192daa5b"
+  },
+  "status": "RELEASE_BUILT_QA_PASS"
+}
