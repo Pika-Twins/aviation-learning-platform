@@ -1,0 +1,24 @@
+{
+  "release": "1.0.0-rc.4-r25",
+  "base": "1.0.0-rc.4-r24",
+  "status": "RELEASE_BUILT_QA_PASS",
+  "bank": "GEUMDAENG-AVIATION-WEATHER-2024",
+  "reviewed": 94,
+  "reviewToScored": 76,
+  "heldReview": 18,
+  "bankCounts": {"questions": 569, "scored": 551, "review": 18},
+  "libraryCounts": {"banks": 49, "questions": 9234, "scored": 7421, "review": 1813},
+  "identity": {"lostIds": 0, "newIds": 0, "duplicateIds": 0},
+  "indexedDb": {"name": "alp-bookshelf-v1", "schemaVersion": 1, "seedCatalogBefore": 42, "seedCatalogAfter": 43},
+  "progressPolicy": "preserve saved selections/history; reconcile correctness and wrongIds only for the 76 newly Scored IDs",
+  "windows": {"origin": "http://127.0.0.1:41731", "pcaManifestIntegrated": true, "manualAcceptance": "PENDING_USER_TEST"},
+  "webPayload": {"files": 876, "treeDigest": "14ff13fb11a5d41bb5e6a04c23ad615499142f3241a085aa992aa19d6150c031", "windowsIpadParity": "PASS"},
+  "artifacts": {
+    "windowsSha256": "403b80836e953ccbc05970098bc850bde11a9aa591049169ab3820d27c09c6e3",
+    "ipadZipSha256": "abc13337f7ed999dd2e579874d9d695fc6671b0b073f416a40b199f8a92a0e66",
+    "qualityReportSha256": "939aac0fd1b08739d54ca53ac9a87c1db9f7f84ec89a7aed728f02d2fd7c30c1",
+    "auditJsonSha256": "367317280a99ddd607832c3a9cb611427156077c60bac8a13a8e68a07ea04dfb",
+    "auditCsvSha256": "4e69ebc2868690eb87d0590fbbb1e0c8c1c473bbc7dac0e63512f511a03ce9e2"
+  },
+  "warning": "checkpoint branch only; repository main is stale relative to packaged release source"
+}
