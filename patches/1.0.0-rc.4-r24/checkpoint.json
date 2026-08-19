@@ -1,0 +1,47 @@
+{
+  "release": "1.0.0-rc.4-r24",
+  "date": "2026-08-19",
+  "baseRelease": "1.0.0-rc.4-r23",
+  "scope": "GEUMDAENG-AIR-NAVIGATION-2024 deep Review audit and Windows PCA manifest integration",
+  "targetBank": {
+    "questions": 519,
+    "scoredBefore": 448,
+    "reviewBefore": 71,
+    "scoredAfter": 514,
+    "reviewAfter": 5,
+    "reviewToScored": 66,
+    "heldIds": [
+      "GEUMDAENG-AIR-NAVIGATION-2024-Q0062",
+      "GEUMDAENG-AIR-NAVIGATION-2024-Q0135",
+      "GEUMDAENG-AIR-NAVIGATION-2024-Q0208",
+      "GEUMDAENG-AIR-NAVIGATION-2024-Q0281",
+      "GEUMDAENG-AIR-NAVIGATION-2024-Q0351"
+    ]
+  },
+  "library": {
+    "banks": 49,
+    "questions": 9234,
+    "uniqueQuestionIds": 9234,
+    "scored": 7345,
+    "review": 1889,
+    "seedCatalogBefore": 41,
+    "seedCatalogAfter": 42,
+    "indexedDb": "alp-bookshelf-v1",
+    "dbSchemaVersion": 1
+  },
+  "windowsManifest": {
+    "integrated": true,
+    "requestedExecutionLevel": "asInvoker",
+    "perMonitorDpi": true,
+    "longPathAware": true,
+    "fixedOrigin": "http://127.0.0.1:41731"
+  },
+  "artifacts": {
+    "windowsSha256": "bba0ae4f5eb3ced575c96af1850e85133bea4642a8f07e80e700904262d21afe",
+    "ipadSha256": "1b1a917526d75e6e41370e8d41a7bd6b8abcde481c9a79900d3bed21699fbe23",
+    "qualityReportSha256": "17df6417799307698dd817a162866a80f6d8064c451cc1434cce929e60fad3aa",
+    "auditJsonSha256": "bce828dfbeb81a2d896e5ba9d85025db3a5e7045dd8ef95521f718e8d79622d1",
+    "auditCsvSha256": "efea680ebe832d05adb80d1fa94a28e808a929e2a3a2e5177fb60edbb4d68d89"
+  },
+  "status": "CONTENT_PASS_BUILD_PASS_MANUAL_WINDOWS_ACCEPTANCE_PENDING"
+}
