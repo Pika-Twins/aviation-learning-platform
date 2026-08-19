@@ -1,0 +1,113 @@
+{
+  "release": "1.0.0-rc.4-r28",
+  "baseCheckpoint": "r27-geumdaeng-content-patch",
+  "status": "RELEASE_BUILT_QA_PASS",
+  "scope": {
+    "description": "Airline remaining Review audit",
+    "audited": 47,
+    "promotedToScored": 4,
+    "heldReview": 43,
+    "breakdownBefore": {
+      "tway": 22,
+      "airPremia": 15,
+      "jejuAir": 10
+    },
+    "breakdownAfter": {
+      "tway": 22,
+      "airPremia": 15,
+      "jejuAir": 6
+    }
+  },
+  "library": {
+    "banks": 49,
+    "questions": 9234,
+    "scored": 7615,
+    "review": 1619,
+    "lostQuestionIds": 0,
+    "newQuestionIds": 0,
+    "duplicateQuestionIds": 0,
+    "invalidAnswerIndices": 0
+  },
+  "changedSeedBanks": [
+    "JEJUAIR-FO-RECALL-2013-H1"
+  ],
+  "jeju2013HoldingRecovery": [
+    {
+      "id": "JEJUAIR-FO-RECALL-2013-H1-Q010",
+      "correctChoice": 1,
+      "answer": "Parallel",
+      "answerChangedFromPriorReconstruction": true
+    },
+    {
+      "id": "JEJUAIR-FO-RECALL-2013-H1-Q011",
+      "correctChoice": 2,
+      "answer": "Direct",
+      "answerChangedFromPriorReconstruction": false
+    },
+    {
+      "id": "JEJUAIR-FO-RECALL-2013-H1-Q012",
+      "correctChoice": 1,
+      "answer": "Teardrop",
+      "answerChangedFromPriorReconstruction": true
+    },
+    {
+      "id": "JEJUAIR-FO-RECALL-2013-H1-Q013",
+      "correctChoice": 0,
+      "answer": "Direct",
+      "answerChangedFromPriorReconstruction": false
+    }
+  ],
+  "migration": {
+    "seedCatalogBefore": 45,
+    "seedCatalogAfter": 46,
+    "indexedDbName": "alp-bookshelf-v1",
+    "dbSchemaVersion": 1,
+    "progressStoreCleared": false,
+    "selectedAnswersPreserved": true,
+    "wrongStateReconciledOnlyForCorrectedIds": true,
+    "favoritesPreserved": true,
+    "resumePreserved": true,
+    "examHistoryPreserved": true,
+    "portableBackupCompatible": true
+  },
+  "windows": {
+    "fixedOrigin": "http://127.0.0.1:41731",
+    "pcaManifestIntegrated": true,
+    "asInvoker": true,
+    "perMonitorV2": true,
+    "longPathAware": true,
+    "lifecycleContractPreserved": true,
+    "manualWindowsAcceptance": "PENDING_USER_TEST"
+  },
+  "webPayload": {
+    "files": 885,
+    "windowsIpadParity": "PASS",
+    "treeDigestSha256": "e177803bd3d5bb5328e528af746e5f9d693141c029fbc41276cf9c95abc2d0d6"
+  },
+  "artifacts": {
+    "windows": {
+      "file": "Aviation-Learning-Platform-Windows-x64-1.0.0-rc.4-r28.exe",
+      "sha256": "ca2381d08c78296ca8acbd082d5944349bca4b379257bbe8094cd1971a76860b"
+    },
+    "ipad": {
+      "file": "Aviation-Learning-Platform-iPad-Local-1.0.0-rc.4-r28.zip",
+      "sha256": "044f248799f090d14566d58e98856810c9cd5cda7c2639e01ecdcc0b0c9ec7b1"
+    },
+    "qualityReport": {
+      "file": "ALP-1.0.0-rc.4-r28-QUALITY-REPORT.json",
+      "sha256": "0b911a7e57cd143f8d98bff300b1a6faa4bd60d76efa6669d153754a1595bb56"
+    },
+    "auditJson": {
+      "file": "ALP-1.0.0-rc.4-r28-AIRLINE-REVIEW-AUDIT.json",
+      "sha256": "d433078415bef0e71df5d2e91193fddac73dbe8fb4c26bf53c660785ee6f8e9f"
+    },
+    "auditCsv": {
+      "file": "ALP-1.0.0-rc.4-r28-AIRLINE-REVIEW-AUDIT.csv",
+      "sha256": "8d4e8489e69b3e844c4c9632a9b5dbb7f8e93d3bbc6065fedc4d852df16d7ba4"
+    }
+  },
+  "repositoryPolicy": {
+    "mainIsStale": true,
+    "safeToMergeIntoMainAsFullRelease": false
+  }
+}
