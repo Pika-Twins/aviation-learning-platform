@@ -1,0 +1,68 @@
+{
+  "release": "1.0.0-rc.4-r26",
+  "base": "1.0.0-rc.4-r25",
+  "status": "RELEASE_BUILT_QA_PASS",
+  "scope": "Geumdaeng flight theory review recovery",
+  "bankId": "GEUMDAENG-FLIGHT-THEORY-2024",
+  "before": {
+    "questions": 585,
+    "scored": 488,
+    "review": 97
+  },
+  "after": {
+    "questions": 585,
+    "scored": 568,
+    "review": 17
+  },
+  "reviewToScored": 80,
+  "heldReview": 17,
+  "seedCatalog": {
+    "before": 43,
+    "after": 44
+  },
+  "library": {
+    "banks": 49,
+    "questions": 9234,
+    "scored": 7501,
+    "review": 1733,
+    "stableIds": true
+  },
+  "progressPolicy": "Preserve stored selections/favorites/resume/exam history; reconcile correctness/wrongIds for 80 newly-scored IDs only.",
+  "windows": {
+    "fixedOrigin": "http://127.0.0.1:41731",
+    "pcaManifestIntegrated": true,
+    "lifecycle": "PASS",
+    "physicalWindowsAcceptance": "PENDING_USER_TEST"
+  },
+  "artifacts": {
+    "Aviation-Learning-Platform-Windows-x64-1.0.0-rc.4-r26.exe": "f6ef08dfeb3737954d87a6610e770e29687e5387c32ad439c8f026e0b5eb77a1",
+    "Aviation-Learning-Platform-iPad-Local-1.0.0-rc.4-r26.zip": "b30d8f209427cc7c427bc3ee108fe3fbfce196ea13a8839417bcac4fda2816a4",
+    "ALP-1.0.0-rc.4-r26-QUALITY-REPORT.json": "3aa0749e1264e87224668cf452988f4c8a08f6ffc0435b8a14ed036732b1a25e",
+    "ALP-1.0.0-rc.4-r26-GEUMDAENG-FLIGHT-THEORY-AUDIT.json": "51b398c5d1692598b081298df4be2f547ba7b59706bd5d6f029bc4abf9bcabc3",
+    "ALP-1.0.0-rc.4-r26-GEUMDAENG-FLIGHT-THEORY-AUDIT.csv": "98481753d43b4960a0817e70af6ed96dba1a18e1dfcbce985b5a92e43e73d772"
+  },
+  "holdIds": [
+    "GEUMDAENG-FLIGHT-THEORY-2024-Q0033",
+    "GEUMDAENG-FLIGHT-THEORY-2024-Q0119",
+    "GEUMDAENG-FLIGHT-THEORY-2024-Q0146",
+    "GEUMDAENG-FLIGHT-THEORY-2024-Q0151",
+    "GEUMDAENG-FLIGHT-THEORY-2024-Q0163",
+    "GEUMDAENG-FLIGHT-THEORY-2024-Q0186",
+    "GEUMDAENG-FLIGHT-THEORY-2024-Q0195",
+    "GEUMDAENG-FLIGHT-THEORY-2024-Q0239",
+    "GEUMDAENG-FLIGHT-THEORY-2024-Q0299",
+    "GEUMDAENG-FLIGHT-THEORY-2024-Q0310",
+    "GEUMDAENG-FLIGHT-THEORY-2024-Q0313",
+    "GEUMDAENG-FLIGHT-THEORY-2024-Q0334",
+    "GEUMDAENG-FLIGHT-THEORY-2024-Q0338",
+    "GEUMDAENG-FLIGHT-THEORY-2024-Q0413",
+    "GEUMDAENG-FLIGHT-THEORY-2024-Q0527",
+    "GEUMDAENG-FLIGHT-THEORY-2024-Q0534",
+    "GEUMDAENG-FLIGHT-THEORY-2024-Q0535"
+  ],
+  "notes": [
+    "V1 is learned as takeoff decision speed; legacy VEF/V1-conflict items remain Review.",
+    "Maximum rate of climb items corrected to maximum excess power.",
+    "Do not merge this checkpoint branch into stale main as if it contains the full r26 source tree."
+  ]
+}
