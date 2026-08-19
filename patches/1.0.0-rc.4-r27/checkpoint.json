@@ -1,0 +1,56 @@
+{
+  "release": "1.0.0-rc.4-r27",
+  "base": "1.0.0-rc.4-r26",
+  "status": "RELEASE_BUILT_QA_PASS",
+  "bank": {
+    "id": "GEUMDAENG-FLIGHT-INFO-ATC-2024",
+    "questions": 1029,
+    "scoredBefore": 899,
+    "reviewBefore": 130,
+    "scoredAfter": 1009,
+    "reviewAfter": 20,
+    "reviewToScored": 110,
+    "preservedReview": 20
+  },
+  "library": {
+    "banks": 49,
+    "questionIds": 9234,
+    "scored": 7611,
+    "review": 1623,
+    "lostIds": 0,
+    "newIds": 0,
+    "duplicateIds": 0,
+    "answerIndexErrors": 0
+  },
+  "migration": {
+    "seedCatalogBefore": 44,
+    "seedCatalogAfter": 45,
+    "indexedDb": "alp-bookshelf-v1",
+    "dbSchema": 1,
+    "updatedSeedBanks": ["GEUMDAENG-FLIGHT-INFO-ATC-2024"],
+    "savedSelectionPreserved": true,
+    "progressStoreCleared": false
+  },
+  "windows": {
+    "fixedOrigin": "http://127.0.0.1:41731",
+    "pcaManifestIntegrated": true,
+    "lifecycleHandoffPreserved": true,
+    "manualGuiAcceptance": "PENDING_USER_TEST"
+  },
+  "qa": {
+    "javascriptFiles": 70,
+    "jsonFiles": 108,
+    "webPayloadFiles": 882,
+    "windowsIpadPayloadByteIdentical": true,
+    "treeDigestSha256": "f8102aa5cb69f10e954a77b81dbcb90f9dd6d1620b5e5a9b577fac0c33be18c4",
+    "ipadZipIntegrity": "PASS"
+  },
+  "sha256": {
+    "windowsExe": "1a48500a22df4bd9da5b74affff320f5f09e7e6943e92b7b9dc4dfb38f578d96",
+    "ipadZip": "f66df8346f75e9f72d5402aac79d05fdd751efa1ccaceb2bfc8a061d457b4377",
+    "qualityReport": "79bf14f3f488a9a6afc7a09f3d7976411080fa0375cd8bb7d3b125444cc1f6ca",
+    "auditJson": "8d2cc6c36fffd935a86f81a131bda7e6c99d9d498efdcd66cf7c443e1c1dcee3",
+    "auditCsv": "57a403fcccb70db3a93c53b19ebf8522771bbe6fc2c4a87ffa3ae77bc742c2a7"
+  },
+  "warning": "Repository main is stale relative to the packaged r26/r27 source state. Treat this branch as a checkpoint, not a complete mergeable r27 source release."
+}
