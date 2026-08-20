@@ -1,0 +1,64 @@
+{
+  "release": "1.0.0-rc.4-r31",
+  "date": "2026-08-20",
+  "base": {
+    "release": "1.0.0-rc.4-r30",
+    "branch": "r30-sehwa-law-patch",
+    "windowsSha256": "5b70ad4a93fd3fbb864c296e5b1ca9f1e6c816ee5bcb20fb6666cc3c674a12a4",
+    "ipadSha256": "c8fb5ef178ce9cf45525ed7c4dc68b722a298ac3e70445a8169e4304cbc9285d"
+  },
+  "scope": {
+    "bankId": "SEHWA-AVIATION-LAW-2025-18",
+    "range": "Q0181-Q0231",
+    "reviewed": 51,
+    "reviewToScored": 29,
+    "heldReview": 22
+  },
+  "currentLawCorrections": [
+    "Rule 78: one-pilot-aircraft non-PIC pilot time is credited at one-half, not the legacy one-third wording.",
+    "Annex 7: type-addition partial practical-test exemption threshold is 200 hours in type, excluding training flight time.",
+    "Rule 89: designated type-rating course practical-test exemption window is 180 days; legacy Q216/Q217 remain Review because 180 days is absent from the source choices.",
+    "Annex 8: current Class 1/2/3 medical validity and month-end expiration rules were applied.",
+    "Generic CPL Class 1 medical validity is 12 months outside current six-month exception cases."
+  ],
+  "libraryAfter": {
+    "banks": 49,
+    "questions": 9234,
+    "uniqueQuestionIds": 9234,
+    "scored": 7712,
+    "review": 1522,
+    "seHwaScored": 147,
+    "seHwaReview": 424,
+    "lostIds": 0,
+    "newIds": 0,
+    "duplicateIds": 0
+  },
+  "migration": {
+    "seedCatalogVersionBefore": 48,
+    "seedCatalogVersionAfter": 49,
+    "updatedBankOnly": "SEHWA-AVIATION-LAW-2025-18",
+    "indexedDbName": "alp-bookshelf-v1",
+    "dbSchemaVersion": 1,
+    "progressPreserved": true,
+    "promotedSavedAnswersReconciled": true
+  },
+  "windows": {
+    "fixedOrigin": "http://127.0.0.1:41731",
+    "pcaApplicationManifest": true,
+    "requestedExecutionLevel": "asInvoker",
+    "dpiAwareness": "PerMonitorV2,PerMonitor",
+    "longPathAware": true,
+    "lifecycleHandoffPreserved": true
+  },
+  "artifacts": {
+    "windowsExeSha256": "bd723730fb8c8c1258c2315e250b65be5cef7d6b1c74aed2927150e2c6c3db0c",
+    "ipadZipSha256": "c657c316d704c76b59aa290cb4a03ed2afe1507bd5924c284ab42f03814f7b38",
+    "qualityReportSha256": "e612cff45d10dedd451b085b86637a6f08dd9ee25c621d361f13bd6d776c2c3e",
+    "auditJsonSha256": "52fe5a865db6ef36d6423416c0c0c5811df84ad4d4794b4d0a7ff0bfccdb6348",
+    "auditCsvSha256": "98eb1e8b00df21e3f09a233dcc0292273672a55a75115f0fee332a643c6e22d3",
+    "webTreeSha256": "9088476da06dbc453775933f329bf17ff557bc80cea1af6f2f72eea5ca69e0ff",
+    "webFileCount": 894
+  },
+  "status": "RELEASE_BUILT_QA_PASS",
+  "note": "Checkpoint branch only. GitHub main is older than the packaged release source and must not be treated as a complete r31 source base."
+}
