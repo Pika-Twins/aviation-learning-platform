@@ -1,0 +1,39 @@
+{
+  "release": "1.0.0-rc.4-r30",
+  "date": "2026-08-20",
+  "baseRelease": "1.0.0-rc.4-r29",
+  "baseArtifacts": {
+    "ipadSha256": "b146ab7fab6bbc9fb5dc7a672f022aa5e6d34920a943aaa21bf8bc8555b36149",
+    "windowsSha256": "f84c69ffbcb21e351fb25e7f367d1e88f368d9ab1eb4845af4dcc98ce77accc6"
+  },
+  "scope": "Sehwa Aviation Law current-law Batch 2 Q0130-Q0180",
+  "reviewed": 51,
+  "promoted": 28,
+  "held": 23,
+  "bankBefore": {"scored": 90, "review": 481},
+  "bankAfter": {"scored": 118, "review": 453},
+  "libraryAfter": {"banks": 49, "questions": 9234, "scored": 7683, "review": 1551},
+  "seedCatalog": {"before": 47, "after": 48, "updateBanks": ["SEHWA-AVIATION-LAW-2025-18"]},
+  "preservation": {
+    "questionIdsLost": 0,
+    "questionIdsAdded": 0,
+    "dbName": "alp-bookshelf-v1",
+    "dbSchemaVersion": 1,
+    "progressCleared": false,
+    "portableBackupCompatible": true
+  },
+  "windows": {
+    "fixedOrigin": "http://127.0.0.1:41731",
+    "pcaManifestIntegrated": true,
+    "lifecycleHandoffPreserved": true
+  },
+  "finalArtifacts": {
+    "windows": {"sha256": "5b70ad4a93fd3fbb864c296e5b1ca9f1e6c816ee5bcb20fb6666cc3c674a12a4"},
+    "ipad": {"sha256": "c8fb5ef178ce9cf45525ed7c4dc68b722a298ac3e70445a8169e4304cbc9285d"},
+    "qualityReport": {"sha256": "05afce538acd1647b25bc28e57491d2da76daccde0a27e4a76cde102e317a709"},
+    "auditJson": {"sha256": "7bfb5240dbc0ea7d2b3d4e461e3699f2121fc560d8d697300919cc7ddf0c0a95"}
+  },
+  "treeDigest": "756367e4d368e337121a7462dc056616ba9b342528e1f112c760a83a10f24739",
+  "status": "RELEASE_BUILT_QA_PASS",
+  "mergePolicy": "Checkpoint branch only. Do not merge into stale main as if it were the complete r30 source tree."
+}
