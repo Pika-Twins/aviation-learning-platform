@@ -1,0 +1,129 @@
+name: Bank Studio Windows Single EXE
+
+on:
+  push:
+    branches:
+      - bank-studio-single-exe-v0.2.0
+    paths:
+      - 'tools/bank-studio/**'
+      - '.github/workflows/bank-studio-windows-exe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-x64:
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12 x64
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: 'x64'
+          cache: 'pip'
+          cache-dependency-path: tools/bank-studio/requirements-build.txt
+
+      - name: Reconstruct Bank Studio source exactly
+        shell: pwsh
+        run: |
+          $parts = Get-ChildItem 'tools/bank-studio/src/bank_studio.py.part*' | Sort-Object Name
+          if ($parts.Count -ne 7) { throw "Expected 7 source parts, found $($parts.Count)" }
+          $target = Join-Path $PWD 'tools/bank-studio/bank_studio.py'
+          $stream = [System.IO.File]::Open($target, [System.IO.FileMode]::Create, [System.IO.FileAccess]::Write)
+          try {
+            foreach ($part in $parts) {
+              $bytes = [System.IO.File]::ReadAllBytes($part.FullName)
+              $stream.Write($bytes, 0, $bytes.Length)
+            }
+          } finally {
+            $stream.Dispose()
+          }
+          $hash = (Get-FileHash $target -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "Source SHA256: $hash"
+          if ($hash -ne '97246aba80731c222dfa18a03c759bd5819e1291f6d5fab01cfc69f977be6df1') {
+            throw "Source reconstruction hash mismatch"
+          }
+
+      - name: Install build dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r tools/bank-studio/requirements-build.txt
+
+      - name: Parser smoke test
+        shell: pwsh
+        run: |
+          python -m py_compile tools/bank-studio/bank_studio.py
+          @'
+          import importlib.util
+          p = 'tools/bank-studio/bank_studio.py'
+          spec = importlib.util.spec_from_file_location('bank_studio', p)
+          m = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(m)
+          sample = ['1. Stall speed is affected by\nA. weight\nB. load factor\nC. power\n정답: A']
+          qs = m.parse_text_pages(sample)
+          assert len(qs) == 1
+          assert qs[0].answer_index == 0
+          print('Parser smoke test PASS')
+          '@ | python -
+
+      - name: Build one-file GUI EXE
+        working-directory: tools/bank-studio
+        shell: pwsh
+        run: |
+          pyinstaller `
+            --noconfirm `
+            --clean `
+            --onefile `
+            --windowed `
+            --name 'ALP-Bank-Studio-Windows-x64-0.2.0' `
+            --collect-all pymupdf `
+            --collect-all PIL `
+            --hidden-import tkinter `
+            --hidden-import tkinter.ttk `
+            --hidden-import tkinter.filedialog `
+            --hidden-import tkinter.messagebox `
+            --hidden-import tkinter.simpledialog `
+            bank_studio.py
+
+      - name: Verify PE64 and write checksum
+        shell: pwsh
+        run: |
+          $exe = 'tools/bank-studio/dist/ALP-Bank-Studio-Windows-x64-0.2.0.exe'
+          if (!(Test-Path $exe)) { throw 'EXE not produced' }
+          $bytes = [System.IO.File]::ReadAllBytes($exe)
+          if ($bytes.Length -lt 10000000) { throw "Unexpectedly small EXE: $($bytes.Length) bytes" }
+          if ($bytes[0] -ne 0x4D -or $bytes[1] -ne 0x5A) { throw 'Missing MZ PE header' }
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  ALP-Bank-Studio-Windows-x64-0.2.0.exe" | Set-Content -Encoding ascii 'tools/bank-studio/dist/ALP-Bank-Studio-Windows-x64-0.2.0-SHA256.txt'
+          Write-Host "EXE size: $($bytes.Length)"
+          Write-Host "SHA256: $hash"
+
+      - name: Launch smoke test
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path 'tools/bank-studio/dist/ALP-Bank-Studio-Windows-x64-0.2.0.exe'
+          $p = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 8
+          if ($p.HasExited) {
+            throw "Bank Studio exited during launch smoke test with code $($p.ExitCode)"
+          }
+          Stop-Process -Id $p.Id -Force
+          Write-Host 'GUI launch smoke test PASS'
+
+      - name: Upload Windows single EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: ALP-Bank-Studio-Windows-x64-0.2.0
+          path: |
+            tools/bank-studio/dist/ALP-Bank-Studio-Windows-x64-0.2.0.exe
+            tools/bank-studio/dist/ALP-Bank-Studio-Windows-x64-0.2.0-SHA256.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
