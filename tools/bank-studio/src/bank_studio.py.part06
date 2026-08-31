@@ -1,0 +1,155 @@
+    def change_page(self, delta):
+        if not self.pdf_doc:
+            return
+        self.pdf_page = max(0, min(len(self.pdf_doc) - 1, self.pdf_page + delta))
+        self.render_pdf()
+
+    def render_pdf(self):
+        self.pdf_canvas.delete("all")
+        self.pdf_text.delete("1.0", "end")
+        self.pdf_render_info = None
+        if not self.pdf_doc:
+            self.page_label.config(text="PDF 없음")
+            self.pdf_canvas.create_text(20, 20, anchor="nw", fill="white", text="OCR 완료 PDF를 열면 원본 페이지가 여기에 표시됩니다.\n\n스캔 PDF도 참고용으로 열 수 있지만 Bank Studio는 OCR을 수행하지 않습니다.", font=("TkDefaultFont", 12))
+            return
+        try:
+            page = self.pdf_doc[self.pdf_page]
+            self.page_label.config(text=f"{self.pdf_page+1} / {len(self.pdf_doc)} · {os.path.basename(self.pdf_path)}")
+            self.pdf_text.insert("1.0", page.get_text("text"))
+            pix = page.get_pixmap(matrix=fitz.Matrix(1.25, 1.25), alpha=False)
+            img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+            cw = max(200, self.pdf_canvas.winfo_width())
+            ch = max(200, self.pdf_canvas.winfo_height())
+            scale = min((cw - 10) / img.width, (ch - 10) / img.height, 1.0)
+            if scale < 1:
+                img = img.resize((max(1, int(img.width * scale)), max(1, int(img.height * scale))), Image.LANCZOS)
+            left = max(0, (cw - img.width) // 2)
+            top = 5
+            self.pdf_photo = ImageTk.PhotoImage(img)
+            self.pdf_canvas.create_image(left, top, anchor="nw", image=self.pdf_photo)
+            self.pdf_render_info = {"left": left, "top": top, "width": img.width, "height": img.height, "pageWidth": page.rect.width, "pageHeight": page.rect.height}
+        except Exception as e:
+            self.pdf_canvas.create_text(10, 10, anchor="nw", fill="white", text=str(e))
+
+    def begin_crop(self):
+        if self.current_index is None:
+            messagebox.showwarning("문항 필요", "Figure를 연결할 문항을 먼저 선택하세요.")
+            return
+        if not self.pdf_doc or not self.pdf_render_info:
+            messagebox.showwarning("PDF 필요", "원본 PDF를 먼저 연결하세요.")
+            return
+        self.pdf_tabs.select(0)
+        self.crop_mode = True
+        self.pdf_canvas.config(cursor="crosshair")
+        messagebox.showinfo("Figure 캡처", "PDF 페이지에서 필요한 그림/차트 영역을 마우스로 드래그하세요.\nOCR은 수행하지 않고 선택 영역 이미지만 문항에 첨부합니다.")
+
+    def crop_press(self, event):
+        if not self.crop_mode:
+            return
+        self.crop_start = (event.x, event.y)
+        if self.crop_rect:
+            self.pdf_canvas.delete(self.crop_rect)
+        self.crop_rect = self.pdf_canvas.create_rectangle(event.x, event.y, event.x, event.y, outline="red", width=2)
+
+    def crop_drag(self, event):
+        if not self.crop_mode or not self.crop_start or not self.crop_rect:
+            return
+        x0, y0 = self.crop_start
+        self.pdf_canvas.coords(self.crop_rect, x0, y0, event.x, event.y)
+
+    def crop_release(self, event):
+        if not self.crop_mode or not self.crop_start or self.current_index is None:
+            return
+        x0, y0 = self.crop_start
+        x1, y1 = event.x, event.y
+        self.crop_mode = False
+        self.pdf_canvas.config(cursor="")
+        self.crop_start = None
+        info = self.pdf_render_info
+        if not info or abs(x1 - x0) < 10 or abs(y1 - y0) < 10:
+            return
+        lx, ty, w, h = info["left"], info["top"], info["width"], info["height"]
+        sx0, sx1 = sorted((max(lx, min(lx + w, x0)), max(lx, min(lx + w, x1))))
+        sy0, sy1 = sorted((max(ty, min(ty + h, y0)), max(ty, min(ty + h, y1))))
+        if sx1 - sx0 < 5 or sy1 - sy0 < 5:
+            return
+        px0 = (sx0 - lx) / w * info["pageWidth"]
+        px1 = (sx1 - lx) / w * info["pageWidth"]
+        py0 = (sy0 - ty) / h * info["pageHeight"]
+        py1 = (sy1 - ty) / h * info["pageHeight"]
+        clip = fitz.Rect(px0, py0, px1, py1)
+        try:
+            pix = self.pdf_doc[self.pdf_page].get_pixmap(matrix=fitz.Matrix(2.0, 2.0), clip=clip, alpha=False)
+            data = pix.tobytes("png")
+            q = self.project.questions[self.current_index]
+            stem = re.sub(r"[^A-Za-z0-9_-]", "", q.stable_id or "") or f"q{self.current_index+1:03d}"
+            fn = f"{stem}-fig{len(q.figures)+1}-{uuid.uuid4().hex[:6]}.png"
+            self.project.assets[fn] = base64.b64encode(data).decode("ascii")
+            q.figures.append(fn)
+            self.figure_label.config(text=f"Figure {len(q.figures)}개")
+            self.dirty = True
+            self.refresh_list()
+            self.record_history()
+        except Exception as e:
+            messagebox.showerror("Figure 캡처 실패", str(e))
+
+    def preview_figures(self):
+        if self.current_index is None:
+            return
+        q = self.project.questions[self.current_index]
+        if not q.figures:
+            messagebox.showinfo("Figure", "현재 문항에 연결된 Figure가 없습니다.")
+            return
+        win = tk.Toplevel(self)
+        win.title(f"Figure · {q.stable_id or '현재 문항'}")
+        win.geometry("800x650")
+        nb = ttk.Notebook(win)
+        nb.pack(fill="both", expand=True)
+        win._photos = []
+        for fn in q.figures:
+            frame = ttk.Frame(nb)
+            nb.add(frame, text=fn[:24])
+            b64 = self.project.assets.get(fn)
+            if not b64:
+                ttk.Label(frame, text="자산 누락").pack()
+                continue
+            img = Image.open(io.BytesIO(base64.b64decode(b64)))
+            img.thumbnail((760, 560), Image.LANCZOS)
+            ph = ImageTk.PhotoImage(img)
+            win._photos.append(ph)
+            ttk.Label(frame, image=ph).pack(expand=True)
+            ttk.Label(frame, text=fn).pack()
+
+    def remove_figure(self):
+        if self.current_index is None:
+            return
+        q = self.project.questions[self.current_index]
+        if not q.figures:
+            return
+        choice = simpledialog.askinteger("Figure 제거", f"제거할 Figure 번호를 입력하세요. (1~{len(q.figures)})", minvalue=1, maxvalue=len(q.figures))
+        if not choice:
+            return
+        fn = q.figures.pop(choice - 1)
+        # Delete asset only if no other question uses it.
+        if not any(fn in x.figures for x in self.project.questions):
+            self.project.assets.pop(fn, None)
+        self.figure_label.config(text=f"Figure {len(q.figures)}개")
+        self.dirty = True
+        self.refresh_list()
+        self.record_history()
+
+    # ---------- close ----------
+    def on_close(self):
+        self.commit_editor(record=True)
+        if self.dirty and not messagebox.askyesno("종료", "저장하지 않은 변경이 있습니다. 종료할까요?"):
+            return
+        try:
+            if self.pdf_doc:
+                self.pdf_doc.close()
+        except Exception:
+            pass
+        self.destroy()
+
+
+if __name__ == "__main__":
+    BankStudioApp().mainloop()
