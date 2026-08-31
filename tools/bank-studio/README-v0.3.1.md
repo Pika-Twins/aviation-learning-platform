@@ -14,6 +14,7 @@ Bank Studio v0.3.1 builds on v0.3.0 without changing the `.alpbank` 1.1 package 
 - Summary counters for missing answers and choice-structure issues.
 - `!` marker in the question list for structural anomalies.
 - Recovery snapshot path versioned separately as `recovery-v0.3.1.json`.
+- Defensive handling for malformed legacy/imported answer values; non-integer answer indices are treated as invalid Review/QA items rather than causing a comparison error.
 
 ## Existing v0.3.0 behavior retained
 
@@ -32,9 +33,10 @@ Bank Studio v0.3.1 builds on v0.3.0 without changing the `.alpbank` 1.1 package 
 - No OCR engine is included. Automatic parsing still requires a PDF text layer.
 - `.alpbank` remains `formatVersion 1.1`.
 - Frozen v0.2.0 source parts remain unchanged.
-- Deterministic build order: v0.2.0 source -> `patch_v030.py` -> `patch_v031.py`.
+- Deterministic build order: v0.2.0 source -> `patch_v030.py` -> `patch_v031.py` -> `patch_v031_hardening.py`.
 - ALP 1.2.6 application payload and release artifacts are not modified.
-- Batch `Scored` never invents an answer; invalid items remain unchanged and are counted as skipped.
+- Batch `Scored` never invents an answer; invalid or malformed items remain unchanged and are counted as skipped.
+- The Local Edition Chrome rehearsal was hardened only at the test layer so storage-condition verification and the returned snapshot are atomic; the ALP learner runtime is unchanged.
 
 ## Windows artifact
 
