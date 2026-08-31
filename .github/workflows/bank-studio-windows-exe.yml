@@ -46,7 +46,7 @@ jobs:
           }
           $hash = (Get-FileHash $target -Algorithm SHA256).Hash.ToLowerInvariant()
           Write-Host "Source SHA256: $hash"
-          if ($hash -ne '97246aba80731c222dfa18a03c759bd5819e1291f6d5fab01cfc69f977be6df1') {
+          if ($hash -ne 'dc7cb0dffd4bd9cd75bd86b046723a4098ea3d6bcc4412b83050d3436bc7697a') {
             throw "Source reconstruction hash mismatch"
           }
 
@@ -61,10 +61,11 @@ jobs:
         run: |
           python -m py_compile tools/bank-studio/bank_studio.py
           @'
-          import importlib.util
+          import importlib.util, sys
           p = 'tools/bank-studio/bank_studio.py'
           spec = importlib.util.spec_from_file_location('bank_studio', p)
           m = importlib.util.module_from_spec(spec)
+          sys.modules['bank_studio'] = m
           spec.loader.exec_module(m)
           sample = ['1. Stall speed is affected by\nA. weight\nB. load factor\nC. power\n정답: A']
           qs = m.parse_text_pages(sample)
