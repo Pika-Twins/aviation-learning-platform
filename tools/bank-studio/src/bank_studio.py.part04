@@ -1,0 +1,200 @@
+        except Exception as e:
+            messagebox.showerror("내보내기 실패", str(e))
+
+    # ---------- QA / diff ----------
+    def show_qa(self):
+        self.commit_editor(record=True)
+        self.sync_header()
+        qa = qa_project(self.project)
+        win = tk.Toplevel(self)
+        win.title(f"ALP Bank QA · {qa['result']}")
+        win.geometry("920x600")
+        header = ttk.Label(win, text=f"{qa['result']}   |   총 {qa['questions']}   Scored {qa['scored']}   Review {qa['review']}   Figure {qa['assets']}", font=("TkDefaultFont", 11, "bold"))
+        header.pack(fill="x", padx=10, pady=8)
+        tree = ttk.Treeview(win, columns=("severity", "code", "question", "message"), show="headings")
+        for c, w in (("severity", 70), ("code", 130), ("question", 70), ("message", 570)):
+            tree.heading(c, text=c)
+            tree.column(c, width=w, anchor="w")
+        tree.pack(fill="both", expand=True, padx=10, pady=(0, 8))
+        for n, it in enumerate(qa["issues"]):
+            qi = it.get("questionIndex")
+            tree.insert("", "end", iid=str(n), values=(it["severity"], it["code"], "" if qi is None else f"Q{qi+1:03d}", it["message"]))
+        if not qa["issues"]:
+            tree.insert("", "end", values=("ok", "PASS", "", "문제 없음"))
+
+        def goto_issue(event=None):
+            sel = tree.selection()
+            if not sel:
+                return
+            try:
+                issue_obj = qa["issues"][int(sel[0])]
+            except Exception:
+                return
+            qi = issue_obj.get("questionIndex")
+            if qi is not None and 0 <= qi < len(self.project.questions):
+                self.select_index(qi)
+                win.destroy()
+
+        tree.bind("<Double-1>", goto_issue)
+        b = ttk.Frame(win)
+        b.pack(fill="x", padx=10, pady=(0, 10))
+        ttk.Button(b, text="선택 문항으로 이동", command=goto_issue).pack(side="left")
+        ttk.Button(b, text="QA JSON 저장", command=lambda: self.save_json_dialog(qa, f"{self.project.bank_id}-QA.json")).pack(side="left", padx=5)
+        ttk.Button(b, text="닫기", command=win.destroy).pack(side="right")
+
+    def save_json_dialog(self, data: dict, initial: str):
+        path = filedialog.asksaveasfilename(defaultextension=".json", filetypes=[("JSON", "*.json")], initialfile=initial)
+        if path:
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+
+    def compare_bank_ui(self):
+        self.commit_editor(record=True)
+        path = filedialog.askopenfilename(title="비교할 이전/다른 .alpbank 선택", filetypes=[("ALP Bank", "*.alpbank")])
+        if not path:
+            return
+        try:
+            other = load_alpbank(path)
+            diff = compare_projects(other, self.project)
+        except Exception as e:
+            messagebox.showerror("비교 실패", str(e))
+            return
+        s = diff["summary"]
+        win = tk.Toplevel(self)
+        win.title(".alpbank 비교")
+        win.geometry("800x560")
+        ttk.Label(win, text=f"{other.version} → {self.project.version}   |   추가 {s['added']} · 삭제 {s['removed']} · 변경 {s['changed']} · 동일 {s['unchanged']}", font=("TkDefaultFont", 11, "bold")).pack(fill="x", padx=10, pady=8)
+        txt = tk.Text(win, wrap="none")
+        txt.pack(fill="both", expand=True, padx=10, pady=(0, 8))
+        lines = []
+        for sid in diff["added"]:
+            lines.append(f"+ {sid}")
+        for sid in diff["removed"]:
+            lines.append(f"- {sid}")
+        for item in diff["changed"]:
+            lines.append(f"~ {item['id']}  ({', '.join(item['fields'])})")
+        if not lines:
+            lines = ["변경 없음"]
+        txt.insert("1.0", "\n".join(lines))
+        txt.config(state="disabled")
+        bar = ttk.Frame(win)
+        bar.pack(fill="x", padx=10, pady=(0, 10))
+        ttk.Button(bar, text="Diff JSON 저장", command=lambda: self.save_json_dialog(diff, f"{self.project.bank_id}-diff.json")).pack(side="left")
+        ttk.Button(bar, text="닫기", command=win.destroy).pack(side="right")
+
+    # ---------- question mutation ----------
+    def add_question(self):
+        self.commit_editor(record=True)
+        self.sync_header()
+        n = len(self.project.questions) + 1
+        q = Question(number=n, stable_id=next_stable_id(self.project), original_number=str(n))
+        self.project.questions.append(q)
+        self.dirty = True
+        self.renumber()
+        self.refresh_list()
+        self.select_index(n - 1)
+        self.record_history()
+
+    def duplicate_question(self):
+        if self.current_index is None:
+            return
+        self.commit_editor(record=True)
+        src = self.project.questions[self.current_index]
+        q = Question(**asdict(src))
+        q.stable_id = next_stable_id(self.project)
+        q.status = "review" if q.answer_index is None else q.status
+        q.original_number = f"{src.original_number}-copy"
+        self.project.questions.insert(self.current_index + 1, q)
+        self.renumber()
+        self.dirty = True
+        self.refresh_list()
+        self.select_index(self.current_index + 1)
+        self.record_history()
+
+    def delete_question(self):
+        if self.current_index is None:
+            return
+        if not messagebox.askyesno("삭제", "현재 문항을 삭제할까요? Stable ID는 다른 문항에 재사용하지 않습니다."):
+            return
+        self.commit_editor(record=True)
+        del self.project.questions[self.current_index]
+        self.renumber()
+        self.current_index = None
+        self.dirty = True
+        self.refresh_list()
+        self.load_editor(None)
+        self.record_history()
+
+    def move_question(self, delta: int):
+        if self.current_index is None:
+            return
+        self.commit_editor(record=True)
+        old = self.current_index
+        new = max(0, min(len(self.project.questions) - 1, old + delta))
+        if new == old:
+            return
+        q = self.project.questions.pop(old)
+        self.project.questions.insert(new, q)
+        self.renumber()
+        self.current_index = new
+        self.dirty = True
+        self.refresh_list()
+        self.select_index(new)
+        self.record_history()
+
+    def list_drag_start(self, event):
+        self.drag_index = self.q_list.nearest(event.y)
+
+    def list_drag_motion(self, event):
+        if self.drag_index is None or not self.project.questions:
+            return
+        target = self.q_list.nearest(event.y)
+        if target != self.drag_index and 0 <= target < len(self.project.questions):
+            self.commit_editor(refresh=False, record=False)
+            q = self.project.questions.pop(self.drag_index)
+            self.project.questions.insert(target, q)
+            self.drag_index = target
+            self.current_index = target
+            self.renumber()
+            self.refresh_list()
+            self.q_list.selection_set(target)
+            self.q_list.see(target)
+            self.dirty = True
+
+    def list_drag_end(self, event):
+        if self.drag_index is not None:
+            self.record_history()
+        self.drag_index = None
+
+    def split_question(self):
+        if self.current_index is None:
+            return
+        self.commit_editor(record=True)
+        q = self.project.questions[self.current_index]
+        # Prefer current editor cursor position. If at boundary, ask for marker.
+        stem_text = q.question
+        try:
+            cursor = self.stem.index("insert")
+            offset = len(self.stem.get("1.0", cursor))
+        except Exception:
+            offset = 0
+        if offset <= 0 or offset >= len(stem_text):
+            marker = simpledialog.askstring("문항 분할", "두 번째 문항이 시작되는 텍스트 일부를 입력하세요.\n(찾은 첫 위치에서 분할)")
+            if not marker:
+                return
+            offset = stem_text.find(marker)
+            if offset <= 0:
+                messagebox.showwarning("분할 실패", "입력한 텍스트를 찾지 못했습니다.")
+                return
+        a = stem_text[:offset].strip()
+        b = stem_text[offset:].strip()
+        if not a or not b:
+            messagebox.showwarning("분할 실패", "분할 후 두 문제 본문이 모두 있어야 합니다.")
+            return
+        q.question = a
+        # Conservative: existing options/answer stay with first. New second item is Review.
+        nq = Question(
+            number=q.number + 1,
+            stable_id=next_stable_id(self.project),
+            question=b,
+            choices=[],
