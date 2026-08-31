@@ -46,7 +46,7 @@ jobs:
           }
           $hash = (Get-FileHash $target -Algorithm SHA256).Hash.ToLowerInvariant()
           Write-Host "Source SHA256: $hash"
-          if ($hash -ne 'dc7cb0dffd4bd9cd75bd86b046723a4098ea3d6bcc4412b83050d3436bc7697a') {
+          if ($hash -ne '4f87c8e96ea56effde8fb8a922d204def862d89c437e10521c149055e98e2df4') {
             throw "Source reconstruction hash mismatch"
           }
 
