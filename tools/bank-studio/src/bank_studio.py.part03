@@ -1,0 +1,200 @@
+        self.editor.bind_all("<MouseWheel>", lambda e: canvas.yview_scroll(int(-1 * (e.delta / 120)), "units") if self.editor.winfo_containing(e.x_root, e.y_root) else None)
+
+        row = 0
+        ttk.Label(self.editor, text="Stable ID").grid(row=row, column=0, sticky="w")
+        self.stable_id_var = tk.StringVar()
+        ttk.Entry(self.editor, textvariable=self.stable_id_var).grid(row=row, column=1, columnspan=3, sticky="ew")
+        row += 1
+        ttk.Label(self.editor, text="문제", font=("TkDefaultFont", 10, "bold")).grid(row=row, column=0, sticky="w")
+        row += 1
+        self.stem = tk.Text(self.editor, height=6, wrap="word")
+        self.stem.grid(row=row, column=0, columnspan=4, sticky="ew", pady=(2, 8))
+        row += 1
+        self.choice_vars = []
+        for i in range(6):
+            ttk.Label(self.editor, text=f"보기 {i+1}").grid(row=row, column=0, sticky="w")
+            v = tk.StringVar()
+            self.choice_vars.append(v)
+            ttk.Entry(self.editor, textvariable=v, width=72).grid(row=row, column=1, columnspan=3, sticky="ew", pady=2)
+            row += 1
+        ttk.Label(self.editor, text="정답").grid(row=row, column=0, sticky="w")
+        self.answer_var = tk.StringVar(value="없음(Review)")
+        self.answer_box = ttk.Combobox(self.editor, textvariable=self.answer_var, state="readonly", values=["없음(Review)", "1", "2", "3", "4", "5", "6"], width=16)
+        self.answer_box.grid(row=row, column=1, sticky="w")
+        ttk.Label(self.editor, text="상태").grid(row=row, column=2, sticky="e")
+        self.status_var = tk.StringVar(value="review")
+        ttk.Combobox(self.editor, textvariable=self.status_var, state="readonly", values=["review", "scored"], width=10).grid(row=row, column=3, sticky="w")
+        row += 1
+        ttk.Label(self.editor, text="PDF 페이지").grid(row=row, column=0, sticky="w")
+        self.page_var = tk.StringVar()
+        ttk.Entry(self.editor, textvariable=self.page_var, width=10).grid(row=row, column=1, sticky="w")
+        ttk.Label(self.editor, text="원문 번호").grid(row=row, column=2, sticky="e")
+        self.orig_var = tk.StringVar()
+        ttk.Entry(self.editor, textvariable=self.orig_var, width=12).grid(row=row, column=3, sticky="w")
+        row += 1
+        ttk.Label(self.editor, text="Chapter").grid(row=row, column=0, sticky="w")
+        self.chapter_var = tk.StringVar(value="전체 문항")
+        ttk.Entry(self.editor, textvariable=self.chapter_var).grid(row=row, column=1, columnspan=3, sticky="ew")
+        row += 1
+        ttk.Label(self.editor, text="Tags (, 구분)").grid(row=row, column=0, sticky="w")
+        self.tags_var = tk.StringVar()
+        ttk.Entry(self.editor, textvariable=self.tags_var).grid(row=row, column=1, columnspan=3, sticky="ew")
+        row += 1
+
+        frow = ttk.Frame(self.editor)
+        frow.grid(row=row, column=0, columnspan=4, sticky="ew", pady=(6, 3))
+        self.figure_label = ttk.Label(frow, text="Figure 0개")
+        self.figure_label.pack(side="left")
+        ttk.Button(frow, text="현재 페이지에서 캡처", command=self.begin_crop).pack(side="left", padx=5)
+        ttk.Button(frow, text="Figure 보기", command=self.preview_figures).pack(side="left", padx=2)
+        ttk.Button(frow, text="Figure 제거", command=self.remove_figure).pack(side="left", padx=2)
+        row += 1
+
+        ttk.Label(self.editor, text="해설", font=("TkDefaultFont", 10, "bold")).grid(row=row, column=0, sticky="w", pady=(8, 0))
+        row += 1
+        self.expl = tk.Text(self.editor, height=9, wrap="word")
+        self.expl.grid(row=row, column=0, columnspan=4, sticky="ew")
+        row += 1
+        ttk.Label(self.editor, text="근거/참고자료 (한 줄에 하나)", font=("TkDefaultFont", 10, "bold")).grid(row=row, column=0, columnspan=4, sticky="w", pady=(8, 0))
+        row += 1
+        self.refs = tk.Text(self.editor, height=5, wrap="word")
+        self.refs.grid(row=row, column=0, columnspan=4, sticky="ew")
+        row += 1
+        ttk.Button(self.editor, text="현재 문항 저장", command=lambda: self.commit_editor(record=True)).grid(row=row, column=0, columnspan=4, sticky="ew", pady=10)
+        for c in range(4):
+            self.editor.columnconfigure(c, weight=1)
+
+        self.protocol("WM_DELETE_WINDOW", self.on_close)
+        self.update_history_menu()
+
+    # ---------- project/header ----------
+    def sync_header(self):
+        self.project.bank_id = self.bank_id.get().strip().upper().replace(" ", "-") or "NEW-BANK"
+        self.project.title_ko = self.title_ko.get().strip() or "새 문제은행"
+        self.project.version = self.bank_version.get().strip() or "1.0.0"
+        self.project.parser_profile = PARSER_PROFILES.get(self.parser_profile_var.get(), "general")
+
+    def new_bank(self):
+        if self.dirty and not messagebox.askyesno("확인", "저장하지 않은 변경이 있습니다. 새 문제은행을 만드시겠습니까?"):
+            return
+        self.project = BankProject()
+        self.pdf_doc = None
+        self.pdf_path = ""
+        self.current_index = None
+        self.dirty = False
+        self.refresh_all()
+        self.render_pdf()
+        self.reset_history()
+
+    def open_pdf(self):
+        path = filedialog.askopenfilename(filetypes=[("PDF", "*.pdf")])
+        if not path:
+            return
+        self.attach_pdf(path, verify=False)
+
+    def relink_pdf(self):
+        path = filedialog.askopenfilename(filetypes=[("PDF", "*.pdf")])
+        if not path:
+            return
+        self.attach_pdf(path, verify=True)
+
+    def attach_pdf(self, path: str, verify: bool):
+        try:
+            doc = fitz.open(path)
+            digest = sha256_file(path)
+            if verify and self.project.source_sha256 and digest != self.project.source_sha256:
+                if not messagebox.askyesno("PDF 불일치", "선택한 PDF의 SHA-256이 기존 원본과 다릅니다. 그래도 연결할까요?"):
+                    doc.close()
+                    return
+            chars = sum(len(doc[i].get_text("text").strip()) for i in range(min(len(doc), 10)))
+            if self.pdf_doc:
+                try:
+                    self.pdf_doc.close()
+                except Exception:
+                    pass
+            self.pdf_doc = doc
+            self.pdf_path = path
+            self.pdf_page = 0
+            self.project.source_file = os.path.basename(path)
+            self.project.source_sha256 = digest
+            self.project.source_pages = len(doc)
+            if chars < 50:
+                messagebox.showwarning("텍스트 레이어 없음", "이 PDF에서는 텍스트 레이어를 거의 찾지 못했습니다.\nBank Studio는 OCR을 수행하지 않습니다.\nPDF는 참고용/수동 입력용으로만 사용할 수 있습니다.")
+            else:
+                messagebox.showinfo("PDF 열기", f"텍스트 레이어를 확인했습니다.\n{len(doc)}페이지 · 샘플 텍스트 {chars:,}자\n\n'PDF 자동분석'을 누르면 문항 구조화를 시작합니다.")
+            self.render_pdf()
+            self.dirty = True
+            self.record_history()
+        except Exception as e:
+            messagebox.showerror("PDF 오류", str(e))
+
+    def parse_pdf(self):
+        if not self.pdf_doc:
+            messagebox.showwarning("PDF 필요", "먼저 OCR 완료 PDF를 여세요.")
+            return
+        page_texts = extract_document_texts_for_parser(self.pdf_doc)
+        if sum(len(t.strip()) for t in page_texts) < 50:
+            messagebox.showwarning("자동분석 불가", "텍스트 레이어가 충분하지 않습니다. OCR은 수행하지 않습니다.")
+            return
+        self.sync_header()
+        profile = PARSER_PROFILES.get(self.parser_profile_var.get(), "general")
+        qs = parse_text_pages(page_texts, profile=profile)
+        if not qs:
+            messagebox.showwarning("결과 없음", "문항 번호 패턴을 찾지 못했습니다. 수동으로 문항을 추가할 수 있습니다.")
+            return
+        if self.project.questions and not messagebox.askyesno("기존 문항 교체", f"현재 {len(self.project.questions)}문항이 있습니다.\n자동분석 결과 {len(qs)}문항으로 교체할까요?"):
+            return
+        self.project.questions = qs
+        self.project.parser_profile = profile
+        ensure_stable_ids(self.project)
+        self.current_index = None
+        self.dirty = True
+        self.refresh_list()
+        self.load_editor(None)
+        self.record_history()
+        qa = qa_project(self.project)
+        choice_warn = len([x for x in qa["issues"] if x["code"] == "CHOICES_FEW"])
+        messagebox.showinfo("자동분석 완료", f"감지 문항: {len(qs)}\nScored 후보: {qa['scored']}\nReview: {qa['review']}\n보기 부족 경고: {choice_warn}\n\n자동분석 결과는 반드시 수동 검토하세요.")
+
+    def open_alpbank(self):
+        path = filedialog.askopenfilename(filetypes=[("ALP Bank", "*.alpbank"), ("ZIP", "*.zip")])
+        if not path:
+            return
+        try:
+            self.project = load_alpbank(path)
+            self.pdf_doc = None
+            self.pdf_path = ""
+            self.current_index = None
+            self.dirty = False
+            self.refresh_all()
+            self.render_pdf()
+            self.reset_history()
+            messagebox.showinfo("열기", f"{self.project.title_ko}\n{len(self.project.questions)}문항을 열었습니다.\n\n원본 PDF는 패키지에 내장하지 않습니다. PDF가 필요하면 '원본 PDF 다시 연결'을 사용하세요.")
+        except Exception as e:
+            messagebox.showerror("열기 실패", str(e))
+
+    def save_project(self):
+        self.commit_editor(record=True)
+        self.sync_header()
+        path = filedialog.asksaveasfilename(defaultextension=".json", filetypes=[("Bank Studio Project", "*.json")], initialfile=f"{self.project.bank_id}-project.json")
+        if not path:
+            return
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(project_dict(self.project), f, ensure_ascii=False, indent=2)
+        self.dirty = False
+
+    def export_bank(self):
+        self.commit_editor(record=True)
+        self.sync_header()
+        ensure_stable_ids(self.project)
+        qa = qa_project(self.project)
+        if qa["result"] != "PASS":
+            self.show_qa()
+            return
+        path = filedialog.asksaveasfilename(defaultextension=".alpbank", filetypes=[("ALP Bank", "*.alpbank")], initialfile=f"{self.project.bank_id}-v{self.project.version}.alpbank")
+        if not path:
+            return
+        try:
+            export_alpbank(self.project, path)
+            self.dirty = False
+            messagebox.showinfo("완료", f".alpbank 생성 완료\n\n{path}\n\n{len(self.project.questions)}문항 · Scored {qa['scored']} · Review {qa['review']} · Figure {qa['assets']}")
