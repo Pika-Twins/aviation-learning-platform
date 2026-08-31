@@ -1,0 +1,200 @@
+        "unchanged": unchanged,
+        "summary": {"added": len(added), "removed": len(removed), "changed": len(changed), "unchanged": len(unchanged)},
+    }
+
+
+class BankStudioApp(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title(f"ALP Bank Studio {APP_VERSION}")
+        self.geometry("1580x940")
+        self.minsize(1180, 720)
+        self.project = BankProject()
+        self.pdf_doc = None
+        self.pdf_path = ""
+        self.pdf_page = 0
+        self.pdf_photo = None
+        self.pdf_render_info = None
+        self.current_index = None
+        self.dirty = False
+        self.undo_stack: List[dict] = []
+        self.redo_stack: List[dict] = []
+        self.drag_index: Optional[int] = None
+        self.crop_mode = False
+        self.crop_start: Optional[Tuple[int, int]] = None
+        self.crop_rect = None
+        self._build_ui()
+        self.refresh_all()
+        self.reset_history()
+
+    # ---------- history ----------
+    def snapshot(self) -> dict:
+        return project_dict(self.project)
+
+    def reset_history(self):
+        self.undo_stack = [self.snapshot()]
+        self.redo_stack = []
+
+    def record_history(self):
+        snap = self.snapshot()
+        if not self.undo_stack or snap != self.undo_stack[-1]:
+            self.undo_stack.append(snap)
+            if len(self.undo_stack) > 80:
+                self.undo_stack.pop(0)
+            self.redo_stack = []
+        self.update_history_menu()
+
+    def update_history_menu(self):
+        try:
+            self.edit_menu.entryconfig("실행 취소", state="normal" if len(self.undo_stack) > 1 else "disabled")
+            self.edit_menu.entryconfig("다시 실행", state="normal" if self.redo_stack else "disabled")
+        except Exception:
+            pass
+
+    def undo(self, event=None):
+        self.commit_editor(refresh=False, record=True)
+        if len(self.undo_stack) <= 1:
+            return "break"
+        cur = self.undo_stack.pop()
+        self.redo_stack.append(cur)
+        self.project = project_from_dict(self.undo_stack[-1])
+        self.current_index = None
+        self.refresh_all()
+        self.dirty = True
+        self.update_history_menu()
+        return "break"
+
+    def redo(self, event=None):
+        if not self.redo_stack:
+            return "break"
+        nxt = self.redo_stack.pop()
+        self.undo_stack.append(nxt)
+        self.project = project_from_dict(nxt)
+        self.current_index = None
+        self.refresh_all()
+        self.dirty = True
+        self.update_history_menu()
+        return "break"
+
+    # ---------- UI ----------
+    def _build_ui(self):
+        men = tk.Menu(self)
+        self.config(menu=men)
+        fm = tk.Menu(men, tearoff=0)
+        men.add_cascade(label="파일", menu=fm)
+        fm.add_command(label="새 문제은행", command=self.new_bank)
+        fm.add_command(label="OCR 완료 PDF 열기", command=self.open_pdf)
+        fm.add_command(label="원본 PDF 다시 연결", command=self.relink_pdf)
+        fm.add_command(label=".alpbank 열기", command=self.open_alpbank)
+        fm.add_separator()
+        fm.add_command(label="프로젝트 JSON 저장", command=self.save_project)
+        fm.add_command(label=".alpbank 내보내기", command=self.export_bank)
+        fm.add_separator()
+        fm.add_command(label="종료", command=self.on_close)
+
+        self.edit_menu = tk.Menu(men, tearoff=0)
+        men.add_cascade(label="편집", menu=self.edit_menu)
+        self.edit_menu.add_command(label="실행 취소", command=self.undo, accelerator="Ctrl+Z")
+        self.edit_menu.add_command(label="다시 실행", command=self.redo, accelerator="Ctrl+Y")
+        self.edit_menu.add_separator()
+        self.edit_menu.add_command(label="현재 문항 분할", command=self.split_question)
+        self.edit_menu.add_command(label="다음 문항과 병합", command=self.merge_with_next)
+        self.edit_menu.add_separator()
+        self.edit_menu.add_command(label="Stable ID 전체 재생성", command=self.regenerate_ids_ui)
+
+        tm = tk.Menu(men, tearoff=0)
+        men.add_cascade(label="도구", menu=tm)
+        tm.add_command(label="QA 상세 검사", command=self.show_qa)
+        tm.add_command(label="다른 .alpbank와 비교", command=self.compare_bank_ui)
+        tm.add_command(label="현재 페이지 텍스트 창", command=self.focus_pdf_text)
+
+        self.bind_all("<Control-z>", self.undo)
+        self.bind_all("<Control-y>", self.redo)
+
+        top = ttk.Frame(self, padding=8)
+        top.pack(fill="x")
+        ttk.Label(top, text="Bank ID").pack(side="left")
+        self.bank_id = tk.StringVar()
+        ttk.Entry(top, textvariable=self.bank_id, width=30).pack(side="left", padx=(4, 8))
+        ttk.Label(top, text="한글 제목").pack(side="left")
+        self.title_ko = tk.StringVar()
+        ttk.Entry(top, textvariable=self.title_ko, width=28).pack(side="left", padx=(4, 8))
+        ttk.Label(top, text="버전").pack(side="left")
+        self.bank_version = tk.StringVar()
+        ttk.Entry(top, textvariable=self.bank_version, width=9).pack(side="left", padx=(4, 8))
+        ttk.Label(top, text="파서").pack(side="left")
+        self.parser_profile_var = tk.StringVar(value="자동/일반")
+        ttk.Combobox(top, textvariable=self.parser_profile_var, state="readonly", values=list(PARSER_PROFILES.keys()), width=13).pack(side="left", padx=(4, 8))
+        ttk.Button(top, text="PDF 자동분석", command=self.parse_pdf).pack(side="left", padx=3)
+        ttk.Button(top, text="QA", command=self.show_qa).pack(side="left", padx=3)
+        ttk.Button(top, text=".alpbank 생성", command=self.export_bank).pack(side="left", padx=3)
+
+        pane = ttk.Panedwindow(self, orient="horizontal")
+        pane.pack(fill="both", expand=True)
+        left = ttk.Frame(pane, padding=6)
+        mid = ttk.Frame(pane, padding=6)
+        right = ttk.Frame(pane, padding=6)
+        pane.add(left, weight=4)
+        pane.add(mid, weight=2)
+        pane.add(right, weight=5)
+
+        # PDF / extracted text tabs
+        pbar = ttk.Frame(left)
+        pbar.pack(fill="x")
+        ttk.Button(pbar, text="◀", width=4, command=lambda: self.change_page(-1)).pack(side="left")
+        self.page_label = ttk.Label(pbar, text="PDF 없음")
+        self.page_label.pack(side="left", padx=8)
+        ttk.Button(pbar, text="▶", width=4, command=lambda: self.change_page(1)).pack(side="left")
+        ttk.Button(pbar, text="Figure 영역 캡처", command=self.begin_crop).pack(side="right")
+
+        self.pdf_tabs = ttk.Notebook(left)
+        self.pdf_tabs.pack(fill="both", expand=True, pady=(6, 0))
+        pdf_tab = ttk.Frame(self.pdf_tabs)
+        text_tab = ttk.Frame(self.pdf_tabs)
+        self.pdf_tabs.add(pdf_tab, text="PDF")
+        self.pdf_tabs.add(text_tab, text="페이지 텍스트")
+        self.pdf_canvas = tk.Canvas(pdf_tab, bg="#777", highlightthickness=0)
+        self.pdf_canvas.pack(fill="both", expand=True)
+        self.pdf_canvas.bind("<ButtonPress-1>", self.crop_press)
+        self.pdf_canvas.bind("<B1-Motion>", self.crop_drag)
+        self.pdf_canvas.bind("<ButtonRelease-1>", self.crop_release)
+
+        text_toolbar = ttk.Frame(text_tab, padding=(3, 3))
+        text_toolbar.pack(fill="x")
+        ttk.Button(text_toolbar, text="선택→문제", command=lambda: self.send_selected_text("stem")).pack(side="left", padx=2)
+        for i in range(4):
+            ttk.Button(text_toolbar, text=f"→보기{i+1}", command=lambda j=i: self.send_selected_text("choice", j)).pack(side="left", padx=2)
+        ttk.Button(text_toolbar, text="선택→해설", command=lambda: self.send_selected_text("explanation")).pack(side="left", padx=2)
+        self.pdf_text = tk.Text(text_tab, wrap="word")
+        self.pdf_text.pack(fill="both", expand=True)
+
+        # Question list + reorder controls
+        mbar = ttk.Frame(mid)
+        mbar.pack(fill="x")
+        ttk.Button(mbar, text="+", width=3, command=self.add_question).pack(side="left")
+        ttk.Button(mbar, text="복제", command=self.duplicate_question).pack(side="left", padx=2)
+        ttk.Button(mbar, text="삭제", command=self.delete_question).pack(side="left", padx=2)
+        ttk.Button(mbar, text="↑", width=3, command=lambda: self.move_question(-1)).pack(side="right")
+        ttk.Button(mbar, text="↓", width=3, command=lambda: self.move_question(1)).pack(side="right")
+        mbar2 = ttk.Frame(mid)
+        mbar2.pack(fill="x", pady=(3, 0))
+        ttk.Button(mbar2, text="분할", command=self.split_question).pack(side="left", padx=2)
+        ttk.Button(mbar2, text="다음과 병합", command=self.merge_with_next).pack(side="left", padx=2)
+        self.summary_label = ttk.Label(mid, text="0문항")
+        self.summary_label.pack(fill="x", pady=5)
+        self.q_list = tk.Listbox(mid, exportselection=False)
+        self.q_list.pack(fill="both", expand=True)
+        self.q_list.bind("<<ListboxSelect>>", self.on_question_select)
+        self.q_list.bind("<ButtonPress-1>", self.list_drag_start, add="+")
+        self.q_list.bind("<B1-Motion>", self.list_drag_motion)
+        self.q_list.bind("<ButtonRelease-1>", self.list_drag_end)
+
+        # Editor
+        canvas = tk.Canvas(right, highlightthickness=0)
+        scroll = ttk.Scrollbar(right, orient="vertical", command=canvas.yview)
+        self.editor = ttk.Frame(canvas)
+        self.editor.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.create_window((0, 0), window=self.editor, anchor="nw")
+        canvas.configure(yscrollcommand=scroll.set)
+        canvas.pack(side="left", fill="both", expand=True)
+        scroll.pack(side="right", fill="y")
