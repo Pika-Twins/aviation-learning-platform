@@ -7,6 +7,12 @@ on:
     paths:
       - 'tools/bank-studio/**'
       - '.github/workflows/bank-studio-windows-exe.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'tools/bank-studio/**'
+      - '.github/workflows/bank-studio-windows-exe.yml'
   workflow_dispatch:
 
 permissions:
