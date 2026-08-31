@@ -179,7 +179,7 @@ jobs:
             $stream.Dispose()
           }
           $hash = (Get-FileHash $target -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($hash -ne '97246aba80731c222dfa18a03c759bd5819e1291f6d5fab01cfc69f977be6df1') { throw "Source reconstruction hash mismatch: $hash" }
+          if ($hash -ne '4f87c8e96ea56effde8fb8a922d204def862d89c437e10521c149055e98e2df4') { throw "Source reconstruction hash mismatch: $hash" }
           Write-Host "Source SHA256 PASS: $hash"
 
       - name: Install build dependencies
