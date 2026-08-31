@@ -102,7 +102,7 @@ try{
     await page.waitFor(`Boolean(document.querySelector('#exportData'))`,{label:'platform export button'});
     await page.click('#exportData');backupPath=await waitForDownloadedFile(downloadDir);
     const backup=JSON.parse(await readFile(backupPath,'utf8'));
-    assert.equal(backup.type,'alp-local-edition-backup');assert.equal(backup.schemaVersion,2);assert.ok(backup.questionBank.questions.some(question=>question.id===IMPORTED_ID));assert.equal(backup.learning.answers[IMPORTED_ID].correct,false);assert.ok(backup.auxiliary.examHistory[0].questionIds.includes(IMPORTED_ID));assert.ok(backup.auxiliary.study.wrongIds.includes(IMPORTED_ID));
+    assert.equal(backup.type,'alp-local-edition-backup');assert.equal(backup.schemaVersion,2);assert.ok(backup.questionBank.questions.some(question=>question.id===IMPORTED_ID));assert.equal(backup.learning.answers[IMPORTED_ID].correct,false);assert.ok(backup.learning.wrong.includes(IMPORTED_ID));assert.ok(backup.learning.favorites.includes(IMPORTED_ID));assert.ok(backup.auxiliary.examHistory[0].questionIds.includes(IMPORTED_ID));
     report.evidence.backupFile=path.basename(backupPath);report.evidence.backupBytes=Buffer.byteLength(JSON.stringify(backup));report.evidence.backupQuestionCount=backup.summary.questions;report.evidence.backupExamHistory=backup.summary.examHistory;
     await page.screenshot(path.join(REPORT_DIR,'local-edition-browser-desktop.png'));
   });
