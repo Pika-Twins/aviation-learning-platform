@@ -1,0 +1,200 @@
+            answer_index=None,
+            explanation="",
+            references=list(q.references),
+            tags=list(q.tags),
+            page=q.page,
+            status="review",
+            chapter=q.chapter,
+            original_number=f"{q.original_number}b" if q.original_number else "",
+        )
+        self.project.questions.insert(self.current_index + 1, nq)
+        self.renumber()
+        self.dirty = True
+        self.refresh_list()
+        self.select_index(self.current_index + 1)
+        self.record_history()
+
+    def merge_with_next(self):
+        if self.current_index is None or self.current_index + 1 >= len(self.project.questions):
+            return
+        self.commit_editor(record=True)
+        a = self.project.questions[self.current_index]
+        b = self.project.questions[self.current_index + 1]
+        if not messagebox.askyesno("문항 병합", f"{a.stable_id or '현재 문항'}과 다음 문항을 병합할까요?\n\n두 문항 모두 보기가 있으면 결과는 Review로 전환됩니다."):
+            return
+        a.question = (a.question.rstrip() + " " + b.question.lstrip()).strip()
+        if not a.choices and b.choices:
+            a.choices = list(b.choices)
+            a.answer_index = b.answer_index
+            a.status = b.status
+        elif a.choices and b.choices:
+            merged_choices = a.choices + b.choices
+            a.choices = merged_choices[:6]
+            a.answer_index = None
+            a.status = "review"
+        if b.explanation:
+            a.explanation = (a.explanation + "\n\n" + b.explanation).strip()
+        a.references = list(dict.fromkeys(a.references + b.references))
+        a.tags = list(dict.fromkeys(a.tags + b.tags))
+        a.figures = list(dict.fromkeys(a.figures + b.figures))
+        del self.project.questions[self.current_index + 1]
+        self.renumber()
+        self.dirty = True
+        self.refresh_list()
+        self.select_index(self.current_index)
+        self.record_history()
+
+    def regenerate_ids_ui(self):
+        self.commit_editor(record=True)
+        self.sync_header()
+        if not messagebox.askyesno("Stable ID 재생성", "모든 Stable ID를 현재 Bank ID + 순번으로 다시 만들까요?\n\n이미 배포한 문제은행의 학습기록 연결이 끊길 수 있으므로 신규 제작 단계에서만 사용하세요."):
+            return
+        regenerate_stable_ids(self.project)
+        self.dirty = True
+        self.refresh_list()
+        if self.current_index is not None:
+            self.load_editor(self.current_index)
+        self.record_history()
+
+    def renumber(self):
+        for i, q in enumerate(self.project.questions, start=1):
+            q.number = i
+
+    # ---------- selection/editor ----------
+    def refresh_all(self):
+        self.bank_id.set(self.project.bank_id)
+        self.title_ko.set(self.project.title_ko)
+        self.bank_version.set(self.project.version)
+        label = next((k for k, v in PARSER_PROFILES.items() if v == self.project.parser_profile), "자동/일반")
+        self.parser_profile_var.set(label)
+        self.refresh_list()
+        self.load_editor(None)
+        self.update_history_menu()
+
+    def refresh_list(self):
+        self.q_list.delete(0, "end")
+        for i, q in enumerate(self.project.questions, start=1):
+            mark = "✓" if q.status == "scored" and q.answer_index is not None else "⚠"
+            fig = "▣" if q.figures else " "
+            text = re.sub(r"\s+", " ", q.question)[:48]
+            self.q_list.insert("end", f"{mark}{fig} Q{i:03d}  {text}")
+        qa = qa_project(self.project)
+        self.summary_label.config(text=f"{len(self.project.questions)}문항 · Scored {qa['scored']} · Review {qa['review']} · Figure {len(self.project.assets)}")
+
+    def on_question_select(self, event=None):
+        sel = self.q_list.curselection()
+        if not sel:
+            return
+        idx = sel[0]
+        if self.current_index is not None and idx != self.current_index:
+            self.commit_editor(refresh=False, record=True)
+        self.current_index = idx
+        self.load_editor(idx)
+        q = self.project.questions[idx]
+        if self.pdf_doc and q.page:
+            self.pdf_page = max(0, min(len(self.pdf_doc) - 1, q.page - 1))
+            self.render_pdf()
+
+    def select_index(self, idx: int):
+        if not (0 <= idx < len(self.project.questions)):
+            return
+        self.q_list.selection_clear(0, "end")
+        self.q_list.selection_set(idx)
+        self.q_list.see(idx)
+        self.current_index = idx
+        self.load_editor(idx)
+
+    def load_editor(self, idx):
+        self.stem.delete("1.0", "end")
+        self.expl.delete("1.0", "end")
+        self.refs.delete("1.0", "end")
+        self.stable_id_var.set("")
+        for v in self.choice_vars:
+            v.set("")
+        self.answer_var.set("없음(Review)")
+        self.status_var.set("review")
+        self.page_var.set("")
+        self.orig_var.set("")
+        self.chapter_var.set("전체 문항")
+        self.tags_var.set("")
+        self.figure_label.config(text="Figure 0개")
+        if idx is None or idx >= len(self.project.questions):
+            return
+        q = self.project.questions[idx]
+        self.stable_id_var.set(q.stable_id)
+        self.stem.insert("1.0", q.question)
+        for i, c in enumerate(q.choices[:6]):
+            self.choice_vars[i].set(c)
+        if q.answer_index is not None:
+            self.answer_var.set(str(q.answer_index + 1))
+        self.status_var.set(q.status)
+        self.page_var.set("" if q.page is None else str(q.page))
+        self.orig_var.set(q.original_number)
+        self.chapter_var.set(q.chapter)
+        self.tags_var.set(", ".join(q.tags))
+        self.expl.insert("1.0", q.explanation)
+        self.refs.insert("1.0", "\n".join(q.references))
+        self.figure_label.config(text=f"Figure {len(q.figures)}개")
+
+    def commit_editor(self, refresh=True, record=False):
+        if self.current_index is None or self.current_index >= len(self.project.questions):
+            self.sync_header()
+            return
+        q = self.project.questions[self.current_index]
+        before = asdict(q)
+        q.stable_id = self.stable_id_var.get().strip() or q.stable_id
+        q.question = self.stem.get("1.0", "end").strip()
+        q.choices = [v.get().strip() for v in self.choice_vars if v.get().strip()]
+        a = self.answer_var.get()
+        q.answer_index = None if a.startswith("없음") else int(a) - 1
+        q.status = self.status_var.get()
+        if q.answer_index is None:
+            q.status = "review"
+        q.page = int(self.page_var.get()) if self.page_var.get().strip().isdigit() else None
+        q.original_number = self.orig_var.get().strip() or str(q.number)
+        q.chapter = self.chapter_var.get().strip() or "전체 문항"
+        q.tags = [x.strip() for x in self.tags_var.get().split(",") if x.strip()]
+        q.explanation = self.expl.get("1.0", "end").strip()
+        q.references = [x.strip() for x in self.refs.get("1.0", "end").splitlines() if x.strip()]
+        self.sync_header()
+        changed = asdict(q) != before
+        if changed:
+            self.dirty = True
+        if refresh:
+            self.refresh_list()
+        if record and changed:
+            self.record_history()
+
+    # ---------- extracted text ----------
+    def focus_pdf_text(self):
+        self.pdf_tabs.select(1)
+        self.pdf_text.focus_set()
+
+    def selected_pdf_text(self) -> str:
+        try:
+            return self.pdf_text.get("sel.first", "sel.last").strip()
+        except tk.TclError:
+            return ""
+
+    def send_selected_text(self, target: str, choice_idx: Optional[int] = None):
+        if self.current_index is None:
+            messagebox.showwarning("문항 필요", "먼저 편집할 문항을 선택하세요.")
+            return
+        text = self.selected_pdf_text()
+        if not text:
+            messagebox.showwarning("텍스트 선택", "페이지 텍스트 탭에서 보낼 텍스트를 먼저 선택하세요.")
+            return
+        if target == "stem":
+            if self.stem.get("1.0", "end").strip() and not messagebox.askyesno("문제 교체", "기존 문제 본문을 선택 텍스트로 교체할까요?"):
+                return
+            self.stem.delete("1.0", "end")
+            self.stem.insert("1.0", text)
+        elif target == "choice" and choice_idx is not None:
+            self.choice_vars[choice_idx].set(text)
+        elif target == "explanation":
+            cur = self.expl.get("1.0", "end").strip()
+            self.expl.delete("1.0", "end")
+            self.expl.insert("1.0", (cur + ("\n" if cur else "") + text).strip())
+        self.commit_editor(record=True)
+
+    # ---------- PDF render / crop ----------

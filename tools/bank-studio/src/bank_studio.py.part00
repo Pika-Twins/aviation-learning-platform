@@ -1,0 +1,438 @@
+#!/usr/bin/env python3
+# ALP Bank Studio v0.2.0
+# OCR-free editor/importer for text-layer PDFs and .alpbank files.
+# IMPORTANT: This project is independent from ALP 1.2.6 and never modifies it.
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import uuid
+import zipfile
+from dataclasses import dataclass, field, asdict
+from datetime import date
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+import fitz  # PyMuPDF
+import tkinter as tk
+from tkinter import ttk, filedialog, messagebox, simpledialog
+from PIL import Image, ImageTk
+
+APP_VERSION = "0.2.0"
+SCHEMA_VERSION = "1.0.0"
+FORMAT_VERSION = "1.1"
+
+OPTION_PATTERNS = [
+    re.compile(r"^\s*\(([1-6])\)\s*(.*)$"),
+    re.compile(r"^\s*([1-6])\)\s*(.*)$"),
+    re.compile(r"^\s*([A-Fa-f])[\.)]\s*(.*)$"),
+    re.compile(r"^\s*([①②③④⑤⑥])\s*(.*)$"),
+]
+QUESTION_PAT = re.compile(r"^\s*(\d{1,4})\.(?!\d)\s*(.+)$")
+QUESTION_MULTI_PAT = re.compile(r"^\s*(\d{1,4})\s*[,/]\s*(\d{1,4})\.(?!\d)\s*(.+)$")
+BULLET_QUESTION_PAT = re.compile(r"^\s*[◆●■▶]\s*(.+)$")
+ANSWER_INLINE = re.compile(r"(?:정답|답|answer)\s*[:：]\s*([1-6A-Fa-f①②③④⑤⑥])", re.I)
+ANSWER_KEY_CHARS = re.compile(r"^[A-F/\s,]+$", re.I)
+CIRCLED = {"①": 0, "②": 1, "③": 2, "④": 3, "⑤": 4, "⑥": 5}
+
+PARSER_PROFILES = {
+    "자동/일반": "general",
+    "항공사 복기": "airline-recall",
+    "세화형": "sehwa",
+}
+
+
+def answer_token_to_index(tok: str) -> Optional[int]:
+    tok = tok.strip()
+    if tok in CIRCLED:
+        return CIRCLED[tok]
+    if tok.isdigit():
+        n = int(tok)
+        return n - 1 if 1 <= n <= 6 else None
+    if len(tok) == 1 and tok.upper() in "ABCDEF":
+        return ord(tok.upper()) - 65
+    return None
+
+
+@dataclass
+class Question:
+    number: int
+    stable_id: str = ""
+    question: str = ""
+    choices: List[str] = field(default_factory=list)
+    answer_index: Optional[int] = None
+    explanation: str = ""
+    references: List[str] = field(default_factory=list)
+    tags: List[str] = field(default_factory=list)
+    page: Optional[int] = None
+    status: str = "review"  # scored|review
+    chapter: str = "전체 문항"
+    original_number: str = ""
+    figures: List[str] = field(default_factory=list)  # filenames under assets/
+
+
+@dataclass
+class BankProject:
+    bank_id: str = "NEW-BANK"
+    title_ko: str = "새 문제은행"
+    title_en: str = "New Question Bank"
+    version: str = "1.0.0"
+    language_mode: str = "ko"
+    source_type: str = "user-pdf"
+    source_file: str = ""
+    source_sha256: str = ""
+    source_pages: int = 0
+    parser_profile: str = "general"
+    questions: List[Question] = field(default_factory=list)
+    assets: Dict[str, str] = field(default_factory=dict)  # filename -> base64 bytes
+
+
+def sha256_file(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def normalize_lines(text: str) -> List[str]:
+    lines = []
+    for raw in text.replace("\u00a0", " ").splitlines():
+        line = re.sub(r"\s+", " ", raw).strip()
+        if line:
+            lines.append(line)
+    return lines
+
+
+
+
+def extract_page_text_for_parser(page) -> str:
+    """Rebuild parser text from positioned PDF blocks.
+
+    Some OCR/text-layer PDFs visually show `1. question` but expose their text
+    order as `question` followed by `1.`. Likewise, `a. choice` can be exposed
+    as `choice` followed by `a.`. This function repairs only that ordering
+    artifact; it does not OCR or infer missing words.
+    """
+    out: List[str] = []
+    qmark = re.compile(r"^\s*(\d{1,4})\.(?!\d)\s*(.*)$")
+    omark = re.compile(r"^\s*([A-Fa-f])(?:[\.)])?\s*$")
+    try:
+        blocks = sorted(page.get_text("blocks"), key=lambda x: (round(x[1], 2), x[0]))
+    except Exception:
+        return page.get_text("text")
+    for b in blocks:
+        lines = [re.sub(r"\s+", " ", x).strip() for x in str(b[4]).splitlines()]
+        lines = [x for x in lines if x]
+        if not lines:
+            continue
+        qpositions = [i for i, line in enumerate(lines) if qmark.match(line)]
+        # Reorder only a single-marker block. If a PDF exposes an entire page as
+        # one block containing many numbered questions, preserving its line order
+        # is safer than collapsing the whole page into one synthetic question.
+        if len(qpositions) == 1:
+            qpos = qpositions[0]
+            m = qmark.match(lines[qpos])
+            pre, post = lines[:qpos], lines[qpos + 1:]
+            body = " ".join([x for x in [m.group(2).strip()] + post + pre if x]).strip()
+            out.append(f"{m.group(1)}. {body}".strip())
+            continue
+        opositions = [i for i, line in enumerate(lines) if omark.match(line)]
+        if len(opositions) == 1:
+            opos = opositions[0]
+            m = omark.match(lines[opos])
+            pre, post = lines[:opos], lines[opos + 1:]
+            body = " ".join(post + pre).strip()
+            out.append(f"{m.group(1).upper()}. {body}".strip())
+            continue
+        out.extend(lines)
+    return "\n".join(out)
+
+
+def extract_document_texts_for_parser(doc) -> List[str]:
+    return [extract_page_text_for_parser(page) for page in doc]
+
+def parse_text_pages(page_texts: List[str], profile: str = "general") -> List[Question]:
+    """Conservative parser for OCR/text-layer PDFs.
+
+    It recognizes numbered questions and common option markers. It never invents
+    missing choices or answers. Profile selection only changes conservative
+    section/continuation rules; it does not call OCR or AI.
+    """
+    questions: List[Question] = []
+    current: Optional[Question] = None
+    mode = "question"
+    stop_sections = {
+        "airline-recall": ("<실무면접>", "<1차 면접>", "[1차 면접]", "<기량심사>", "[실기]", "<최종면접>", "[최종면접]"),
+        "sehwa": (),
+        "general": (),
+    }
+    stopped = False
+    airline_started = False
+    airline_bullet_mode = False
+
+    for pidx, text in enumerate(page_texts, start=1):
+        for line in normalize_lines(text):
+            if profile == "airline-recall" and any(line.startswith(x) for x in stop_sections[profile]):
+                stopped = True
+                break
+
+            # Options before question detection: avoids `1) ...` becoming a stem.
+            om = None
+            if current is not None:
+                for pat in OPTION_PATTERNS:
+                    om = pat.match(line)
+                    if om:
+                        break
+            if om:
+                choice = om.group(2).strip()
+                current.choices.append(choice)
+                mode = "choice"
+                im = ANSWER_INLINE.search(choice)
+                if im:
+                    current.answer_index = answer_token_to_index(im.group(1))
+                    current.status = "scored" if current.answer_index is not None else "review"
+                continue
+
+            mm = QUESTION_MULTI_PAT.match(line)
+            if mm:
+                nums = [int(mm.group(1)), int(mm.group(2))]
+                stem = mm.group(3).strip()
+                for srcnum in nums:
+                    current = Question(number=srcnum, original_number=str(srcnum), question=stem, page=pidx)
+                    questions.append(current)
+                mode = "question"
+                continue
+
+            qm = QUESTION_PAT.match(line)
+            if qm:
+                num = int(qm.group(1))
+                stem = qm.group(2).strip()
+                if profile == "airline-recall" and airline_bullet_mode:
+                    # In bullet-based recall sheets, a numbered line inside a
+                    # bullet is usually a sub-item/condition, not a new question.
+                    if current is not None:
+                        if mode == "choice" and current.choices:
+                            current.choices[-1] = (current.choices[-1] + " " + line).strip()
+                        else:
+                            current.question = (current.question + " " + line).strip()
+                    continue
+                if profile == "airline-recall" and not airline_started:
+                    # Ignore dates/schedules such as 24.10.21 or 2024.12.01
+                    # before the written-test question sequence begins.
+                    if num != 1:
+                        continue
+                    airline_started = True
+                current = Question(number=num, original_number=str(num), question=stem, page=pidx)
+                questions.append(current)
+                mode = "question"
+                im = ANSWER_INLINE.search(stem)
+                if im:
+                    current.answer_index = answer_token_to_index(im.group(1))
+                    current.status = "scored" if current.answer_index is not None else "review"
+                continue
+
+            # Airline recall documents often use a bullet (◆) instead of printed
+            # numbers. Treat each bullet as a new question only in that profile.
+            if profile == "airline-recall":
+                bm = BULLET_QUESTION_PAT.match(line)
+                if bm:
+                    airline_started = True
+                    airline_bullet_mode = True
+                    stem = bm.group(1).strip()
+                    seq = len(questions) + 1
+                    current = Question(number=seq, original_number=f"B{seq}", question=stem, page=pidx)
+                    questions.append(current)
+                    mode = "question"
+                    im = ANSWER_INLINE.search(stem)
+                    if im:
+                        current.answer_index = answer_token_to_index(im.group(1))
+                        current.status = "scored" if current.answer_index is not None else "review"
+                    continue
+
+            if current is None:
+                continue
+
+            im = ANSWER_INLINE.search(line)
+            if im:
+                current.answer_index = answer_token_to_index(im.group(1))
+                current.status = "scored" if current.answer_index is not None else "review"
+                continue
+
+            # Ignore obvious section labels, not content.
+            if line.startswith("<") and line.endswith(">"):
+                continue
+
+            # In Sehwa-like source, printed chapter headings frequently appear
+            # between questions. Do not blindly append short standalone headings.
+            if profile == "sehwa" and mode == "question" and len(line) <= 30 and not re.search(r"[?.。]$", line):
+                if re.search(r"(법|규칙|절|장|편|문제)$", line):
+                    continue
+
+            if mode == "choice" and current.choices:
+                current.choices[-1] = (current.choices[-1] + " " + line).strip()
+            else:
+                current.question = (current.question + " " + line).strip()
+        if stopped:
+            break
+
+    # Tail answer-key heuristic. Apply only if key length exactly matches parsed
+    # item count, so an unrelated string cannot silently score questions.
+    all_lines: List[str] = []
+    for t in page_texts[-3:]:
+        all_lines.extend(normalize_lines(t))
+    candidates: List[str] = []
+    collecting = False
+    collected = ""
+    for line in all_lines:
+        if re.match(r"^\s*(답|정답|answer)\s*[:：]", line, re.I):
+            collecting = True
+            tail = re.split(r"[:：]", line, maxsplit=1)[1]
+            collected += re.sub(r"[^A-Fa-f]", "", tail).upper()
+            continue
+        if collecting:
+            stripped = line.strip()
+            if ANSWER_KEY_CHARS.match(stripped):
+                collected += re.sub(r"[^A-Fa-f]", "", stripped).upper()
+                continue
+            if collected:
+                candidates.append(collected)
+            collecting = False
+            collected = ""
+        ss = re.sub(r"[^A-Fa-f]", "", line)
+        if len(ss) >= 10 and ANSWER_KEY_CHARS.match(line) and len(ss) <= max(500, len(questions) + 10):
+            candidates.append(ss.upper())
+    if collected:
+        candidates.append(collected)
+    if candidates and questions:
+        key = max(candidates, key=len)
+        if len(key) == len(questions):
+            for q, ch in zip(questions, key):
+                if q.answer_index is None:
+                    q.answer_index = ord(ch) - 65
+                    q.status = "scored"
+
+    for i, q in enumerate(questions, start=1):
+        q.number = i
+        if not q.original_number:
+            q.original_number = str(i)
+        if q.answer_index is not None and not (0 <= q.answer_index < len(q.choices)):
+            q.answer_index = None
+            q.status = "review"
+        if q.answer_index is None:
+            q.status = "review"
+    return questions
+
+
+def project_dict(p: BankProject) -> dict:
+    return asdict(p)
+
+
+def project_from_dict(raw: dict) -> BankProject:
+    raw = dict(raw)
+    questions = []
+    for i, qraw in enumerate(raw.get("questions", []), start=1):
+        qraw = dict(qraw)
+        qraw.setdefault("stable_id", "")
+        qraw.setdefault("figures", [])
+        qraw.setdefault("number", i)
+        questions.append(Question(**qraw))
+    raw["questions"] = questions
+    raw.setdefault("parser_profile", "general")
+    raw.setdefault("assets", {})
+    return BankProject(**raw)
+
+
+def next_stable_id(p: BankProject) -> str:
+    used = {q.stable_id for q in p.questions if q.stable_id}
+    n = 1
+    while True:
+        sid = f"{p.bank_id}-Q{n:03d}"
+        if sid not in used:
+            return sid
+        n += 1
+
+
+def ensure_stable_ids(p: BankProject):
+    used = set()
+    for q in p.questions:
+        if q.stable_id and q.stable_id not in used:
+            used.add(q.stable_id)
+        else:
+            q.stable_id = ""
+    for q in p.questions:
+        if not q.stable_id:
+            n = 1
+            while f"{p.bank_id}-Q{n:03d}" in used:
+                n += 1
+            q.stable_id = f"{p.bank_id}-Q{n:03d}"
+            used.add(q.stable_id)
+
+
+def regenerate_stable_ids(p: BankProject):
+    for i, q in enumerate(p.questions, start=1):
+        q.stable_id = f"{p.bank_id}-Q{i:03d}"
+
+
+def project_to_alp_dataset(p: BankProject) -> dict:
+    ensure_stable_ids(p)
+    subject_id = f"{p.bank_id}-SUBJECT"
+    chapter_ids = {}
+    chapters = []
+    for q in p.questions:
+        ch = q.chapter.strip() or "전체 문항"
+        if ch not in chapter_ids:
+            cid = f"{p.bank_id}-CH{len(chapter_ids)+1:02d}"
+            chapter_ids[ch] = cid
+            chapters.append({"id": cid, "subjectId": subject_id, "name": {"en": ch, "ko": ch}, "order": len(chapters) + 1})
+    if not chapters:
+        chapter_ids["전체 문항"] = f"{p.bank_id}-CH01"
+        chapters = [{"id": chapter_ids["전체 문항"], "subjectId": subject_id, "name": {"en": "All Questions", "ko": "전체 문항"}, "order": 1}]
+
+    qs = []
+    for i, q in enumerate(p.questions, start=1):
+        scored = q.status == "scored" and q.answer_index is not None and 0 <= q.answer_index < len(q.choices)
+        tags = list(dict.fromkeys([t.strip() for t in q.tags if t.strip()] + (["scored"] if scored else ["review"])))
+        refs = [{"label": "사용자 입력 근거", "title": r, "scope": "source"} for r in q.references if r.strip()]
+        media = [
+            {"type": "image", "path": f"assets/{fn}", "alt": f"Source figure for {q.stable_id}", "sourcePage": q.page}
+            for fn in q.figures if fn in p.assets
+        ]
+        qs.append({
+            "id": q.stable_id,
+            "bank": p.bank_id,
+            "authority": "BANK-STUDIO",
+            "subjectId": subject_id,
+            "chapterId": chapter_ids.get(q.chapter.strip() or "전체 문항", chapters[0]["id"]),
+            "learningObjective": f"{p.bank_id}.{i:03d}",
+            "difficulty": 3,
+            "type": "single-choice",
+            "status": "active",
+            "scored": scored,
+            "content": {
+                "en": {"question": "", "choices": [], "explanation": ""},
+                "ko": {"question": q.question, "choices": q.choices, "explanation": q.explanation},
+            },
+            "answer": {"correctChoice": q.answer_index if scored else None},
+            "tags": tags,
+            "media": media,
+            "source": {
+                "type": p.source_type,
+                "fileName": p.source_file,
+                "page": q.page,
+                "originalQuestionNumber": q.original_number or str(i),
+                "sourceLanguage": p.language_mode,
+                "studyReferences": refs,
+                "answerVerification": {
+                    "status": "user-confirmed" if scored else "review-required",
+                    "confidence": "user" if scored else "none",
+                },
+            },
+            "revision": {"version": 1, "updatedAt": date.today().isoformat()},
+        })
