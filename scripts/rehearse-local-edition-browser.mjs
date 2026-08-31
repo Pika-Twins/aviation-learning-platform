@@ -23,6 +23,16 @@ const fixture={
 const report={type:'alp-local-edition-browser-rehearsal',schemaVersion:1,generatedAt:new Date().toISOString(),valid:false,steps:[],runtime:{node:process.version},evidence:{}};
 const step=async(name,fn)=>{const started=performance.now();try{const value=await fn();report.steps.push({name,status:'passed',durationMs:Number((performance.now()-started).toFixed(2))});return value}catch(error){report.steps.push({name,status:'failed',durationMs:Number((performance.now()-started).toFixed(2)),error:error.message});throw error}};
 const storageValue=(page,key)=>page.evaluate(`JSON.parse(localStorage.getItem(${JSON.stringify(key)})||'null')`);
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const waitForStorageValue=async(page,key,predicateSource,{timeoutMs=30000,intervalMs=100,label='storage condition'}={})=>{
+  const startedAt=Date.now();
+  while(Date.now()-startedAt<timeoutMs){
+    const value=await page.evaluate(`(()=>{try{const value=JSON.parse(localStorage.getItem(${JSON.stringify(key)})||'null');return (${predicateSource})(value)?value:null}catch{return null}})()`);
+    if(value!==null)return value;
+    await sleep(intervalMs);
+  }
+  throw new Error(`Timed out waiting for ${label}.`);
+};
 
 await mkdir(REPORT_DIR,{recursive:true});
 const tempRoot=await mkdtemp(path.join(os.tmpdir(),'alp-browser-rehearsal-')),downloadDir=path.join(tempRoot,'downloads'),fixturePath=path.join(tempRoot,'local-edition-import.json');
@@ -69,8 +79,8 @@ try{
     await page.click('.choice[data-index="0"]');await page.click('#checkBtn');
     await page.waitFor(`document.querySelector('#resultBox')?.classList.contains('incorrect')`,{label:'wrong-answer result'});
     await page.click('#favoriteBtn');
-    await page.waitFor(`(()=>{const state=JSON.parse(localStorage.getItem('alp.platform.state.v2')||'null');return state?.wrong?.includes('${IMPORTED_ID}')&&state?.favorites?.includes('${IMPORTED_ID}')&&state?.answers?.['${IMPORTED_ID}']?.correct===false})()`,{label:'platform learning synchronization'});
-    const state=await storageValue(page,'alp.platform.state.v2');assert.equal(state.answers[IMPORTED_ID].bankId,localBank.dataset.id);
+    const state=await waitForStorageValue(page,'alp.platform.state.v2',`state=>Boolean(state&&state.wrong?.includes('${IMPORTED_ID}')&&state.favorites?.includes('${IMPORTED_ID}')&&state.answers?.['${IMPORTED_ID}']?.correct===false)`,{timeoutMs:30000,label:'platform learning synchronization'});
+    assert.equal(state.answers[IMPORTED_ID].bankId,localBank.dataset.id);
   });
 
   await step('Create and submit a mock exam from the imported local bank',async()=>{
