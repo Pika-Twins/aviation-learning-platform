@@ -1,3 +1,15 @@
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "dataset": {
+            "id": p.bank_id,
+            "title": {"en": p.title_en, "ko": p.title_ko},
+            "updatedAt": date.today().isoformat(),
+            "status": "local",
+            "languageMode": p.language_mode,
+            "collectionId": "bank-studio",
+            "source": {
+                "type": p.source_type,
+                "fileName": p.source_file,
                 "checksum": f"sha256:{p.source_sha256}" if p.source_sha256 else "",
                 "pages": p.source_pages,
                 "parserProfile": p.parser_profile,
