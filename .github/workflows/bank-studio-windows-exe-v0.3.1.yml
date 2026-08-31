@@ -1,0 +1,174 @@
+name: Bank Studio Windows Single EXE v0.3.1
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'tools/bank-studio/**'
+      - '.github/workflows/bank-studio-windows-exe-v0.3.1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-x64:
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12 x64
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: 'x64'
+          cache: 'pip'
+          cache-dependency-path: tools/bank-studio/requirements-build.txt
+
+      - name: Reconstruct frozen v0.2.0 source
+        shell: pwsh
+        run: |
+          $parts = Get-ChildItem 'tools/bank-studio/src/bank_studio.py.part*' | Sort-Object Name
+          if ($parts.Count -ne 7) { throw "Expected 7 source parts, found $($parts.Count)" }
+          $target = Join-Path $PWD 'tools/bank-studio/bank_studio.py'
+          $stream = [System.IO.File]::Open($target, [System.IO.FileMode]::Create, [System.IO.FileAccess]::Write)
+          try {
+            foreach ($part in $parts) {
+              $bytes = [System.IO.File]::ReadAllBytes($part.FullName)
+              $stream.Write($bytes, 0, $bytes.Length)
+            }
+          } finally {
+            $stream.Dispose()
+          }
+          $hash = (Get-FileHash $target -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -ne '4f87c8e96ea56effde8fb8a922d204def862d89c437e10521c149055e98e2df4') {
+            throw "Frozen v0.2.0 source reconstruction hash mismatch: $hash"
+          }
+          Write-Host "Frozen v0.2.0 source SHA256 PASS: $hash"
+
+      - name: Apply v0.3.0 and v0.3.1 patches
+        shell: pwsh
+        run: |
+          python tools/bank-studio/patch_v030.py
+          python tools/bank-studio/patch_v031.py
+          $hash = (Get-FileHash 'tools/bank-studio/bank_studio.py' -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "Patched v0.3.1 source SHA256: $hash"
+
+      - name: Install build dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r tools/bank-studio/requirements-build.txt
+
+      - name: Compile and regression smoke tests
+        shell: pwsh
+        run: |
+          python -m py_compile tools/bank-studio/bank_studio.py
+          @'
+          import importlib.util
+          import os
+          import sys
+          import tempfile
+
+          path = 'tools/bank-studio/bank_studio.py'
+          spec = importlib.util.spec_from_file_location('bank_studio', path)
+          m = importlib.util.module_from_spec(spec)
+          sys.modules['bank_studio'] = m
+          spec.loader.exec_module(m)
+
+          assert m.APP_VERSION == '0.3.1'
+          assert m.FORMAT_VERSION == '1.1'
+
+          sample = ['1. Stall speed is affected by\nA. weight\nB. load factor\nC. power\n정답: A']
+          qs = m.parse_text_pages(sample)
+          assert len(qs) == 1 and qs[0].answer_index == 0
+
+          missing = m.Question(number=1, stable_id='TEST-Q001', question='Missing answer', choices=['A', 'B'], answer_index=None, status='review')
+          few = m.Question(number=2, stable_id='TEST-Q002', question='Few choices', choices=['Only'], answer_index=0, status='scored')
+          good = m.Question(number=3, stable_id='TEST-Q003', question='Good item', choices=['A', 'B', 'C'], answer_index=1, status='scored')
+          empty = m.Question(number=4, stable_id='TEST-Q004', question='', choices=['A', 'B'], answer_index=0, status='scored')
+
+          assert 'answer-missing' in m.question_issue_flags(missing)
+          assert m.question_matches_issue_filter(missing, 'missing-answer')
+          assert m.question_matches_issue_filter(few, 'choice-issue')
+          assert not m.question_matches_issue_filter(good, 'qa-issue')
+          assert m.question_matches_issue_filter(empty, 'stem-empty')
+          assert m.bulk_target_indices([4, 2, 4], [1, 3]) == [4, 2]
+          assert m.bulk_target_indices([], [3, 1, 3]) == [3, 1]
+
+          project = m.BankProject(
+              bank_id='TEST-BANK',
+              title_ko='테스트 문제은행',
+              title_en='Test Bank',
+              version='1.0.0',
+              questions=[good],
+          )
+          qa = m.qa_project(project)
+          assert qa['result'] == 'PASS', qa
+          with tempfile.TemporaryDirectory() as td:
+              dest = os.path.join(td, 'roundtrip.alpbank')
+              m.export_alpbank(project, dest)
+              loaded = m.load_alpbank(dest)
+              assert loaded.bank_id == 'TEST-BANK'
+              assert loaded.questions[0].stable_id == 'TEST-Q003'
+              assert loaded.questions[0].answer_index == 1
+
+          print('Bank Studio v0.3.1 regression smoke PASS')
+          '@ | python -
+
+      - name: Build one-file GUI EXE
+        working-directory: tools/bank-studio
+        shell: pwsh
+        run: |
+          pyinstaller `
+            --noconfirm `
+            --clean `
+            --onefile `
+            --windowed `
+            --name 'ALP-Bank-Studio-Windows-x64-0.3.1' `
+            --collect-all pymupdf `
+            --collect-all PIL `
+            --hidden-import tkinter `
+            --hidden-import tkinter.ttk `
+            --hidden-import tkinter.filedialog `
+            --hidden-import tkinter.messagebox `
+            --hidden-import tkinter.simpledialog `
+            bank_studio.py
+
+      - name: Verify PE64 and write checksum
+        shell: pwsh
+        run: |
+          $exe = 'tools/bank-studio/dist/ALP-Bank-Studio-Windows-x64-0.3.1.exe'
+          if (!(Test-Path $exe)) { throw 'EXE not produced' }
+          $bytes = [System.IO.File]::ReadAllBytes($exe)
+          if ($bytes.Length -lt 10000000) { throw "Unexpectedly small EXE: $($bytes.Length) bytes" }
+          if ($bytes[0] -ne 0x4D -or $bytes[1] -ne 0x5A) { throw 'Missing MZ PE header' }
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  ALP-Bank-Studio-Windows-x64-0.3.1.exe" | Set-Content -Encoding ascii 'tools/bank-studio/dist/ALP-Bank-Studio-Windows-x64-0.3.1-SHA256.txt'
+          Write-Host "EXE size: $($bytes.Length)"
+          Write-Host "SHA256: $hash"
+
+      - name: Launch smoke test
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path 'tools/bank-studio/dist/ALP-Bank-Studio-Windows-x64-0.3.1.exe'
+          $p = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 8
+          if ($p.HasExited) { throw "Bank Studio exited during launch smoke test with code $($p.ExitCode)" }
+          Stop-Process -Id $p.Id -Force
+          Write-Host 'GUI launch smoke test PASS'
+
+      - name: Upload Windows single EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: ALP-Bank-Studio-Windows-x64-0.3.1
+          path: |
+            tools/bank-studio/dist/ALP-Bank-Studio-Windows-x64-0.3.1.exe
+            tools/bank-studio/dist/ALP-Bank-Studio-Windows-x64-0.3.1-SHA256.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
