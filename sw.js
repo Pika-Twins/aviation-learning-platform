@@ -1,4 +1,4 @@
-const CACHE_NAME='alp-v0.42.0-rc.2-alpbank1';
+const CACHE_NAME='alp-v0.42.0-rc.2';
 
 const APP_SHELL = [
   './','./platform.html','./study-plan.html','./advanced-tools.html','./local-bank-manager.html','./gleim-import.html','./pc-readiness.html','./index.html','./exam.html','./dashboard.html','./adaptive.html','./admin.html','./bank.html','./import.html','./pdf-import.html','./pdf-review.html','./pdf-ocr.html','./pdf-page-render.html','./pdf-batch-extract.html','./pdf-table-data.html','./review.html','./publish.html','./snapshot.html','./publication-history.html','./golden-dashboard.html','./content-studio.html','./figure-library.html','./figure-accessibility-review.html','./figure-accessibility-package.html','./figure-release-bundle.html','./figure-release-ledger.html','./figure-release-promotion-gate.html','./qa-dashboard.html','./developer.html','./settings.html','./media.html','./figure-editor.html','./figure-crop.html','./validation.html','./glossary.html','./airspace-preview.html','./rc-status.html','./rc1-preview.html',
