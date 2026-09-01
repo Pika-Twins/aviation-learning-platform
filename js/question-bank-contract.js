@@ -1,4 +1,5 @@
 import {QUESTION_BANK_SCHEMA_VERSION,validateQuestionBank,estimateSerializedBytes} from './question-bank-schema.js';
+import {isAlpBankRuntimeBank,validateAlpBankRuntimeBank} from './alpbank-runtime.js';
 
 export const QUESTION_BANK_CONTRACT_ID='alp-question-bank-v1';
 export const QUESTION_BANK_CONTRACT_STATUS='frozen';
@@ -32,6 +33,7 @@ function localizedNameErrors(value,label){
 }
 
 export function assessQuestionBankCompatibility(value){
+  if(isAlpBankRuntimeBank(value))return {supported:true,exact:false,version:clean(value?.schemaVersion)||null,reason:'alpbank-runtime-profile',message:'Bank Studio .alpbank 1.1 runtime profile'};
   const version=clean(value?.schemaVersion);
   const parsed=parseVersion(version);
   const expected=parseVersion(QUESTION_BANK_SCHEMA_VERSION);
@@ -43,6 +45,10 @@ export function assessQuestionBankCompatibility(value){
 }
 
 export function validateFrozenQuestionBank(value){
+  if(isAlpBankRuntimeBank(value)){
+    const runtime=validateAlpBankRuntimeBank(value),compatibility=assessQuestionBankCompatibility(value);
+    return {...runtime,compatibility,bytes:estimateSerializedBytes(runtime.bank),contract:{...QUESTION_BANK_CONTRACT,compatibility:'alpbank-runtime-profile'}};
+  }
   const compatibility=assessQuestionBankCompatibility(value);
   const base=validateQuestionBank(value);
   const errors=[...base.errors];
