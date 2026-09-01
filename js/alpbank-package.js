@@ -1,4 +1,4 @@
-import {validateFrozenQuestionBank} from './question-bank-contract.js';
+import {normalizeAlpBankRuntimeBank,validateAlpBankRuntimeBank} from './alpbank-runtime.js';
 
 export const ALPBANK_FORMAT='alpbank';
 export const ALPBANK_FORMAT_VERSION='1.1';
@@ -77,8 +77,8 @@ export async function parseAlpBank(input){
   const manifest=parseJson(await readEntry(archive,byName.get('manifest.json')),'manifest.json');
   if(manifest?.format!==ALPBANK_FORMAT)throw new Error('ALP 문제은행 패키지가 아닙니다.');
   if(String(manifest?.formatVersion)!==ALPBANK_FORMAT_VERSION)throw new Error(`지원하지 않는 .alpbank 버전입니다: ${manifest?.formatVersion||'없음'} (지원 ${ALPBANK_FORMAT_VERSION})`);
-  const bank=parseJson(await readEntry(archive,byName.get('questions.json')),'questions.json'),validation=validateFrozenQuestionBank(bank);
-  if(!validation.valid)throw new Error(validation.errors?.[0]||'questions.json 문제은행 구조가 유효하지 않습니다.');
+  const rawBank=parseJson(await readEntry(archive,byName.get('questions.json')),'questions.json'),bank=normalizeAlpBankRuntimeBank(rawBank),validation=validateAlpBankRuntimeBank(bank);
+  if(!validation.valid)throw new Error(validation.errors?.[0]||'questions.json Bank Studio 문제은행 구조가 유효하지 않습니다.');
   const id=String(bank?.dataset?.id||'').trim();if(!id)throw new Error('questions.json dataset.id가 없습니다.');
   if(String(manifest.bankId||'')!==id)throw new Error(`manifest bankId와 questions.json dataset.id가 다릅니다: ${manifest.bankId} / ${id}`);
   if(Number.isFinite(Number(manifest.questionCount))&&Number(manifest.questionCount)!==(bank.questions||[]).length)throw new Error('manifest questionCount와 questions.json 문항 수가 다릅니다.');
@@ -88,7 +88,7 @@ export async function parseAlpBank(input){
     const data=await readEntry(archive,entry);assets.push({path:entry.name,mimeType:mimeForPath(entry.name),size:data.byteLength,blob:new Blob([data],{type:mimeForPath(entry.name)})});
   }
   const packageSha256=await sha256(archive);
-  return {manifest,bank,assets,packageInfo:{type:'alpbank',formatVersion:ALPBANK_FORMAT_VERSION,version:String(manifest.version||''),createdWith:String(manifest.createdWith||''),fileName:String(input?.name||''),sha256:packageSha256,installedAt:new Date().toISOString()}};
+  return {manifest,bank,rawBank,assets,validation,packageInfo:{type:'alpbank',formatVersion:ALPBANK_FORMAT_VERSION,version:String(manifest.version||''),createdWith:String(manifest.createdWith||''),fileName:String(input?.name||''),sha256:packageSha256,installedAt:new Date().toISOString()}};
 }
 
 export const alpbankInternals={safePath,parseDirectory,mimeForPath};
