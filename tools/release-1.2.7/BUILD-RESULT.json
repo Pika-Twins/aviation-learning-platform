@@ -1,0 +1,49 @@
+{
+  "release": "1.2.7",
+  "result": "PASS",
+  "builtAt": "2026-09-01",
+  "base": {
+    "release": "1.2.6",
+    "sha256": "0aae1a0a01ff2f9cccfda078f585b1a07166117dea52aa51037a7012ecf51c30"
+  },
+  "featureSource": {
+    "pullRequest": 87,
+    "mergeCommit": "81aa7e4ae70766dc4ec6ece642a65261ad0084fb",
+    "alpbankFormatVersion": "1.1"
+  },
+  "library": {
+    "seedCatalogVersion": 63,
+    "banks": 54,
+    "questions": 9610,
+    "scored": 8388,
+    "review": 1222,
+    "builtInDataByteIdenticalTo126": true
+  },
+  "payloadTreeSha256": "7d1d952cf7c75a525397f7a35340e888e4ec633a76487133166af5d56caad389",
+  "artifacts": [
+    {
+      "file": "Aviation-Learning-Platform-Windows-x64-1.2.7.exe",
+      "sha256": "cee554ecb6b684341a7370c187b75b0b2663db06874855ee53ffaf9605fd3ea8"
+    },
+    {
+      "file": "Aviation-Learning-Platform-macOS-Universal-1.2.7.app.zip",
+      "sha256": "6cd80959fadf4bf74c170981001b36d2275f031f7dab4fd32af61223bfc8f121"
+    },
+    {
+      "file": "Aviation-Learning-Platform-iPad-Local-1.2.7.zip",
+      "sha256": "e04984baa41540e2aea24e067cc29bad14f9cf366bed9786b54b9e8207bcdea4"
+    }
+  ],
+  "validation": {
+    "canonicalBaseHash": "PASS",
+    "zipCrc": "PASS",
+    "javascriptSyntax": "PASS",
+    "alpbankParser": "PASS",
+    "installUpdateDeleteProgressPreservation": "PASS",
+    "figureBlobRestore": "PASS",
+    "nativeLauncherLifecycle": "PASS",
+    "windowsPeX64": "PASS",
+    "macUniversalX64Arm64": "PASS",
+    "ipadInternalLibraryRecount": "PASS"
+  }
+}

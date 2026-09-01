@@ -1,0 +1,26 @@
+{
+  "release": "1.2.7",
+  "baseRelease": "1.2.6",
+  "baseArtifact": "Aviation-Learning-Platform-iPad-Local-1.2.6.zip",
+  "baseArtifactSha256": "0aae1a0a01ff2f9cccfda078f585b1a07166117dea52aa51037a7012ecf51c30",
+  "baseLibrary": {
+    "seedCatalogVersion": 63,
+    "banks": 54,
+    "questions": 9610,
+    "scored": 8388,
+    "review": 1222
+  },
+  "featureSource": {
+    "mergeCommit": "81aa7e4ae70766dc4ec6ece642a65261ad0084fb",
+    "pullRequest": 87,
+    "alpbankFormatVersion": "1.1"
+  },
+  "policy": {
+    "preserveBaseQuestionIds": true,
+    "preserveBaseQuestionPayload": true,
+    "preserveLearningStore": "alp-bookshelf-v1",
+    "allowQuestionCountChange": false,
+    "allowScoredReviewCountChange": false,
+    "newCapability": ".alpbank install/update/delete and packaged Figure assets"
+  }
+}
