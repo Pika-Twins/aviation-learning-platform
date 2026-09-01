@@ -10,7 +10,7 @@ const root=join(here,'..');
 const read=path=>readFileSync(join(root,path),'utf8');
 
 test('bookshelf modules are valid JavaScript',()=>{
-  for(const path of ['js/bookshelf-store.js','js/local-bank-manager.js','js/local-bank-manager-engine.js','js/content-loader.js','js/local-edition-shell.js']){
+  for(const path of ['js/bookshelf-store.js','js/local-bank-manager.js','js/local-bank-manager-engine.js','js/content-loader.js','js/local-edition-shell.js','js/alpbank-runtime.js','js/alpbank-package.js','js/alpbank-install-store.js','js/alpbank-manager.js']){
     execFileSync(process.execPath,['--check',join(root,path)],{stdio:'pipe'});
   }
 });
@@ -36,9 +36,21 @@ test('bookshelf store keeps the collection and progress contract',()=>{
 
 test('bookshelf manager exposes collection and bank controls',()=>{
   const html=read('local-bank-manager.html');
-  for(const id of ['collectionList','newCollectionName','createCollection','bankCatalog','importBankInput','exportLibrary','restoreLibraryInput'])assert.match(html,new RegExp(`id="${id}"`));
+  for(const id of ['collectionList','newCollectionName','createCollection','bankCatalog','importBankInput','importAlpBankInput','exportLibrary','restoreLibraryInput'])assert.match(html,new RegExp(`id="${id}"`));
+  assert.match(html,/\.alpbank 설치 \/ 업데이트/);
   assert.match(html,/css\/bookshelf\.css/);
   assert.match(html,/문제은행 책장/);
+});
+
+test('alpbank package wiring keeps assets offline and media-visible',()=>{
+  const sw=read('sw.js'),bootstrap=read('js/content-bootstrap.js'),manager=read('js/local-bank-manager.js'),store=read('js/alpbank-install-store.js');
+  for(const path of ['js/alpbank-runtime.js','js/alpbank-package.js','js/alpbank-install-store.js','js/alpbank-manager.js'])assert.match(sw,new RegExp(path.replaceAll('/','\\/')));
+  assert.match(bootstrap,/data\/media-assets\.json/);
+  assert.match(bootstrap,/buildAlpBankMediaAssets/);
+  assert.match(manager,/installAlpBankFile/);
+  assert.match(manager,/deleteInstalledAlpBank/);
+  assert.match(store,/alp-alpbank-packages-v1/);
+  assert.match(store,/createObjectStore\('assets'/);
 });
 
 test('Local Edition shell packages and backs up bookshelf assets',()=>{
