@@ -1,17 +1,20 @@
 import {validateQuestionBank} from './question-bank-schema.js';
+import {isAlpBankRuntimeBank,validateAlpBankRuntimeBank} from './alpbank-runtime.js';
+
+function validateRuntimeBank(rawBank){return isAlpBankRuntimeBank(rawBank)?validateAlpBankRuntimeBank(rawBank):validateQuestionBank(rawBank);}
 
 export class QuestionEngine {
   constructor(rawBank) {
     this.raw = rawBank;
     this.subjects = new Map((rawBank.subjects || []).map(item => [item.id, item]));
     this.chapters = new Map((rawBank.chapters || []).map(item => [item.id, item]));
-    this.validation = validateQuestionBank(rawBank);
+    this.validation = validateRuntimeBank(rawBank);
     this.errors = [...this.validation.errors];
     this.questions = this.validation.questionResults.filter(row => row.valid && row.question.status === 'active').map(row => row.question);
   }
 
   validateBank(bank) {
-    const validation = validateQuestionBank(bank);
+    const validation = validateRuntimeBank(bank);
     this.validation = validation;
     this.errors = [...validation.errors];
     return validation.questionResults.filter(row => row.valid && row.question.status === 'active').map(row => row.question);
