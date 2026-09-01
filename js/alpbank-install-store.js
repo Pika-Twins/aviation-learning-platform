@@ -17,12 +17,16 @@ export function openAlpBankInstallDb(indexedDBImpl=globalThis.indexedDB){
     request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('.alpbank 저장소를 열지 못했습니다.'));
   });
 }
+async function readPackageAndAssetKeys(db,id){
+  const tx=db.transaction(['packages','assets'],'readonly'),packages=tx.objectStore('packages'),assets=tx.objectStore('assets');
+  const [previous,keys]=await Promise.all([requestPromise(packages.get(id)),requestPromise(assets.index('bankId').getAllKeys(id))]);await transactionDone(tx);return {previous,keys};
+}
 
 export async function saveAlpBankPackage(bankId,{manifest,packageInfo,assets=[]}={}, {indexedDBImpl=globalThis.indexedDB}={}){
   const id=String(bankId||'').trim();if(!id)throw new Error('bankId가 필요합니다.');
-  const db=await openAlpBankInstallDb(indexedDBImpl),tx=db.transaction(['packages','assets'],'readwrite'),packages=tx.objectStore('packages'),assetStore=tx.objectStore('assets'),index=assetStore.index('bankId');
-  const oldKeys=await requestPromise(index.getAllKeys(id));for(const key of oldKeys)assetStore.delete(key);
-  const previous=await requestPromise(packages.get(id)),timestamp=new Date().toISOString();
+  const db=await openAlpBankInstallDb(indexedDBImpl),{previous,keys}=await readPackageAndAssetKeys(db,id),timestamp=new Date().toISOString();
+  const tx=db.transaction(['packages','assets'],'readwrite'),packages=tx.objectStore('packages'),assetStore=tx.objectStore('assets');
+  for(const key of keys)assetStore.delete(key);
   packages.put({bankId:id,manifest,packageInfo:{...packageInfo,installedAt:previous?.packageInfo?.installedAt||packageInfo?.installedAt||timestamp,updatedAt:timestamp}});
   for(const asset of assets){const path=String(asset.path||'');if(!path.startsWith('assets/'))continue;assetStore.put({key:`${id}:${path}`,bankId:id,path,mimeType:asset.mimeType||asset.blob?.type||'application/octet-stream',size:Number(asset.size||asset.blob?.size||0),blob:asset.blob});}
   await transactionDone(tx);db.close();return getAlpBankPackage(id,{indexedDBImpl});
@@ -33,7 +37,7 @@ export async function listAlpBankPackages({indexedDBImpl=globalThis.indexedDB}={
 export async function listAlpBankAssets(bankId,{indexedDBImpl=globalThis.indexedDB}={}){const db=await openAlpBankInstallDb(indexedDBImpl),tx=db.transaction('assets','readonly'),records=await requestPromise(tx.objectStore('assets').index('bankId').getAll(bankId));await transactionDone(tx);db.close();return records||[];}
 
 export async function removeAlpBankPackageData(bankId,{indexedDBImpl=globalThis.indexedDB}={}){
-  if(!indexedDBImpl)return;const db=await openAlpBankInstallDb(indexedDBImpl),tx=db.transaction(['packages','assets'],'readwrite'),assetStore=tx.objectStore('assets'),keys=await requestPromise(assetStore.index('bankId').getAllKeys(bankId));for(const key of keys)assetStore.delete(key);tx.objectStore('packages').delete(bankId);await transactionDone(tx);db.close();
+  if(!indexedDBImpl)return;const db=await openAlpBankInstallDb(indexedDBImpl),{keys}=await readPackageAndAssetKeys(db,bankId),tx=db.transaction(['packages','assets'],'readwrite'),assetStore=tx.objectStore('assets');for(const key of keys)assetStore.delete(key);tx.objectStore('packages').delete(bankId);await transactionDone(tx);db.close();
 }
 
 export async function buildAlpBankMediaAssets(bankId,{indexedDBImpl=globalThis.indexedDB,urlApi=globalThis.URL}={}){
