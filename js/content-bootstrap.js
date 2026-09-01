@@ -1,7 +1,21 @@
 import { CONTENT_MODES, describeQuestionBankSource, loadQuestionBank, readContentMode, writeContentMode } from './content-loader.js';
+import {buildAlpBankMediaAssets} from './alpbank-install-store.js';
 
 const nativeFetch = window.fetch.bind(window);
 const mode = readContentMode(localStorage);
+
+async function responseForMediaAssets(){
+  const bundledResponse=await nativeFetch('data/media-assets.json');
+  const bundled=bundledResponse.ok?await bundledResponse.json():{assets:[]};
+  try{
+    const baseBank=await loadQuestionBank({mode:CONTENT_MODES.BASE,fetchImpl:nativeFetch,storage:localStorage});
+    const packageAssets=await buildAlpBankMediaAssets(baseBank?.dataset?.id);
+    return new Response(JSON.stringify({...bundled,assets:[...(bundled.assets||[]),...packageAssets]}),{status:200,headers:{'Content-Type':'application/json; charset=utf-8'}});
+  }catch(error){
+    console.warn('ALP .alpbank media restore skipped',error);
+    return new Response(JSON.stringify(bundled),{status:200,headers:{'Content-Type':'application/json; charset=utf-8'}});
+  }
+}
 
 window.fetch = async (input, init) => {
   const rawUrl = typeof input === 'string' ? input : input?.url;
@@ -14,6 +28,7 @@ window.fetch = async (input, init) => {
         headers: { 'Content-Type': 'application/json; charset=utf-8' }
       });
     }
+    if(url.origin===location.origin&&url.pathname.endsWith('/data/media-assets.json'))return responseForMediaAssets();
   }
   return nativeFetch(input, init);
 };
